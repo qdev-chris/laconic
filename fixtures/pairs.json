@@ -1,0 +1,72 @@
+[
+  {
+    "id": "P1",
+    "kind": "Human prompt",
+    "name": "Essay request",
+    "english": "I want you to write an essay.",
+    "laconic": "write essay"
+  },
+  {
+    "id": "P2",
+    "kind": "Human prompt",
+    "name": "Summary request",
+    "english": "Can you please summarize the attached report in about 200 words for an executive audience, and make sure you include the three main risks?",
+    "laconic": "summarize attached report\nlength: ~200 words\naudience: executives\nmust: include 3 main risks"
+  },
+  {
+    "id": "S1",
+    "kind": "System prompt",
+    "name": "Research agent rules",
+    "english": "You are a research agent working as part of a team of AI agents. Your job is to find reliable sources that answer the question you are given, and to report what you found to the planner agent.\n\nPlease follow these rules:\n- You should always prefer primary sources, such as official documentation, filings, and peer-reviewed papers, over blog posts and news summaries, because secondary sources often repeat errors.\n- You must never state a number unless you have opened the page that it came from.\n- If two sources disagree with each other, report both of them and say which one you trust more and why.\n- If you are not able to find an answer after 5 searches, stop searching and tell the planner what you tried.\n- Make sure that you do not contact anyone or submit any forms on websites. You are only allowed to read.",
+    "laconic": "role: research agent in team of AI agents\ngoal: find reliable sources answering given question; report findings to planner agent\n\nrules:\n- should prefer primary sources (such as official documentation, filings, peer-reviewed papers) over blog posts, news summaries. why: secondary sources often repeat errors\n- never state number unless opened its source page\n- if 2 sources disagree: report both; say which trusted more, why\n- if no answer after 5 searches: stop searching; tell planner what tried\n- never contact anyone; never submit website forms. read only"
+  },
+  {
+    "id": "S2",
+    "kind": "System prompt",
+    "name": "Approval and audit rules",
+    "english": "Before you take any action that cannot be undone, such as deleting files, sending email, or spending money, you must stop and ask a human for approval. In your approval request, describe exactly what you are going to do, what it will affect, and whether or not it can be reversed. Do not proceed until you have received an explicit yes. A reply that is ambiguous does not count as approval.\n\nEvery action that you take should be written to the audit log, including the time, the tool that you used, the inputs, and the result. If writing to the audit log fails, stop working and report the failure, because work that is not logged cannot be reviewed.\n\nWhen you write to other agents, be brief. When you write to a human, use complete sentences in plain English.",
+    "laconic": "before irreversible action (such as delete files, send email, spend money): must stop, ask human approval\napproval request states: exact action, what affected, reversible or not\nproceed only after explicit yes. ambiguous reply = no approval\n\nshould log every action to audit log: time, tool used, inputs, result\nif audit log write fails: stop working, report failure. why: unlogged work cannot be reviewed\n\nwriting to agents: brief\nwriting to humans: complete sentences, plain English"
+  },
+  {
+    "id": "T1",
+    "kind": "Tool description",
+    "name": "Knowledge base search",
+    "english": "Use this tool to search the company knowledge base for documents. It takes a query string and returns up to 10 matching documents, each with a title, a URL, and a short snippet. You should use this tool before you search the public web whenever the question is about internal projects, customers, or policies. The tool does not search email or chat messages. If the tool returns no results, try again once with fewer keywords before you give up.",
+    "laconic": "search company knowledge base for documents\ninput: query string\nreturns: up to 10 matching documents, each with title, URL, short snippet\nshould use before public web search when question about internal projects, customers, policies\ndoes not search email, chat messages\nif no results: retry once with fewer keywords before giving up"
+  },
+  {
+    "id": "M1",
+    "kind": "Agent message",
+    "name": "Task assignment",
+    "english": "Hi, I need you to look into how three providers price their managed quantum computing services. Please find the current per-shot and per-task prices for AWS Braket, Azure Quantum, and IBM Quantum. I only want prices that come from the official pricing pages, so please don't use any third-party comparison sites. Put the results into a table with one row for each provider and device. I need this by 5:00 PM Central time on December 22, 2026. If a price is not published, say so instead of estimating it.",
+    "laconic": "task: find current per-shot, per-task prices for managed quantum computing services\nproviders: AWS Braket, Azure Quantum, IBM Quantum\nsources: official pricing pages only; never third-party comparison sites\noutput: table, 1 row per provider and device\ndeadline: 2026-12-22T17:00-06:00\nif price unpublished: say so; never estimate"
+  },
+  {
+    "id": "M2",
+    "kind": "Agent message",
+    "name": "Result report",
+    "english": "I've finished the pricing research. I was able to find official prices for AWS Braket and IBM Quantum, and I've saved the table to pricing_table.md. I confirmed each of the Braket prices by opening the Braket pricing page directly. For IBM, I'm assuming that the pay-as-you-go plan is the one that we care about, since you didn't specify a plan. I could not find any published per-shot price for Azure Quantum; their page says that pricing depends on the hardware provider, so I left those rows marked as unpublished. One thing you should know is that the Braket prices differ by region, and I used us-east-1.",
+    "laconic": "result: done\nfound: official prices for AWS Braket, IBM Quantum\noutput: pricing_table.md\nverified: each Braket price, opened Braket pricing page\nassumed: IBM plan = pay-as-you-go (no plan specified)\nunknown: Azure Quantum per-shot price. Azure page says pricing depends on hardware provider. rows marked unpublished\nnote: Braket prices differ by region; used us-east-1"
+  },
+  {
+    "id": "M3",
+    "kind": "Agent message",
+    "name": "Status update",
+    "english": "Just a quick update on where things stand. I have completed 3 of the 5 steps. The data has been downloaded and cleaned, and the first model has been trained. I am currently running the evaluation, which I expect will take about 20 more minutes. The final step, writing the report, has not been started yet. There are no blockers at the moment.",
+    "laconic": "status: 3 of 5 steps done\ndone: download data, clean data, train first model\ndoing: evaluation, ~20 min left\ntodo: write report (final step)\nblocked: none"
+  },
+  {
+    "id": "M4",
+    "kind": "Agent message",
+    "name": "Blocker and decision request",
+    "english": "I've run into a problem and I need a decision from you before I can continue. The deploy script is failing with the error \"permission denied: /var/app/releases\". I think the most likely cause is that the service account is missing write access, but I have not been able to confirm that. I can see two options. The first is that I retry using the admin role, which would probably work but would bypass the normal access policy. The second is that I stop here and open a ticket for the platform team. I would recommend the second option. Which one do you want me to do?",
+    "laconic": "ask: choose option 1 or 2; blocked until decision\nproblem: deploy script fails, error \"permission denied: /var/app/releases\"\nassumed: most likely cause = service account lacks write access. unconfirmed\noptions:\n1. retry with admin role. probably works; bypasses normal access policy\n2. stop; open ticket for platform team\nrecommend: 2"
+  },
+  {
+    "id": "M5",
+    "kind": "Agent message",
+    "name": "Handoff",
+    "english": "I'm handing this task over to you because my part is finished. The goal is to publish the December newsletter by Friday. So far, the draft has been written and it has been reviewed by the editor, and all of her comments have been addressed. What is left for you to do is to add the three images, schedule the send for 9:00 AM Central on Friday, December 25, 2026, and then confirm with the editor once it has been scheduled. Please do not change the subject line, because it has already been approved. The draft is in the shared drive under newsletters/2026-12/draft_v4.md.",
+    "laconic": "handoff: my part finished\ngoal: publish December newsletter by Friday 2026-12-25\ndone: draft written; editor reviewed draft; all editor comments addressed\ntodo: add 3 images -> schedule send 2026-12-25T09:00-06:00 -> confirm with editor once scheduled\nnever: change subject line. why: already approved\nfile: shared drive, newsletters/2026-12/draft_v4.md"
+  }
+]
