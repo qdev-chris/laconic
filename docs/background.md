@@ -65,7 +65,7 @@ The 3 preprints were read at abstract level. Their numbers are the authors' own.
 
 ## Decisions after the first review
 
-A review of the first draft found places where the fixtures and the rules disagreed, and an informal round-trip read of the fixtures found 5 content changes. The spec owner decided each one on 2026-12-21. The round-trip read has not been repeated on the changed fixtures.
+A review of the first draft found places where the fixtures and the rules disagreed, and an informal round-trip read of the fixtures found 5 content changes. The spec owner decided each one on 2026-12-21. A repeat of the round-trip read on the changed fixtures found no missing or changed content. Both reads were informal: 1 model, no human check of the judgments. They do not replace E1.
 
 | Finding | Decision | Change |
 | --- | --- | --- |
