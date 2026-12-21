@@ -1,0 +1,64 @@
+name: Fixture from real traffic
+description: Offer an English and Laconic pair taken from a real system prompt, tool description, or agent message.
+title: "Fixture: "
+labels: ["fixture"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        All 10 fixtures in this repo were written by the spec's author, which biases them toward text Laconic handles well. Pairs from real agent traffic close that gap, and they are the most useful contribution.
+        Remove everything private before you paste. This issue is public.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - System prompt
+        - Tool description
+        - Agent message
+        - Human prompt
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Where it came from
+      description: The kind of system or agent that produced the text, and whether you edited it beyond redaction. Name no company, customer, or person.
+      placeholder: A planner agent's message to a research agent in a pricing workflow. Redacted only.
+    validations:
+      required: true
+  - type: textarea
+    id: english
+    attributes:
+      label: English
+      description: The original text, after redaction.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: laconic
+    attributes:
+      label: Laconic
+      description: The same content written by the rules in SPEC.md. Leave blank if you want a maintainer to write it.
+      render: text
+  - type: textarea
+    id: lint
+    attributes:
+      label: Linter output
+      description: The output of `npx github:qdev-chris/laconic lint` on the Laconic side, if you wrote one.
+      render: text
+  - type: checkboxes
+    id: redaction
+    attributes:
+      label: Redaction checklist
+      options:
+        - label: The text holds no secrets, such as API keys, tokens, passwords, or internal URLs.
+          required: true
+        - label: The text holds no names of people, customers, or companies, other than public products and services.
+          required: true
+        - label: The text holds no customer data or personal data.
+          required: true
+        - label: I have the right to share this text.
+          required: true
+        - label: I agree that this fixture is licensed under Apache-2.0, as section 5 of the license describes.
+          required: true

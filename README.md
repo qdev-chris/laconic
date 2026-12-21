@@ -9,8 +9,27 @@ This repo holds the specification, a writer card to paste into system prompts, a
 
 > **Status: draft 0.1.0.** The token savings are measured. Agent performance on Laconic has not been evaluated yet, so run the [evaluation](evals/README.md) before you put a Laconic prompt in production.
 
+## Try it
+
+Lint a text or count its tokens without cloning the repo. These commands fetch the tools from GitHub and need Node.js 22 or later:
+
+```sh
+npx github:qdev-chris/laconic lint prompt.txt
+```
+
+`lint` checks the rules a script can test, and `count` prints the token count on 3 tokenizers, none of them a current Claude tokenizer. `lint` installs no other package. `count` needs 2 tokenizer packages (about 57 MB), so name them in the `npx` command:
+
+```sh
+npx -p github:qdev-chris/laconic -p gpt-tokenizer@4.1.2 -p @anthropic-ai/tokenizer@0.0.4 laconic-spec count prompt.txt
+```
+
+After the first npm release, `npx laconic-spec lint prompt.txt` will work, and `count` will take `-p laconic-spec` in place of the GitHub path. The package has not been published yet.
+
+To help build Laconic, read [CONTRIBUTING.md](CONTRIBUTING.md), pick a task from [GOOD_FIRST_ISSUES.md](GOOD_FIRST_ISSUES.md), or open an issue with one of the [issue forms](https://github.com/qdev-chris/laconic/issues/new/choose).
+
 ## Contents
 
+- [Try it](#try-it)
 - [Before and after: a system prompt and an agent message](#before-and-after-a-system-prompt-and-an-agent-message)
 - [Measured token savings](#measured-token-savings)
 - [Where Laconic should lower LLM API cost](#where-laconic-should-lower-llm-api-cost)
@@ -149,7 +168,7 @@ Write to humans in full English.
 
 ### Run the tools
 
-Requires Node.js 22 or later. The package is not published to npm, so clone the repo:
+Requires Node.js 22 or later. The fixture checks and the E1 harness run from a clone of the repo:
 
 ```
 git clone https://github.com/qdev-chris/laconic.git
@@ -280,7 +299,7 @@ A clean lint result does not show that a text follows every rule, and it does no
 
 ## Token counter
 
-`tools/count.js` counts every fixture on 3 tokenizers.
+`tools/count.js` counts every fixture, or any file you give it, on 3 tokenizers.
 
 | Command | What it does |
 | --- | --- |
@@ -288,6 +307,7 @@ A clean lint result does not show that a text follows every rule, and it does no
 | `node tools/count.js --check` | Exits 1 if any count differs from `fixtures/counts.json` |
 | `node tools/count.js --write` | Regenerates `fixtures/counts.json` |
 | `node tools/count.js --words` | Compares whole words with abbreviations, and counts the writer card |
+| `node tools/count.js <file> ...` | Prints the token count of each file on the 3 tokenizers; `-` reads stdin |
 
 The `--words` table illustrates the whole-words principle on 11 word pairs chosen by the spec's author. On o200k_base, 8 of the abbreviations cost more tokens than the whole word and 3 (`msg`, `info`, `config`) tie at 1 token. With a leading space, as inside a sentence, `without` costs 1 token and `w/o` costs 2; `quantum` costs 1 and `qntm` costs 3. Fixture M1 costs 111 tokens in English, 83 in Laconic, and 105 when fully abbreviated.
 
@@ -348,7 +368,7 @@ No. Human-facing text, code, tool-call arguments, and quoted material are out of
 
 ### Is there an npm package?
 
-No. The package is private and the tools run from a clone of this repo.
+Not yet. `npx github:qdev-chris/laconic lint <file>` and `npx github:qdev-chris/laconic count <file>` run the linter and the token counter from GitHub now (see [Try it](#try-it)). The npm package `laconic-spec` is planned and has not been published. The fixture checks and the E1 harness run from a clone of this repo.
 
 ## Limitations
 
@@ -373,18 +393,27 @@ No. The package is private and the tools run from a clone of this repo.
 | `fixtures/atoms.json` | Curated atom lists for `tools/eval-e1.js --atoms`, reviewed by a model and by no person |
 | `fixtures/abbreviations.json` | Words, abbreviations, and the abbreviated M1 message that `node tools/count.js --words` compares |
 | `fixtures/SHA256SUMS` | Checksums of every fixture file |
+| `tools/cli.js` | Command-line entry behind `npx`, with the subcommands `lint`, `count`, `help`, and `version` |
 | `tools/count.js` | Token counter |
 | `tools/lint.js` | Linter for the rules a script can test |
 | `tools/sums.js` | Writes and checks fixture checksums |
 | `tools/eval-e1.js` | Runs evaluation E1 (round trip) against the Claude API, with models under test on the Claude API or Amazon Bedrock |
-| `tools/lint.test.js`, `tools/tools.test.js`, `tools/eval-e1.test.js` | Tests for the linter, the counter, the checksum tool, and the E1 harness |
+| `tools/lint.test.js`, `tools/tools.test.js`, `tools/eval-e1.test.js`, `tools/cli.test.js` | Tests for the linter, the counter, the checksum tool, the E1 harness, and the command-line entry |
 | `evals/` | Evaluation protocol and results |
 | `CHANGELOG.md` | Changes by version |
 | `CONTRIBUTING.md` | How to propose a rule or fixture change |
+| `GOOD_FIRST_ISSUES.md` | Starter tasks, each drawn from a gap the repo names |
+| `CODE_OF_CONDUCT.md` | Contributor Covenant 2.1 |
+| `CITATION.cff` | Citation metadata |
+| `.github/ISSUE_TEMPLATE/` | Issue forms for rule proposals, fixtures, evaluation results, and bugs |
 
 ## Contributing
 
 A rule change ships with a fixture that shows it, updated token counts, and an evaluation result where it could affect what agents understand. Fixtures from real agent traffic, with private data removed, are the most useful contribution. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+- [GOOD_FIRST_ISSUES.md](GOOD_FIRST_ISSUES.md) lists starter tasks, each with the files to touch and how to test it.
+- The [issue forms](https://github.com/qdev-chris/laconic/issues/new/choose) cover rule proposals, fixtures from real traffic, evaluation results, and bugs.
+- Everyone who takes part follows the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## Name
 

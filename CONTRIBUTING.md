@@ -2,9 +2,11 @@
 
 Laconic changes by evidence. A proposal that cuts tokens without proving it keeps content will not merge.
 
+Everyone who takes part follows the [code of conduct](CODE_OF_CONDUCT.md). For a place to start, [GOOD_FIRST_ISSUES.md](GOOD_FIRST_ISSUES.md) lists starter tasks, each drawn from a gap the repo names.
+
 ## Proposing a rule change
 
-Open an issue first, then a pull request that includes:
+Open an issue first with the [rule proposal form](https://github.com/qdev-chris/laconic/issues/new?template=rule-proposal.yml), then a pull request that includes:
 
 1. The rule text in `SPEC.md`, with a new ID or an edit to an existing one. IDs are permanent; retire a rule by marking it retired, never by reusing its ID.
 2. At least 1 fixture in `fixtures/pairs.json` that shows the rule, with an English side and a Laconic side.
@@ -24,7 +26,13 @@ npm run sums:write     # regenerate fixtures/SHA256SUMS
 npm run verify         # what CI runs
 ```
 
-Fixtures from real agent traffic are the most useful contribution. Remove names, keys, customer data, and anything else private before you submit one.
+Fixtures from real agent traffic are the most useful contribution. Remove names, keys, customer data, and anything else private before you submit one. The [fixture form](https://github.com/qdev-chris/laconic/issues/new?template=fixture.yml) has a redaction checklist.
+
+## Reporting results and bugs
+
+- Report a run of E1, or of E2 to E4, with the [evaluation result form](https://github.com/qdev-chris/laconic/issues/new?template=eval-result.yml). It asks for the model, provider, harness commit, runs, atoms file, judge, cost, run link, and result file.
+- Report a bug in a tool with the [bug form](https://github.com/qdev-chris/laconic/issues/new?template=bug.yml).
+- The pull request template repeats the checklist on this page.
 
 ## Writing in this repo
 

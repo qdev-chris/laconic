@@ -1,0 +1,77 @@
+name: Rule proposal
+description: Propose a new rule or a change to a rule in SPEC.md.
+title: "Rule: "
+labels: ["rule-proposal"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Laconic changes by evidence. A proposal that cuts tokens without showing that it keeps content will not merge.
+        Open this issue first. The pull request that follows needs the 6 items in [CONTRIBUTING.md](https://github.com/qdev-chris/laconic/blob/main/CONTRIBUTING.md#proposing-a-rule-change), and this form asks for each of them.
+  - type: input
+    id: rule-id
+    attributes:
+      label: Rule ID
+      description: A new ID, or the ID of the rule you want to change. IDs are permanent. A retired rule is marked retired, and its ID is never reused.
+      placeholder: G15, or an edit to G8
+    validations:
+      required: true
+  - type: textarea
+    id: rule-text
+    attributes:
+      label: 1. Rule text for SPEC.md
+      description: The rule as it would read in SPEC.md. For an edit, give the current text and the new text.
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: Why
+      description: The problem the rule solves, and what you saw that shows it.
+    validations:
+      required: true
+  - type: textarea
+    id: fixture
+    attributes:
+      label: 2. Fixture that shows the rule
+      description: At least 1 fixture for fixtures/pairs.json, with an English side and a Laconic side.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: counts
+    attributes:
+      label: 3. Token counts and checksums
+      description: The effect on the totals from `npm run counts:write`, and confirmation that `npm run sums:write` was run. Leave blank until the pull request if you have not run them yet.
+  - type: textarea
+    id: linter
+    attributes:
+      label: 4. Linter rule and tests
+      description: Can a script check this rule? If so, describe the check for tools/lint.js and its tests. If not, say why.
+    validations:
+      required: true
+  - type: textarea
+    id: evaluation
+    attributes:
+      label: 5. Evaluation result
+      description: Could the change affect what agents understand? If so, the pull request needs an evaluation result in evals/results/. Say which evaluation you plan to run, or link the result. A pure wording fix to the spec does not need one.
+    validations:
+      required: true
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Pull request checklist
+      description: The pull request for this proposal will include each item.
+      options:
+        - label: 1. The rule text in SPEC.md, with a new ID or an edit to an existing one
+          required: true
+        - label: 2. At least 1 fixture in fixtures/pairs.json that shows the rule
+          required: true
+        - label: 3. Updated token counts and checksums (npm run counts:write, npm run sums:write)
+          required: true
+        - label: 4. A linter rule and tests in tools/ if a script can check the rule
+          required: true
+        - label: 5. An evaluation result in evals/results/ if the change could affect what agents understand
+          required: true
+        - label: 6. A line in CHANGELOG.md
+          required: true
