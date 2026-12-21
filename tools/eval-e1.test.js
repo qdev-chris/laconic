@@ -2650,3 +2650,244 @@ test('the workflow runs 1 expansion per fixture unless asked, as the command lin
   assert.match(yml, /--runs "\$RUNS" --pairs "\$PAIRS"/);
   assert.match(input('pairs'), /- fixtures\/pairs\.json\n {10}- fixtures\/variants\.json/);
 });
+
+// ---------------------------------------------------------------------------------------------
+// Tests for the second round of fixes: the month May and the idioms of should and must, the count of
+// strength words against the atoms that claim them, the word check on evidence that spans sentences,
+// atom lists given by pair id or by variant_of, the plan with given lists, --atoms in main(), the
+// report, and the "tests" fields of the candidate fixtures.
+// ---------------------------------------------------------------------------------------------
+
+const OUTSIDE = (m) => `modal is ${m} but the word is outside the quote and other atoms of the sentence claim it`;
+
+test('a capital May after a lowercase word, a digit, a comma, or a semicolon and a space is the month, and May at a sentence start is a may', () => {
+  for (const s of [
+    'From May to June, the report is weekly.',
+    'The report ships next May.',
+    'The deadline is 5 May.',
+    'The run is between April and May.',
+    'The reports are due in April, May, and June.',
+    'The spring reports are due; May is the last month.',
+  ]) {
+    assert.deepStrictEqual(flagsOf(s, atomOf('fact', 'none', 'the report date', s)), [[]], s);
+    assert.deepStrictEqual(flagsOf(s, atomOf('fact', 'may', 'the report date', s)), [[noWord('may')]], s);
+    const row = verdictOf('none', 'present', 'may', s, s);
+    assert.deepStrictEqual([row.modal_change, row.strength_confirmed], ['added', false], s);
+  }
+  for (const s of ['May I ask why the run failed?', 'May the report be late?', 'The run failed. May I ask why?']) {
+    assert.deepStrictEqual(flagsOf(s, atomOf('fact', 'none', 'a question', s)), [[NO_MAY]], s);
+    assert.deepStrictEqual(flagsOf(s, atomOf('fact', 'may', 'a question', s)), [[]], s);
+    assert.strictEqual(verdictOf('none', 'present', 'may', s, s).strength_confirmed, true, s);
+  }
+});
+
+test('"should note that" is not a strength, and "You should note every failure." is should', () => {
+  const s = 'You should note every failure.';
+  assert.deepStrictEqual(flagsOf(s, atomOf('fact', 'none', 'note every failure', 'note every failure')), [[NO_SHOULD]]);
+  assert.deepStrictEqual(flagsOf(s, atomOf('fact', 'should', 'note every failure', s)), [[]]);
+  assert.strictEqual(verdictOf('should', 'present', 'should', 'note every failure', s).strength_confirmed, true);
+  assert.strictEqual(verdictOf('should', 'present', 'none', 'note every failure', s).strength_confirmed, false);
+  for (const idiom of ['You should note that prices differ.', 'You should know the prices.', 'You should be aware of the prices.']) {
+    assert.deepStrictEqual(flagsOf(idiom, atomOf('fact', 'none', 'the prices', 'prices')), [[]], idiom);
+    assert.deepStrictEqual(flagsOf(idiom, atomOf('fact', 'should', 'the prices', idiom)), [[noWord('should')]], idiom);
+  }
+});
+
+test('"must never" is 1 must word: the sentence of fixture S1 with 1 must atom and 1 condition atom flags nothing', () => {
+  const s1 = e1.loadPairs(FIXTURES, ['S1'])[0];
+  const sentence = 'You must never state a number unless you have opened the page that it came from.';
+  assert.ok(s1.english.includes(sentence));
+  const atoms = [
+    atomOf('negation', 'must', 'never state a number that was not checked', 'You must never state a number'),
+    atomOf('condition', 'none', 'unless the page it came from was opened', 'unless you have opened the page that it came from'),
+  ];
+  assert.deepStrictEqual(flagsOf(sentence, ...atoms), [[], []]);
+  assert.deepStrictEqual(e1.checkAtoms({ atoms }, s1.english).map((a) => a.flags), [[], []]);
+  // "must" and "never" apart are 2 words, so 1 claim leaves 1 open.
+  const apart = 'You must log in and never share the password.';
+  assert.deepStrictEqual(flagsOf(apart, atomOf('fact', 'must', 'log in', 'You must log in'), atomOf('negation', 'none', 'do not share the password', 'share the password')), [[], [NO_MUST]]);
+});
+
+test('checkAtoms flags the atoms that claim a strength word outside their quote when more atoms claim it than the sentence has words of it', () => {
+  const s2 = e1.loadPairs(FIXTURES, ['S2'])[0];
+  for (const stamp of ['2026-12-21-030104Z', '2026-12-21-031153Z']) {
+    const list = resultFile(stamp).data.atomsByPair.S2.map(({ kind, modal, text, quote }) => ({ kind, modal, text, quote }));
+    const checked = e1.checkAtoms({ atoms: list }, s2.english);
+    // 5 atoms of the audit log sentence are labelled should, and the sentence has 1 "should". The atom
+    // whose quote holds the word is not flagged, and the 4 list items are.
+    assert.deepStrictEqual(checked.filter((a) => a.modal === 'should').map((a) => a.id), [8, 9, 10, 11, 12], stamp);
+    assert.match(checked[7].quote, /should be written to the audit log/, stamp);
+    assert.deepStrictEqual(
+      checked.filter((a) => a.flags.length).map((a) => [a.id, a.flags]),
+      [9, 10, 11, 12].map((id) => [id, [OUTSIDE('should')]]),
+      stamp,
+    );
+  }
+  // 2 "should" words and 2 should atoms, neither quote holding the word: nothing is flagged.
+  const twice = 'You should cite sources and you should date them.';
+  assert.deepStrictEqual(flagsOf(twice, atomOf('fact', 'should', 'cite sources', 'cite sources'), atomOf('fact', 'should', 'date the sources', 'date them')), [[], []]);
+  // 1 word and 2 claims: each atom whose quote does not hold the word is flagged.
+  const once = 'You should cite and date your sources.';
+  assert.deepStrictEqual(flagsOf(once, atomOf('fact', 'should', 'cite sources', 'cite'), atomOf('fact', 'should', 'date sources', 'date your sources')), [[OUTSIDE('should')], [OUTSIDE('should')]]);
+  assert.deepStrictEqual(flagsOf(once, atomOf('fact', 'should', 'cite sources', 'You should cite'), atomOf('fact', 'should', 'date sources', 'date your sources')), [[], [OUTSIDE('should')]]);
+  // A claim on another sentence is not counted.
+  assert.deepStrictEqual(flagsOf('You must log in. You must sign out.', atomOf('fact', 'must', 'log in', 'log in'), atomOf('fact', 'must', 'sign out', 'sign out')), [[], []]);
+});
+
+test('checkVerdicts word check: a quote that holds a strength word decides, and otherwise every sentence holding a part of the quote votes', () => {
+  const two = 'You must log in. Then back up the data.';
+  // The quote holds "must": it decides, though the other sentence it touches has no must.
+  for (const label of ['must', 'none']) {
+    const row = verdictOf(label, 'present', 'must', 'You must log in ... back up the data', two);
+    assert.deepStrictEqual([row.evidence_found, row.strength_confirmed], [true, true], label);
+  }
+  assert.strictEqual(verdictOf('must', 'present', 'none', 'You must log in ... back up the data', two).strength_confirmed, false);
+  // No strength word in the quote: the parts are in 2 sentences, and each votes.
+  const lost = (expansion) => verdictOf('must', 'present', 'none', 'log in ... back up the data', expansion);
+  assert.deepStrictEqual([lost(two).evidence_found, lost(two).strength_confirmed], [true, null]); // mixed
+  assert.strictEqual(lost('Log in. Then back up the data.').strength_confirmed, true); // all agree
+  assert.strictEqual(lost('You must log in. Then you must back up the data.').strength_confirmed, false); // none agrees
+});
+
+test('runE1 with atom lists given: the pair id wins over variant_of, a list is shared by English in any order, and a list that matches no pair gives nothing', async () => {
+  const english = 'Never send email. Retry 3 times.';
+  const pairs = [
+    { id: 'X-0', variant_of: 'X', english, laconic: 'never send email\nretry 3x' },
+    { id: 'X-a', variant_of: 'X', english, laconic: 'never send any email\nretry 3x' },
+  ];
+  const expansions = { 'X-0': 'Do not ever send email, and try 3 times.', 'X-a': 'Email is forbidden. Try 3 times.' };
+  const own = [atomOf('negation', 'must', 'no email, ever', 'Never send email.')];
+  const texts = (r) => pairs.map((p) => (r.atomsByPair[p.id] || []).map((a) => a.text));
+  // Given under the pair id and under the base fixture: each pair takes its own id first.
+  const both = scripted({ pairs, atoms: {}, expansions });
+  const r = await runOn(both, pairs, { atoms: { X: ATOMS.A, 'X-a': own } });
+  assert.strictEqual(both.calls.filter(isAtoms).length, 0);
+  assert.deepStrictEqual(texts(r), [['never send email', 'retry 3 times'], ['no email, ever']]);
+  assert.deepStrictEqual([r.atoms_given, r.atoms_from_file], [true, ['X-0', 'X-a']]);
+  // Given for the later pair only, in either order of the pairs: both use it.
+  for (const order of [pairs, [...pairs].reverse()]) {
+    const c = scripted({ pairs: order, atoms: {}, expansions });
+    const got = await runOn(c, order, { atoms: { [order[order.length - 1].id]: own } });
+    assert.strictEqual(c.calls.filter(isAtoms).length, 0);
+    assert.deepStrictEqual(texts(got), [['no email, ever'], ['no email, ever']]);
+    assert.deepStrictEqual(got.atoms_from_file, order.map((p) => p.id));
+  }
+  // A list that matches no pair: the judge writes the list, and nothing is marked as given.
+  const none = scripted({ pairs, atoms: { 'X-0': ATOMS.A }, expansions });
+  const r0 = await runOn(none, pairs, { atoms: { Y: own } });
+  assert.strictEqual(none.calls.filter(isAtoms).length, 1);
+  assert.deepStrictEqual([r0.atoms_given, r0.atoms_from_file], [false, []]);
+  // An empty list under the base fixture is an error for every pair it covers.
+  const empty = scripted({ pairs, atoms: { 'X-0': ATOMS.A }, expansions });
+  const re = await runOn(empty, pairs, { atoms: { X: [] } });
+  assert.strictEqual(empty.calls.filter(isAtoms).length, 0);
+  assert.deepStrictEqual(re.results[HAIKU].errors, pairs.map((p) => ({ pair: p.id, step: 'atoms', message: 'the atoms file listed no atoms' })));
+  assert.deepStrictEqual([re.atoms_given, re.atoms_from_file], [false, []]);
+});
+
+test('worstCase counts 1 atoms call per distinct English that no given list covers', () => {
+  const calls = (pairs, given) => e1.worstCase(pairs, [HAIKU], OPUS, e1.PRICES, 1, given).calls;
+  assert.strictEqual(calls(PAIRS, null), 6);
+  assert.strictEqual(calls(PAIRS, {}), 6);
+  assert.strictEqual(calls(PAIRS, { A: ATOMS.A }), 5);
+  assert.strictEqual(calls(PAIRS, ATOMS), 4);
+  assert.strictEqual(calls(PAIRS, { ZZ: ATOMS.A }), 6);
+  // 6 candidate pairs, 3 English texts. A list for a control, a candidate, or the base fixture covers both pairs of that text.
+  const variants = e1.loadPairs(VARIANTS);
+  assert.strictEqual(calls(variants, null), 3 + 12);
+  assert.strictEqual(calls(variants, { M3: [] }), 2 + 12);
+  assert.strictEqual(calls(variants, { 'M4-a': [] }), 2 + 12);
+  assert.strictEqual(calls(variants, { 'M3-0': [], M4: [], 'M5-a': [] }), 12);
+  // The judge pays for the atoms of the texts that are not covered, and nothing for the others.
+  const prices = { m: [0, 0], j: [0, 62.5] };
+  assert.strictEqual(e1.worstCase(PAIRS, ['m'], 'j', prices, 1, null).usd, 4);
+  assert.strictEqual(e1.worstCase(PAIRS, ['m'], 'j', prices, 1, { B: ATOMS.B }).usd, 3);
+  assert.strictEqual(e1.worstCase(PAIRS, ['m'], 'j', prices, 1, ATOMS).usd, 2);
+});
+
+test('main: --atoms with no list for a pair of the run exits 2; on the full set it is an E1 result only with a result file for the same checksum', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'e1-atoms-'));
+  const write = (name, data) => {
+    const file = path.join(dir, name);
+    fs.writeFileSync(file, JSON.stringify(data));
+    return file;
+  };
+  const client = fixtureClient();
+  for (const [args, file] of [
+    [[], write('other.json', { ZZ: ATOMS.A })],
+    [['--only', 'S2'], write('m3-only.json', { M3: ATOMS.A })],
+  ]) {
+    const r = await runMain(['--models', HAIKU, ...args, '--atoms', file], client);
+    assert.strictEqual(r.code, 2, file);
+    assert.ok(r.lines.includes(`${file} holds no atom list for any pair of this run`), r.lines.join('\n'));
+    assert.ok(!r.lines.some((l) => l.startsWith('E1 plan')), file);
+    assert.deepStrictEqual(r.files, [], file);
+  }
+  assert.strictEqual(client.calls.length, 0);
+
+  const stored = resultFile('2026-12-21-031153Z');
+  const sha = require('node:crypto').createHash('sha256').update(fs.readFileSync(FIXTURES)).digest('hex');
+  assert.strictEqual(stored.data.meta.checksum, sha);
+  const full = await runMain(['--models', HAIKU, '--atoms', path.join(RESULTS, stored.name)], fixtureClient());
+  assert.strictEqual(full.code, 0, full.lines.join('\n'));
+  assert.ok(full.files.every((f) => /-e1-claude-haiku-5-5\.(md|json)$/.test(f)), full.files.join());
+  assert.deepStrictEqual([jsonOf(full).meta.fullSet, jsonOf(full).meta.partialReason], [true, undefined]);
+  assert.doesNotMatch(full.summary, /Partial run/);
+
+  const reason = (name) => `The atom lists came from \`${name}\`, which does not record that it was written for this fixture file`;
+  for (const [name, data] of [
+    ['plain.json', stored.data.atomsByPair],
+    ['other-checksum.json', { ...stored.data, meta: { ...stored.data.meta, checksum: '0'.repeat(64) } }],
+    ['no-checksum.json', { ...stored.data, meta: { date: stored.data.meta.date } }],
+  ]) {
+    const r = await runMain(['--models', HAIKU, '--atoms', write(name, data)], fixtureClient());
+    assert.ok(r.files.every((f) => /-e1-claude-haiku-5-5-partial\.(md|json)$/.test(f)), `${name}: ${r.files.join()}`);
+    const json = jsonOf(r);
+    assert.deepStrictEqual([json.meta.fullSet, json.meta.partialReason, json.atoms_given], [false, reason(name), true], name);
+    assert.ok(r.summary.includes(`> **Partial run.** ${reason(name)}. This is not an E1 result.`), name);
+  }
+});
+
+test('renderReport: the Atom lists row and the Notes say where the atom lists came from, and the strength cells read old and new files', async () => {
+  const notes = (report) => section(report, '## Notes');
+  const meta = { ...META, atomsFile: 'x.json' };
+  const some = e1.renderReport(await run(fakeClient(), { atoms: { A: ATOMS.A } }), meta);
+  assert.match(some, /^\| Atom lists \| loaded from `x\.json` for pairs A; written by the judge in this run for the others \|$/m);
+  assert.ok(notes(some).includes('- The atom lists of pairs A were loaded from `x.json`, and the judge listed the others from the English original. The judge was never sent the Laconic text.\n'), notes(some));
+  assert.ok(notes(some).includes('- The judge model wrote the other atoms, the verdicts, the strength it found in each expansion, and the additions.'), notes(some));
+  const all = e1.renderReport(await run(fakeClient(), { atoms: ATOMS }), meta);
+  assert.match(all, /^\| Atom lists \| loaded from `x\.json` for every pair \|$/m);
+  assert.ok(notes(all).includes('- The atom lists were loaded from `x.json`. The judge was never sent the Laconic text.\n'), notes(all));
+  assert.ok(notes(all).includes('- The judge model wrote the verdicts, the strength it found in each expansion, and the additions.'), notes(all));
+  const fresh = e1.renderReport(await run(fakeClient()), meta);
+  assert.ok(!fresh.includes('| Atom lists |'));
+  assert.ok(notes(fresh).includes('- The judge listed atoms from the English original and was never sent the Laconic text.\n'), notes(fresh));
+  assert.ok(notes(fresh).includes('- The judge model wrote the atoms, the verdicts,'), notes(fresh));
+
+  // The stand-in expansion holds no must, so the judge's "kept" for atom A1 is not supported by the words.
+  const check = section(fresh, '## Human check');
+  assert.match(check, /\| `claude-haiku-5-5` \| A \| 1 \| 1 \| negation \| never send email \| present \| kept \(words disagree\) \|/);
+  // A stated change counted from a file that holds the word check, and from one that does not.
+  const stated = await run(fakeClient({ strengthFor: (id, user, label) => (id === 1 && user.includes('pair A') ? 'none' : label) }));
+  const cellOf = (r) => modelRows(section(e1.renderReport(r, META), '## Results'))[0].split(' | ')[8];
+  assert.strictEqual(cellOf(stated), '1 (1 supported by the checks)');
+  const old = JSON.parse(JSON.stringify(stated));
+  for (const p of Object.values(old.results[HAIKU].pairs)) for (const x of p.runs) for (const a of x.judged) delete a.strength_confirmed;
+  assert.strictEqual(cellOf(old), '1 (not checked by code)');
+  // The note on a file of an earlier version ends with the rule for the last column, and a current run has no such note.
+  const earlier = resultFile('2026-12-21-020436Z').data;
+  const last =
+    'The last column of the Results table is worked out again under the current rule, which counts stated strength changes only, and can differ from the value stored in the file.';
+  assert.ok(e1.renderReport(earlier, { ...earlier.meta }).includes(`the current harness. ${last}\n`));
+  assert.ok(!fresh.includes(last));
+});
+
+test('the "tests" fields of the candidates: M3-a names SPEC.md section 3.1, and M5-a counts 2 changes', () => {
+  const variants = JSON.parse(fs.readFileSync(VARIANTS, 'utf8'));
+  const tests = (id) => variants.find((p) => p.id === id).tests;
+  assert.match(tests('M3-a'), /\bSPEC\.md section 3\.1\b/);
+  assert.match(tests('M3-a'), /\b1 change: "I run" is added\./);
+  assert.match(tests('M4-a'), /\b1 change: "you" is added\./);
+  assert.match(tests('M5-a'), /\b2 changes: "task is now yours" is added, and the reason moves to a why clause\./);
+  assert.doesNotMatch(tests('M5-a'), /\b1 change\b/);
+});
