@@ -1,0 +1,70 @@
+name: eval-e1
+
+# Runs evaluation E1 (round trip) against the Claude API. Started by hand from the Actions tab.
+# Needs a repository secret named ANTHROPIC_API_KEY. Every run spends API credits, up to max_usd.
+
+on:
+  workflow_dispatch:
+    inputs:
+      models:
+        description: Models under test, comma-separated
+        required: true
+        default: claude-sonnet-5-5,claude-haiku-5-5
+      judge:
+        description: Judge model
+        required: true
+        default: claude-opus-5-5
+      max_usd:
+        description: Stop before estimated spend passes this many US dollars
+        required: true
+        default: '20'
+      only:
+        description: Run only these pair ids, comma-separated (blank for all 10)
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eval-e1
+  cancel-in-progress: false
+
+jobs:
+  e1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 'lts/*'
+          cache: npm
+      - run: npm ci
+      # The fixtures must be the checksummed ones, or the result does not describe this commit.
+      - run: npm run sums:check
+      # Inputs reach the script as environment variables, never as text pasted into the command.
+      - name: Run E1
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MODELS: ${{ inputs.models }}
+          JUDGE: ${{ inputs.judge }}
+          MAX_USD: ${{ inputs.max_usd }}
+          ONLY: ${{ inputs.only }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::error::Add a repository secret named ANTHROPIC_API_KEY (Settings, Secrets and variables, Actions)."
+            exit 2
+          fi
+          args=(--models "$MODELS" --judge "$JUDGE" --max-usd "$MAX_USD" --out evals/results)
+          if [ -n "$ONLY" ]; then args+=(--only "$ONLY"); fi
+          node tools/eval-e1.js "${args[@]}"
+      # A failed or incomplete evaluation still has results worth keeping.
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: e1-results
+          path: |
+            evals/results/*-e1-*.md
+            evals/results/*-e1-*.json
+          if-no-files-found: warn

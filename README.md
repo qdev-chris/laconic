@@ -304,7 +304,7 @@ Laconic passes for a model when 4 tests pass on that model. No test has been run
 | E3 | Net cost: does the total bill go down? | Lower dollars per completed task; receiver output tokens up no more than 5% |
 | E4 | Register: does the style leak to people? | 50 of 50 sampled human-facing outputs in complete English sentences |
 
-Methods, sample sizes, and the results format are in [evals/README.md](evals/README.md). 2 informal round-trip reads of the fixtures were done by 1 model with no human check. The first found 5 content changes, which were fixed, and the second found none. They do not replace E1.
+Methods, sample sizes, and the results format are in [evals/README.md](evals/README.md). `tools/eval-e1.js` runs E1 against the Claude API, from your machine or from the `eval-e1` GitHub Actions workflow, and [evals/README.md](evals/README.md#running-e1) has the steps. E2 to E4 need an agent's own eval set and have no harness here. 2 informal round-trip reads of the fixtures were done by 1 model with no human check. The first found 5 content changes, which were fixed, and the second found none. They do not replace E1.
 
 ## How Laconic compares with other prompt compression methods
 
@@ -374,7 +374,8 @@ No. The package is private and the tools run from a clone of this repo.
 | `tools/count.js` | Token counter |
 | `tools/lint.js` | Linter for the rules a script can test |
 | `tools/sums.js` | Writes and checks fixture checksums |
-| `tools/lint.test.js`, `tools/tools.test.js` | Tests for the linter, the counter, and the checksum tool |
+| `tools/eval-e1.js` | Runs evaluation E1 (round trip) against the Claude API |
+| `tools/lint.test.js`, `tools/tools.test.js`, `tools/eval-e1.test.js` | Tests for the linter, the counter, the checksum tool, and the E1 harness |
 | `evals/` | Evaluation protocol and results |
 | `CHANGELOG.md` | Changes by version |
 | `CONTRIBUTING.md` | How to propose a rule or fixture change |

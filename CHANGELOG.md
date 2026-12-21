@@ -14,7 +14,7 @@ Fixes after a review of the first draft:
 - Linter: catches `w/`, `w/o`, `b/c` next to brackets and punctuation, `&` and `+` at the start or end of a line, `MAY` and `AVOID`, day-first dates, `a.m`/`p.m` without the final period, number words up to billion, and pronouns after a key. No longer flags hyphenated names such as `hi-res`, `one-off`, and `etc-hosts`, or `IT` and `He` at the start of a line. A 1-line code span no longer hides the rest of the file, and `~~~` fences are skipped. Bad input to `--pairs` exits 2 with a message.
 - Token counter: `--check` compares the stored totals, rejects duplicate pair IDs, and reports a broken `counts.json` or `pairs.json` in plain words. The default output adds subtotals by kind, and `--words` adds the writer card count.
 - Checksum tool: reads file names with spaces, blank lines, and CRLF; reports duplicate and malformed lines; ignores subdirectories.
-- Tests: 200, up from 48, covering every linter pattern, the linter CLI, the counter, the checksum parser, and the fixture quotes and totals in the docs.
+- Tests: 200 at that point, up from 48, covering every linter pattern, the linter CLI, the counter, the checksum parser, and the fixture quotes and totals in the docs.
 - CI: runs on Node.js 22 and on the current LTS. Node.js 22 is the new floor, because Node.js 20 is past end-of-life.
 - Docs: section 6 of the spec says what each linter rule checks and what the linter does not check. `docs/background.md` records the review findings and the decision on each.
 
@@ -27,3 +27,9 @@ Rule and fixture changes decided on 2026-12-21:
 - S2 keeps "describe" as an instruction, and M5 orders only its last step with `->`.
 - Writer card: 1 new line names the 5 message types.
 - The fixture total moved from 688 to 699 Laconic tokens on o200k_base (33.0% to 31.9%).
+
+Evaluation tooling:
+
+- `tools/eval-e1.js` runs evaluation E1 (round trip) against the Claude API: a model that is shown no part of the spec expands each Laconic fixture, a judge model lists the content atoms of the English original and marks each present, changed, or missing, and the script applies the proposed pass bar. It has a spending cap and a dry run.
+- `.github/workflows/eval-e1.yml` runs it by hand from the Actions tab, with the API key held as a repository secret.
+- 37 tests for the harness run against a stand-in client. No evaluation result is recorded yet.
