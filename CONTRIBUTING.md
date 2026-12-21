@@ -2,7 +2,7 @@
 
 Laconic changes by evidence. A proposal that cuts tokens without proving it keeps content will not merge.
 
-Everyone who takes part follows the [code of conduct](CODE_OF_CONDUCT.md). For a place to start, [GOOD_FIRST_ISSUES.md](GOOD_FIRST_ISSUES.md) lists starter tasks, each drawn from a gap the repo names.
+Everyone who takes part follows the [code of conduct](CODE_OF_CONDUCT.md). To report a security problem, follow [SECURITY.md](SECURITY.md) and do not open a public issue. For a place to start, [GOOD_FIRST_ISSUES.md](GOOD_FIRST_ISSUES.md) lists starter tasks, each drawn from a gap the repo names.
 
 ## Proposing a rule change
 

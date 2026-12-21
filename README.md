@@ -404,6 +404,7 @@ Not yet. `npx github:qdev-chris/laconic lint <file>` and `npx github:qdev-chris/
 | `CONTRIBUTING.md` | How to propose a rule or fixture change |
 | `GOOD_FIRST_ISSUES.md` | Starter tasks, each drawn from a gap the repo names |
 | `CODE_OF_CONDUCT.md` | Contributor Covenant 2.1 |
+| `SECURITY.md` | How to report a security problem |
 | `CITATION.cff` | Citation metadata |
 | `.github/ISSUE_TEMPLATE/` | Issue forms for rule proposals, fixtures, evaluation results, and bugs |
 
