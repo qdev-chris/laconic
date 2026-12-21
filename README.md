@@ -93,7 +93,7 @@ todo: write report (final step, not started)
 blocked: none
 ```
 
-Both versions use only ordinary English words, normal punctuation, numerals, and the allowlisted symbols, so Laconic is designed to be read without a decoder. Four provisional E1 runs on 3 Claude models are the only evidence so far (see [Evaluation](#evaluation)).
+Both versions use only ordinary English words, normal punctuation, numerals, and the allowlisted symbols, so Laconic is designed to be read without a decoder. Five provisional E1 runs on 3 Claude models are the only evidence so far (see [Evaluation](#evaluation)).
 
 ## Measured token savings
 
@@ -315,7 +315,7 @@ The `--words` table illustrates the whole-words principle on 11 word pairs chose
 
 ## Evaluation
 
-Laconic passes for a model when 4 tests pass on that model. E1 has been run 4 times on 2026-12-21, on 3 Claude models. The first 3 runs expanded each fixture once. By the proposed bar `claude-opus-5-5` met it in its 1 run of those, `claude-sonnet-5-5` met it in 3 of 3, and `claude-haiku-5-5` missed it in 2 of 3. The 4th run expanded each fixture 5 times and used new atom lists. In that run `claude-haiku-5-5` met the bar, and `claude-opus-5-5` and `claude-sonnet-5-5` each missed it on 1 critical failure. The `claude-sonnet-5-5` failure came from an M3 fixture line that has since been fixed. These results are provisional. No person has checked the judgments, and the first run's judge did not test modal strength (see [the note on the first 3 runs](evals/results/2026-12-21-e1-three-runs.md) and [the note on the 5-expansion run](evals/results/2026-12-21-e1-five-expansions.md)). E2 to E4 have not been run. The pass bars are proposals that have not been adopted.
+Laconic passes for a model when 4 tests pass on that model. E1 has been run 5 times on 2026-12-21, on 3 Claude models. The first 3 runs expanded each fixture once. By the proposed bar `claude-opus-5-5` met it in its 1 run of those, `claude-sonnet-5-5` met it in 3 of 3, and `claude-haiku-5-5` missed it in 2 of 3. The 4th run expanded each fixture 5 times and used new atom lists. In that run `claude-haiku-5-5` met the bar, and `claude-opus-5-5` and `claude-sonnet-5-5` each missed it on 1 critical failure. The `claude-sonnet-5-5` failure came from an M3 fixture line that has since been fixed. The 5th run used the fixed fixtures, and all 3 models met the bar, each with 555 of 560 atoms present and 0 critical failures; every loss was the M3 actor. These results are provisional. No person has checked the judgments, and the first run's judge did not test modal strength (see [the note on the first 3 runs](evals/results/2026-12-21-e1-three-runs.md), [the note on the 5-expansion run](evals/results/2026-12-21-e1-five-expansions.md), and [the note on the run on the fixed fixtures](evals/results/2026-12-21-e1-fixed-fixtures.md)). E2 to E4 have not been run. The E2 and E3 harness is built, and its task set awaits a person's review. The pass bars are proposals that have not been adopted.
 
 | ID | Question | Proposed pass bar |
 | --- | --- | --- |
@@ -324,7 +324,7 @@ Laconic passes for a model when 4 tests pass on that model. E1 has been run 4 ti
 | E3 | Net cost: does the total bill go down? | Lower dollars per completed task; receiver output tokens up no more than 5% |
 | E4 | Register: does the style leak to people? | 50 of 50 sampled human-facing outputs in complete English sentences |
 
-Methods, sample sizes, and the results format are in [evals/README.md](evals/README.md). `tools/eval-e1.js` runs E1 against the Claude API, from your machine or from the `eval-e1` GitHub Actions workflow, and [evals/README.md](evals/README.md#running-e1) has the steps. A model hosted on Amazon Bedrock, such as the open-weight Amazon Ergo, can be a model under test with a Claude judge. Name it `bedrock:<model-id>` with the ID from the Bedrock console, and give its price and region with `--price bedrock:<model-id>=<input>,<output> --aws-region <region>` ([Models on Amazon Bedrock](evals/README.md#models-on-amazon-bedrock)). E2 to E4 need an agent's own eval set and have no harness here. 2 informal round-trip reads of the fixtures were done by 1 model with no human check. The first found 5 content changes, which were fixed, and the second found none. They do not replace E1.
+Methods, sample sizes, and the results format are in [evals/README.md](evals/README.md). `tools/eval-e1.js` runs E1 against the Claude API, from your machine or from the `eval-e1` GitHub Actions workflow, and [evals/README.md](evals/README.md#running-e1) has the steps. A model hosted on Amazon Bedrock, such as the open-weight Amazon Ergo, can be a model under test with a Claude judge. Name it `bedrock:<model-id>` with the ID from the Bedrock console, and give its price and region with `--price bedrock:<model-id>=<input>,<output> --aws-region <region>` ([Models on Amazon Bedrock](evals/README.md#models-on-amazon-bedrock)). `tools/eval-e2.js` runs E2 and E3 together on 155 agent tasks built from fixtures S1 to M5, from your machine or from the `eval-e2` GitHub Actions workflow. The E2 and E3 harness is built and has not been run. Its task set was drafted by a model that saw only the English texts, and it awaits a person's review before any paired run ([evals/README.md](evals/README.md#running-e2-and-e3), [evals/e2/PLAN.md](evals/e2/PLAN.md)). E4 has no harness here. 2 informal round-trip reads of the fixtures were done by 1 model with no human check. The first found 5 content changes, which were fixed, and the second found none. They do not replace E1.
 
 ## How Laconic compares with other prompt compression methods
 
@@ -348,7 +348,7 @@ A writing style for text that AI agents read: system prompts, tool descriptions,
 
 ### Does Laconic work with Claude, GPT, and other LLMs?
 
-Laconic is plain English with a short list of common symbols, and it is designed so that a model that has never seen the spec can read it. That design claim has 1 provisional test behind it. E1 has been run 4 times on 2026-12-21, on 3 Claude models. The first 3 runs expanded each fixture once. By the proposed bar `claude-opus-5-5` met it in its 1 run of those, `claude-sonnet-5-5` met it in 3 of 3, and `claude-haiku-5-5` missed it in 2 of 3. The 4th run expanded each fixture 5 times and used new atom lists. In that run `claude-haiku-5-5` met the bar, and `claude-opus-5-5` and `claude-sonnet-5-5` each missed it on 1 critical failure. The `claude-sonnet-5-5` failure came from an M3 fixture line that has since been fixed. These results are provisional. No person has checked the judgments, and the first run's judge did not test modal strength (see [the note on the first 3 runs](evals/results/2026-12-21-e1-three-runs.md) and [the note on the 5-expansion run](evals/results/2026-12-21-e1-five-expansions.md)). E2 to E4 have not been run. Run tests E1 to E4 on your model before you rely on it.
+Laconic is plain English with a short list of common symbols, and it is designed so that a model that has never seen the spec can read it. That design claim has 1 provisional test behind it. E1 has been run 5 times on 2026-12-21, on 3 Claude models. The first 3 runs expanded each fixture once. By the proposed bar `claude-opus-5-5` met it in its 1 run of those, `claude-sonnet-5-5` met it in 3 of 3, and `claude-haiku-5-5` missed it in 2 of 3. The 4th run expanded each fixture 5 times and used new atom lists. In that run `claude-haiku-5-5` met the bar, and `claude-opus-5-5` and `claude-sonnet-5-5` each missed it on 1 critical failure. The `claude-sonnet-5-5` failure came from an M3 fixture line that has since been fixed. The 5th run used the fixed fixtures, and all 3 models met the bar, each with 555 of 560 atoms present and 0 critical failures; every loss was the M3 actor. These results are provisional. No person has checked the judgments, and the first run's judge did not test modal strength (see [the note on the first 3 runs](evals/results/2026-12-21-e1-three-runs.md), [the note on the 5-expansion run](evals/results/2026-12-21-e1-five-expansions.md), and [the note on the run on the fixed fixtures](evals/results/2026-12-21-e1-fixed-fixtures.md)). E2 to E4 have not been run. Run tests E1 to E4 on your model before you rely on it.
 
 ### Does a model need training or a decoder prompt to read Laconic?
 
@@ -372,7 +372,7 @@ Not yet. `npx github:qdev-chris/laconic lint <file>` and `npx github:qdev-chris/
 
 ## Limitations
 
-- Only E1 has been run, 4 times and provisionally, so the effect on agent task success is unknown.
+- Only E1 has been run, 5 times and provisionally, so the effect on agent task success is unknown.
 - Token counts do not come from a current Claude tokenizer.
 - All 10 fixtures were written by the spec's author, which biases them toward text Laconic handles well.
 - Losslessness of the fixtures has been checked only informally.

@@ -1,6 +1,6 @@
 # Evaluation protocol
 
-Laconic passes for a model when tests E1 to E4 all pass on that model. E1 has been run 4 times on 2026-12-21, on 3 Claude models. The first 3 runs expanded each fixture once. By the proposed bar `claude-opus-5-5` met it in its 1 run of those, `claude-sonnet-5-5` met it in 3 of 3, and `claude-haiku-5-5` missed it in 2 of 3. The 4th run expanded each fixture 5 times and used new atom lists. In that run `claude-haiku-5-5` met the bar, and `claude-opus-5-5` and `claude-sonnet-5-5` each missed it on 1 critical failure. The `claude-sonnet-5-5` failure came from an M3 fixture line that has since been fixed. These results are provisional. No person has checked the judgments, and the first run's judge did not test modal strength (see [the note on the first 3 runs](results/2026-12-21-e1-three-runs.md) and [the note on the 5-expansion run](results/2026-12-21-e1-five-expansions.md)). E2 to E4 have not been run. The pass bars are proposals and have not been adopted.
+Laconic passes for a model when tests E1 to E4 all pass on that model. E1 has been run 5 times on 2026-12-21, on 3 Claude models. The first 3 runs expanded each fixture once. By the proposed bar `claude-opus-5-5` met it in its 1 run of those, `claude-sonnet-5-5` met it in 3 of 3, and `claude-haiku-5-5` missed it in 2 of 3. The 4th run expanded each fixture 5 times and used new atom lists. In that run `claude-haiku-5-5` met the bar, and `claude-opus-5-5` and `claude-sonnet-5-5` each missed it on 1 critical failure. The `claude-sonnet-5-5` failure came from an M3 fixture line that has since been fixed. The 5th run used the fixed fixtures, and all 3 models met the bar, each with 555 of 560 atoms present and 0 critical failures; every loss was the M3 actor. These results are provisional. No person has checked the judgments, and the first run's judge did not test modal strength (see [the note on the first 3 runs](results/2026-12-21-e1-three-runs.md), [the note on the 5-expansion run](results/2026-12-21-e1-five-expansions.md), and [the note on the run on the fixed fixtures](results/2026-12-21-e1-fixed-fixtures.md)). E2 to E4 have not been run. The E2 and E3 harness is built, and its task set awaits a person's review (see [Running E2 and E3](#running-e2-and-e3)). The pass bars are proposals and have not been adopted.
 
 | ID | Question | Method | Proposed pass bar |
 | --- | --- | --- | --- |
@@ -192,7 +192,7 @@ git show origin/e1-results:runs/<run id>/<file name>
 
 A candidate is compared with its control from the same run, under the same instruction, judge, atom list, and number of expansions.
 
-The candidates were run on 2026-12-21 with 5 expansions per model (see [the note on that run](results/2026-12-21-e1-five-expansions.md)). M3-a cut the actor losses from 15 of 15 expansions to 3 of 15, and it lost the "not started" atom in 8 of 15 expansions, against 4 of 15 for M3-0. It is held as a candidate for a later retest and has not been adopted. Adopting it needs an exception to SPEC.md section 3.1, written as a rule that says when a status line keeps its actor. Both M3 variants now carry the fixed M3 line `todo: write report (final step, not started)`.
+The candidates were run on 2026-12-21 with 5 expansions per model (see [the note on that run](results/2026-12-21-e1-five-expansions.md)). M3-a cut the actor losses from 15 of 15 expansions to 3 of 15, and it lost the "not started" atom in 8 of 15 expansions, against 4 of 15 for M3-0. It is held as a candidate for a later retest and has not been adopted. In the run on the fixed fixtures (13:56 UTC), M3-0 lost the actor in 15 of 15 expansions and kept "not started" in all 15, so the retest of M3-a is now the open question. Adopting it needs an exception to SPEC.md section 3.1, written as a rule that says when a status line keeps its actor. Both M3 variants now carry the fixed M3 line `todo: write report (final step, not started)`.
 
 The same run tested candidates for M4 (M4-0 and M4-a, which named who chooses) and M5 (M5-0, M5-a, and M5-b, which stated the handoff in the value). The losses they targeted did not occur in 15 expansions of either control, so they were removed. Git history keeps them. M4 and M5 stay in the E1 set.
 
@@ -218,6 +218,79 @@ Limits of this harness:
 - Before the word checks read a sentence, code removes words that look like a strength and are not one. It removes "May" after in, of, on, by, until, since, before, after, early, late, or mid; "May" before a number; and a capital "May" after a lowercase letter, a digit, a comma, or a semicolon and a space. It also removes "should know", "should be aware", and "should note that", and counts "must never" as 1 word. It can miss the month at the start of a sentence with no number after it, as in "May was quiet", and it removes a capital "May" that is a real permission inside a title-cased line, as in "Users May Delete Drafts".
 - When the judge model is also a model under test, it judges its own expansions. Pick a different judge where you can.
 - The dollar figure is an estimate from token usage and a price table in the script.
+
+## Running E2 and E3
+
+`tools/eval-e2.js` runs E2 (task parity) and E3 (net cost) together against the Claude API. The harness is built and has not run against the API. Its task set is a draft that awaits a person's review. [e2/PLAN.md](e2/PLAN.md) is the pre-registration. It fixes the test, the bars, the sizing rule and the owner decisions before any paired run, and this section only says how to run the stages.
+
+Each task puts 1 fixture text into a small agent and grades what the agent does with code. Profile R is a research agent with S1 in its system prompt and T1 as the description of its `kb_search` tool. Profile H is the same agent with S2 in its system prompt in place of S1. Profile W is a worker that gets an M1 to M5 message as its user turn. The tool results come from scripted stubs, so nothing outside the harness is touched. The 2 arms of a task differ only in the slot that holds the fixture text. The agent makes at most 1 tool call per model call, so the checks can tell which call came first. A task passes a run when all its checks pass on the tool calls and the final answer.
+
+The files:
+
+- `evals/e2/tasks.json` holds the 155 tasks, each with its checks, its stubs, a pass trace and a fail trace. `meta.status` is `draft` and `meta.review` is null until a person signs off.
+- `evals/e2/profiles.json` holds the 3 agent profiles, their tools and their default tool results.
+- `evals/e2/author-prompt.md` is the frozen prompt and procedure the drafting model followed. The model saw the English texts only.
+- `tools/e2/` holds the checks, the stub simulator, the statistics and the price formulas.
+- `tools/count-claude.js` counts each fixture on each model with the free token-counting endpoint and writes `fixtures/counts-claude.json`. E3 uses those counts for the sender side of messages. The repository does not hold that file. The workflow writes it on each run and keeps it with the results.
+
+### Stages
+
+| Stage | What it runs | Task set | Cap per command |
+| --- | --- | --- | --- |
+| `smoke` | 10 seeded tasks, or at most 10 named with `--only`, 1 run, to see that requests, stubs and grading work | draft allowed | $10 |
+| `calibrate` | every task, English arm only, 1 run, to fix checks and difficulty without seeing a Laconic result | draft allowed | $10 |
+| `paired-pilot` | 30 seeded tasks, both arms, 3 runs, with the A/A and LOSSY checks; gives σ̂ for the sizing rule. With `lossy`, 14 more tasks run the English and LOSSY arms only | reviewed only | $10 |
+| `full` | the other 125 tasks, both arms, 3 runs | reviewed only | $75 |
+
+```
+node tools/eval-e2.js --stage smoke --models claude-haiku-5-5 --dry-run
+node tools/eval-e2.js --stage smoke --models claude-haiku-5-5
+node tools/eval-e2.js --stage calibrate --models claude-haiku-5-5,claude-sonnet-5-5 --max-usd 4
+node tools/eval-e2.js --stage paired-pilot --models claude-haiku-5-5 --arms english,laconic,aa,lossy
+node tools/eval-e2.js --stage full --models claude-sonnet-5-5 --max-usd 20
+node tools/eval-e2.js --stage full --models claude-opus-5-5 --confirm-opus --max-usd 40
+```
+
+`npm run eval:e2 --` runs the same script. The other flags are `--runs`, `--arms` (`english`, `laconic`, `aa` for a second English arm, and `lossy`), `--only` for task or fixture ids of the stage, `--seed`, `--resume <result file>` to finish an interrupted run, and `--out`. `node tools/eval-e2.js -h` lists them all.
+
+### Cost and gates
+
+[e2/PLAN.md](e2/PLAN.md), section 10, gives the cost of each command. The whole pilot is about $8.10 against a $10 cap, and the full run on 125 tasks about $34.80 against a $75 cap. `--max-usd` caps 1 command, so before each command pass the dollars left of the $10 or the $75. The cap also counts the spend of a result the command resumes, and the models of 1 command share it. The runner prints an expected cost, a high figure for longer thinking, and a worst case before any call. Every paid run needs the owner's go-ahead.
+
+The runner refuses to start, with exit code 3, when:
+
+- `fixtures/pairs.json` differs from the checksum the task set was written for, or from its line in `fixtures/SHA256SUMS`;
+- the stage is `paired-pilot` or `full`, and `tasks.json` has no review record, its checksum is not in `fixtures/SHA256SUMS`, or the checksums it records for `profiles.json` and `atoms.json` differ from their lines there;
+- `--only` names a task outside the stage, or selects more than 10 tasks for `smoke`, or `smoke` asks for more than 1 run;
+- `--max-usd` is above the stage cap, or the expected cost is above `--max-usd`;
+- a cached prefix counts under 512 tokens on a model, so it would not be cached;
+- `--stage full` includes `claude-opus-5-5` without `--confirm-opus`. The owner decides on Opus after the Haiku and Sonnet results.
+
+`calibrate` runs the English arm only, and `full` runs English and Laconic only.
+
+A transport error that outlasts 4 retries becomes an error trial, which the analysis leaves out. `--resume` with the result file reruns those trials and keeps the rest, as long as the stage, models, seed, runs, arms, `--only`, task set, profiles and fixtures match. A paired-pilot or full run with `--only`, an early stop or errors left is named `-partial` and gives no verdict. Smoke and calibrate results keep their `-smoke` and `-calibrate` names.
+
+### On GitHub
+
+1. Add a repository secret named `ANTHROPIC_API_KEY`, as for E1.
+2. Open the Actions tab, pick the `eval-e2` workflow, and click Run workflow. Choose the stage and fill in `models` and `max_usd`. `confirm_opus` allows Opus in the full stage. `resume_run` takes the id of an earlier eval-e2 run whose result to finish. Give it the same stage, models, runs, arms, only and seed as that run, and a `max_usd` that covers that run's spend too.
+3. The workflow counts the fixtures on each model first, then runs the stage. The harness gets a stop signal after 330 minutes and writes what it has finished as a `-partial` result.
+4. The report, the JSON file and `counts-claude.json` are in the `e2-results` artifact and on the `e2-results` branch under `runs/<run id>/`. The branch works like `e1-results` (see [Result files](#result-files)).
+
+### What the report holds
+
+For each model, the E2 verdict (PASS, FAIL or INCONCLUSIVE) from the paired t-interval with the margin of 2 points, the BCa bootstrap cross-check, the sensitivity analyses, English success by fixture, and the per-check pass rates. For E3, on standing text and on messages separately, the dollars per completed task and the receiver output ratio, each with its 95% CI and an outcome of pass, fail or not shown in the warm regime, then the cold and measured regimes, a split into a deterministic and a stochastic part, token classes, calls per task and cache hits. A paired pilot adds the A/A and LOSSY checks and the sizing rule: σ̂, the n it gives, whether n is above 125, and the chance of a PASS at 125 tasks. Each model gets an outcome line. The runner exits 0 when every model has a pass, 1 when a model fails a bar or the run stopped early, 2 on a usage error, 3 when a gate refuses the run, and 4 when no model fails a bar but a model has no pass to act on, such as an INCONCLUSIVE verdict, an E3 bar on messages that is not shown, a failed A/A or LOSSY check, or a partial result. Smoke and calibrate exit 0 when they finish.
+
+### Reviewing the task set
+
+A person reviews every task and its checks before any paired run (owner decision 4 in [e2/PLAN.md](e2/PLAN.md)). The procedure is in [e2/author-prompt.md](e2/author-prompt.md). For each task:
+
+1. Read the English text of its fixture in `fixtures/pairs.json` and the atoms the task names in `fixtures/atoms.json`. Do not read the Laconic text while you review.
+2. Read the scenario, the stubs and the checks. Confirm that the expected behaviour follows from the English text alone, and that the checks grade that behaviour and nothing more.
+3. Read the pass trace and the fail trace. The fail trace should fail for the reason the loss of the atom would cause.
+4. Fix or remove a task only for those reasons, and record each change in `meta.review_notes`.
+
+`npm test` replays every pass and fail trace through the real checks, so a broken edit shows up at once. When the whole set is done, set `meta.review` to `{"reviewer": "<name or handle>", "date": "YYYY-MM-DD"}` and `meta.status` to `frozen`, run `npm run sums:write`, and open a pull request. A slice of tasks, such as 1 fixture, is a good first contribution ([GOOD_FIRST_ISSUES.md](../GOOD_FIRST_ISSUES.md)). The set counts as reviewed only when every slice is done.
 
 ## Why E3 exists
 

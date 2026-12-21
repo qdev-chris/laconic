@@ -40,6 +40,7 @@ Sizes: **small** is a few hours for someone new to the repo, **medium** is a day
 - **Files to touch:** `tools/count.js` (an opt-in flag, such as `--claude <model>`, that calls the endpoint for each fixture and prints a column), `tools/tools.test.js`, and the token counter section of `README.md`.
 - **Watch for:** `npm run verify` and CI must keep working offline with no API key, so the new column stays out of `fixtures/counts.json` and out of `--check`, or goes in a separate file. Load `@anthropic-ai/sdk` only when the flag is given, as `tools/eval-e1.js` does, because `count.js` ships in the npm package and the SDK is a devDependency. Test against a stand-in client, as `tools/eval-e1.test.js` does. Tests must not call the API.
 - **How to test:** unit tests with a stand-in client, then 1 run by hand with your own key, with its output pasted in the pull request.
+- **Started:** `tools/count-claude.js` now calls the endpoint for each fixture and model and writes `fixtures/counts-claude.json`, and the `eval-e2` workflow runs it. What remains is the column in `tools/count.js`, which can read that file when it exists.
 - **Size:** medium.
 
 ## 5. Review the curated atom lists by hand
@@ -83,13 +84,22 @@ Sizes: **small** is a few hours for someone new to the repo, **medium** is a day
 - **Named in:** [the second read of the first E1 run, line 27](evals/results/2026-12-21-020436Z-e1-second-read.md?plain=1#L27): "small losses in the Laconic text itself, before any model reads it". [Line 37](evals/results/2026-12-21-020436Z-e1-second-read.md?plain=1#L37) adds that "directly" is missing from M2.
 - **Why it matters:** the rules say every fact survives. These losses are in the fixtures themselves. M1 and M5 replace "Central" with a fixed offset, so the zone name is gone. M2 turns "could not find any published per-shot price" into `unknown`, drops "the table" and who left the plan unspecified, and drops "directly". M4 turns "have not been able to confirm" into `unconfirmed`. M5 adds the date to the goal line. As of this file, the Laconic sides in `fixtures/pairs.json` still read that way.
 - **Files to touch:** open an issue first that proposes a new Laconic line for each loss, with its token cost. Some of these may call for a rule change, such as how G10 keeps a named zone. If the owner agrees, edit `fixtures/pairs.json`, run `npm run counts:write` and `npm run sums:write`, update the totals the docs quote, and add a line to `CHANGELOG.md`.
-- **Watch for:** each fixture change moves the checksum recorded in `fixtures/atoms.json` and makes later E1 runs `-partial` until the atom lists are checked again ([evals/README.md, line 44](evals/README.md?plain=1#L44)). A rule change follows the 6 steps in [CONTRIBUTING.md](CONTRIBUTING.md#proposing-a-rule-change).
+- **Watch for:** each fixture change moves the checksum recorded in `fixtures/atoms.json` and makes later E1 runs `-partial` until the atom lists are checked again ([evals/README.md, line 44](evals/README.md?plain=1#L44)). A rule change follows the 6 steps in [CONTRIBUTING.md](CONTRIBUTING.md#proposing-a-rule-change). A fixture change also moves the `fixtures/pairs.json` checksum that E2 v1 is frozen on ([evals/e2/PLAN.md](evals/e2/PLAN.md)), so the E2 tasks of that fixture need a new freeze.
 - **How to test:** `npm run verify`, and `npx github:qdev-chris/laconic lint` on each changed Laconic side.
 - **Size:** small for the issue, medium for the pull request.
+
+## 10. Review a slice of the E2 task set
+
+- **Named in:** [evals/e2/PLAN.md, line 5](evals/e2/PLAN.md?plain=1#L5): "The task set in `tasks.json` is a draft. It was drafted by a model that saw only the English texts, and no person has reviewed it yet."
+- **Why it matters:** the runner refuses the E2 paired pilot and the full run until a person has reviewed every task (owner decision 4 in `evals/e2/PLAN.md`). A task whose checks do not follow from the English text would make one arm look worse for the wrong reason.
+- **Files to touch:** `evals/e2/tasks.json`. Take 1 fixture, such as M2 (12 tasks) or T1 (13 tasks), and say which in the issue. Follow the steps in [evals/README.md, Reviewing the task set](evals/README.md#reviewing-the-task-set). Record each change and each task you checked in `meta.review_notes`.
+- **Watch for:** read the English side of `fixtures/pairs.json` and the atoms in `fixtures/atoms.json`, and do not read the Laconic side while you review. Change a task only when its expected behaviour does not follow from the English, its checks grade something else, or its fail trace fails for another reason. Leave `meta.review` null. It is set once, when every slice is done. Run `npm run sums:write` after you edit the file.
+- **How to test:** `npm test` replays every pass trace and fail trace through the real checks. `node tools/eval-e2.js --stage smoke --models claude-haiku-5-5 --dry-run` validates the whole task set and calls no API.
+- **Size:** small for 1 fixture. No code is needed, and the task needs careful reading.
 
 ## Gaps that need more than a first issue
 
 These are named in the repo and are larger than a starter task:
 
-- E2 to E4 have no harness here ([README.md, line 322](README.md?plain=1#L322): "E2 to E4 need an agent's own eval set and have no harness here").
+- E4 has no harness here. E2 and E3 have a harness that has not been run, and its first paid runs wait on the task review above and on the owner's go-ahead ([evals/e2/PLAN.md](evals/e2/PLAN.md), section 10).
 - E1 has not been run on a model outside the Claude family. The harness can run models on Amazon Bedrock, and that path has been tested only with stand-in clients ([CHANGELOG.md, line 71](CHANGELOG.md?plain=1#L71)).

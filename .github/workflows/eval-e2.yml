@@ -1,0 +1,222 @@
+name: eval-e2
+
+# Runs evaluations E2 (task parity) and E3 (net cost) against the Claude API. Started by hand from the
+# Actions tab. Needs a repository secret named ANTHROPIC_API_KEY. Every stage but a dry run spends API
+# credits, up to max_usd, and every paid run needs the owner's go-ahead (evals/e2/PLAN.md, section 10).
+# The workflow first counts each fixture on each model under test with the free token-counting
+# endpoint and writes fixtures/counts-claude.json, which the E3 sender figures use. Each run's result
+# files and that count file are uploaded as the e2-results artifact and committed to the e2-results
+# branch under runs/<run id>/.
+
+on:
+  workflow_dispatch:
+    inputs:
+      models:
+        description: Models under test, comma-separated, from claude-haiku-5-5, claude-sonnet-5-5 and claude-opus-5-5
+        required: true
+        default: claude-haiku-5-5
+      stage:
+        description: smoke and calibrate run on a draft task set. paired-pilot and full need a reviewed one
+        required: true
+        type: choice
+        default: smoke
+        options:
+          - smoke
+          - calibrate
+          - paired-pilot
+          - full
+      max_usd:
+        description: Stop before spend passes this many US dollars. At most 10, or 75 for full. The pilot stages share 10 in total and full has 75, so pass the dollars left. The cap also counts the spend of a result this run resumes
+        required: true
+        default: '1'
+      runs:
+        description: Runs per task per arm, 1 to 10. Blank for the stage default (1 for smoke and calibrate, 3 otherwise)
+        required: false
+        default: ''
+      arms:
+        description: Arms, comma-separated, from english, laconic, aa and lossy. aa and lossy run in smoke and paired-pilot only
+        required: false
+        default: english,laconic
+      only:
+        description: Run only these task ids or fixture ids, comma-separated (blank for all). The result is -partial
+        required: false
+        default: ''
+      seed:
+        description: Seed for task order, arm order and the bootstrap. Blank for the default, 20261221
+        required: false
+        default: ''
+      confirm_opus:
+        description: Allow claude-opus-5-5 in the full stage. The owner decides after the Haiku and Sonnet results
+        required: false
+        type: boolean
+        default: false
+      resume_run:
+        description: Id of an earlier eval-e2 Actions run whose result on the e2-results branch to resume (blank to start fresh)
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eval-e2
+  cancel-in-progress: false
+
+jobs:
+  e2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    # Write access is for the step that pushes the result files to the e2-results branch.
+    permissions:
+      contents: write
+    steps:
+      # The token is not stored in the checkout, so the steps that run the harness cannot push with it.
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 'lts/*'
+          cache: npm
+      - run: npm ci
+      # The fixtures, the task set and the plan must be the checksummed ones, or the result does not
+      # describe this commit.
+      - run: npm run sums:check
+      # Copies the result file of an earlier run from the e2-results branch, for --resume. This step
+      # reads with the GitHub token and gets none of the harness's secrets. The token goes to git on the
+      # command line of the one fetch, so it is never written to a git config file, and the clone is
+      # removed once the result file is copied out. The later steps find no token on disk.
+      - name: Fetch the result to resume
+        id: resume
+        if: inputs.resume_run != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SERVER: ${{ github.server_url }}
+          RESUME_RUN: ${{ inputs.resume_run }}
+          BRANCH: e2-results
+        run: |
+          set -euo pipefail
+          if ! [[ "$RESUME_RUN" =~ ^[0-9]+$ ]]; then
+            echo "::error::resume_run must be the number of an earlier Actions run."
+            exit 2
+          fi
+          work="$RUNNER_TEMP/e2-resume"
+          git init -q "$work"
+          cd "$work"
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c "http.$SERVER/.extraheader=$auth" fetch -q --depth 1 "$SERVER/$REPO.git" "$BRANCH"
+          git checkout -q FETCH_HEAD -- "runs/$RESUME_RUN"
+          files=(runs/"$RESUME_RUN"/*-e2e3-*.json)
+          if [ "${#files[@]}" -ne 1 ] || [ ! -f "${files[0]}" ]; then
+            echo "::error::Expected 1 E2/E3 result file in runs/$RESUME_RUN on branch $BRANCH."
+            exit 2
+          fi
+          cp "${files[0]}" "$RUNNER_TEMP/e2-resume.json"
+          cd "$RUNNER_TEMP"
+          rm -rf "$work"
+          echo "file=$RUNNER_TEMP/e2-resume.json" >> "$GITHUB_OUTPUT"
+      # The token-counting endpoint is free. The counts give the computed sender tokens of E3.
+      - name: Count the fixtures on each model
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MODELS: ${{ inputs.models }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::error::Add a repository secret named ANTHROPIC_API_KEY (Settings, Secrets and variables, Actions)."
+            exit 2
+          fi
+          node tools/count-claude.js --models "$MODELS"
+      # Inputs reach the script as environment variables, never as text pasted into the command.
+      - name: Run E2 and E3
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MODELS: ${{ inputs.models }}
+          STAGE: ${{ inputs.stage }}
+          MAX_USD: ${{ inputs.max_usd }}
+          RUNS: ${{ inputs.runs }}
+          ARMS: ${{ inputs.arms }}
+          ONLY: ${{ inputs.only }}
+          SEED: ${{ inputs.seed }}
+          CONFIRM_OPUS: ${{ inputs.confirm_opus }}
+          RESUME: ${{ steps.resume.outputs.file }}
+          # Each run writes to a directory of its own, so the artifact holds this run's files and none
+          # of the result files already committed under evals/results.
+          OUT: evals/results/run-${{ github.run_id }}
+        run: |
+          args=(--stage "$STAGE" --models "$MODELS" --max-usd "$MAX_USD" --out "$OUT")
+          if [ -n "$RUNS" ]; then args+=(--runs "$RUNS"); fi
+          if [ -n "$ARMS" ]; then args+=(--arms "$ARMS"); fi
+          if [ -n "$ONLY" ]; then args+=(--only "$ONLY"); fi
+          if [ -n "$SEED" ]; then args+=(--seed "$SEED"); fi
+          if [ "$CONFIRM_OPUS" = 'true' ]; then args+=(--confirm-opus); fi
+          if [ -n "$RESUME" ]; then args+=(--resume "$RESUME"); fi
+          # The job stops at 360 minutes. The harness gets a TERM signal at 330 minutes, writes the
+          # trials it has finished as a -partial result, and a later run can resume it.
+          timeout --signal=TERM --kill-after=120 330m node tools/eval-e2.js "${args[@]}"
+      # Keeps the counts with the results they were used for.
+      - name: Copy the token counts to the results
+        if: always() && hashFiles('fixtures/counts-claude.json') != ''
+        env:
+          OUT: evals/results/run-${{ github.run_id }}
+        run: |
+          mkdir -p "$OUT"
+          cp fixtures/counts-claude.json "$OUT/counts-claude.json"
+      # A failed or incomplete evaluation still has results worth keeping.
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: e2-results
+          path: evals/results/run-${{ github.run_id }}/
+          if-no-files-found: warn
+      # Commits this run's result files to the e2-results branch, in a clone of its own under
+      # RUNNER_TEMP, so the checkout above is not touched. The first run creates the branch with no
+      # history from main. Later runs add a directory each. This step gets the GitHub token and none
+      # of the harness's secrets.
+      - name: Save results to the e2-results branch
+        if: always() && hashFiles(format('evals/results/run-{0}/*', github.run_id)) != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SERVER: ${{ github.server_url }}
+          RUN_ID: ${{ github.run_id }}
+          BRANCH: e2-results
+        run: |
+          set -euo pipefail
+          src="$GITHUB_WORKSPACE/evals/results/run-$RUN_ID"
+          work="$RUNNER_TEMP/e2-results"
+          git init -q "$work"
+          cd "$work"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git config "http.$SERVER/.extraheader" "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git remote add origin "$SERVER/$REPO.git"
+          # ls-remote exits 2 when the branch does not exist yet, and with another code on an error.
+          found=0
+          git ls-remote --exit-code --heads origin "$BRANCH" > /dev/null || found=$?
+          if [ "$found" -eq 0 ]; then
+            git fetch -q origin "$BRANCH"
+            git checkout -q -b "$BRANCH" FETCH_HEAD
+          elif [ "$found" -eq 2 ]; then
+            git checkout -q --orphan "$BRANCH"
+          else
+            echo "::error::Could not read branch $BRANCH from $REPO."
+            exit 1
+          fi
+          mkdir -p "runs/$RUN_ID"
+          cp -R "$src/." "runs/$RUN_ID/"
+          git add "runs/$RUN_ID"
+          git commit -q -m "E2 and E3 results of Actions run $RUN_ID"
+          # Another run may push first. Fetch its commits, put this commit on top, and try again.
+          for try in 1 2 3 4 5; do
+            if git push -q origin "HEAD:refs/heads/$BRANCH"; then
+              echo "Saved to branch $BRANCH, directory runs/$RUN_ID"
+              exit 0
+            fi
+            echo "Push $try failed; fetching $BRANCH and rebasing"
+            sleep $((try * 5))
+            git fetch -q origin "$BRANCH"
+            git rebase -q FETCH_HEAD
+          done
+          echo "::error::Could not push the result files to branch $BRANCH after 5 tries."
+          exit 1
