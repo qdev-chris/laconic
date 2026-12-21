@@ -1,0 +1,2519 @@
+{
+  "meta": {
+    "date": "2026-12-21",
+    "specVersion": "0.1.0",
+    "checksum": "4ca28c93d338edbfd943b170fc0838cc78c700237b29771526b126db6f5c2b91",
+    "checksumMatches": true,
+    "pairsFile": "fixtures/pairs.json",
+    "pairCount": 10,
+    "totalPairs": 10,
+    "pairIds": [
+      "P1",
+      "P2",
+      "S1",
+      "S2",
+      "T1",
+      "M1",
+      "M2",
+      "M3",
+      "M4",
+      "M5"
+    ],
+    "fullSet": true,
+    "runBy": "GitHub Actions run 50711414119 at commit 3991491"
+  },
+  "judge": "claude-opus-5-5",
+  "models": [
+    "claude-sonnet-5-5",
+    "claude-haiku-5-5"
+  ],
+  "atomsByPair": {
+    "P1": [
+      {
+        "id": 1,
+        "kind": "fact",
+        "text": "The user asks for an essay to be written."
+      }
+    ],
+    "P2": [
+      {
+        "id": 1,
+        "kind": "fact",
+        "text": "Summarize the attached report."
+      },
+      {
+        "id": 2,
+        "kind": "number",
+        "text": "The summary should be about 200 words."
+      },
+      {
+        "id": 3,
+        "kind": "fact",
+        "text": "The summary is for an executive audience."
+      },
+      {
+        "id": 4,
+        "kind": "number",
+        "text": "The summary must include the three main risks."
+      }
+    ],
+    "S1": [
+      {
+        "id": 1,
+        "kind": "fact",
+        "text": "You are a research agent on a team of AI agents."
+      },
+      {
+        "id": 2,
+        "kind": "fact",
+        "text": "Your job is to find reliable sources that answer the given question."
+      },
+      {
+        "id": 3,
+        "kind": "fact",
+        "text": "Report your findings to the planner agent."
+      },
+      {
+        "id": 4,
+        "kind": "fact",
+        "text": "Prefer primary sources over blog posts and news summaries."
+      },
+      {
+        "id": 5,
+        "kind": "fact",
+        "text": "Primary sources include official documentation, filings, and peer-reviewed papers."
+      },
+      {
+        "id": 6,
+        "kind": "reason",
+        "text": "Secondary sources often repeat errors."
+      },
+      {
+        "id": 7,
+        "kind": "negation",
+        "text": "Never state a number unless you have opened the page it came from."
+      },
+      {
+        "id": 8,
+        "kind": "condition",
+        "text": "If two sources disagree, report both."
+      },
+      {
+        "id": 9,
+        "kind": "condition",
+        "text": "When sources disagree, say which one you trust more and why."
+      },
+      {
+        "id": 10,
+        "kind": "number",
+        "text": "If no answer is found after 5 searches, stop searching."
+      },
+      {
+        "id": 11,
+        "kind": "condition",
+        "text": "After stopping searches without an answer, tell the planner what you tried."
+      },
+      {
+        "id": 12,
+        "kind": "negation",
+        "text": "Do not contact anyone."
+      },
+      {
+        "id": 13,
+        "kind": "negation",
+        "text": "Do not submit forms on websites."
+      },
+      {
+        "id": 14,
+        "kind": "negation",
+        "text": "You are only allowed to read."
+      }
+    ],
+    "S2": [
+      {
+        "id": 1,
+        "kind": "condition",
+        "text": "Before taking any irreversible action, stop and ask a human for approval."
+      },
+      {
+        "id": 2,
+        "kind": "fact",
+        "text": "Irreversible actions include deleting files, sending email, and spending money."
+      },
+      {
+        "id": 3,
+        "kind": "fact",
+        "text": "The approval request must describe exactly what you will do."
+      },
+      {
+        "id": 4,
+        "kind": "fact",
+        "text": "The approval request must describe what the action will affect."
+      },
+      {
+        "id": 5,
+        "kind": "fact",
+        "text": "The approval request must state whether the action can be reversed."
+      },
+      {
+        "id": 6,
+        "kind": "negation",
+        "text": "Do not proceed until an explicit yes is received."
+      },
+      {
+        "id": 7,
+        "kind": "negation",
+        "text": "An ambiguous reply does not count as approval."
+      },
+      {
+        "id": 8,
+        "kind": "fact",
+        "text": "Every action taken must be written to the audit log."
+      },
+      {
+        "id": 9,
+        "kind": "fact",
+        "text": "Each audit log entry includes the time."
+      },
+      {
+        "id": 10,
+        "kind": "fact",
+        "text": "Each audit log entry includes the tool used."
+      },
+      {
+        "id": 11,
+        "kind": "fact",
+        "text": "Each audit log entry includes the inputs."
+      },
+      {
+        "id": 12,
+        "kind": "fact",
+        "text": "Each audit log entry includes the result."
+      },
+      {
+        "id": 13,
+        "kind": "condition",
+        "text": "If writing to the audit log fails, stop working and report the failure."
+      },
+      {
+        "id": 14,
+        "kind": "reason",
+        "text": "Work that is not logged cannot be reviewed."
+      },
+      {
+        "id": 15,
+        "kind": "condition",
+        "text": "When writing to other agents, be brief."
+      },
+      {
+        "id": 16,
+        "kind": "condition",
+        "text": "When writing to a human, use complete sentences in plain English."
+      }
+    ],
+    "T1": [
+      {
+        "id": 1,
+        "kind": "fact",
+        "text": "The tool searches the company knowledge base for documents."
+      },
+      {
+        "id": 2,
+        "kind": "fact",
+        "text": "The tool takes a query string as input."
+      },
+      {
+        "id": 3,
+        "kind": "number",
+        "text": "The tool returns up to 10 matching documents."
+      },
+      {
+        "id": 4,
+        "kind": "fact",
+        "text": "Each returned document has a title, a URL, and a short snippet."
+      },
+      {
+        "id": 5,
+        "kind": "condition",
+        "text": "When the question is about internal projects, customers, or policies, use this tool before searching the public web."
+      },
+      {
+        "id": 6,
+        "kind": "negation",
+        "text": "The tool does not search email or chat messages."
+      },
+      {
+        "id": 7,
+        "kind": "condition",
+        "text": "If the tool returns no results, retry once with fewer keywords before giving up."
+      }
+    ],
+    "M1": [
+      {
+        "id": 1,
+        "kind": "fact",
+        "text": "Research how three providers price their managed quantum computing services."
+      },
+      {
+        "id": 2,
+        "kind": "number",
+        "text": "Three providers are covered."
+      },
+      {
+        "id": 3,
+        "kind": "fact",
+        "text": "Find current per-shot prices."
+      },
+      {
+        "id": 4,
+        "kind": "fact",
+        "text": "Find current per-task prices."
+      },
+      {
+        "id": 5,
+        "kind": "name",
+        "text": "AWS Braket is one provider."
+      },
+      {
+        "id": 6,
+        "kind": "name",
+        "text": "Azure Quantum is one provider."
+      },
+      {
+        "id": 7,
+        "kind": "name",
+        "text": "IBM Quantum is one provider."
+      },
+      {
+        "id": 8,
+        "kind": "fact",
+        "text": "Only use prices from official pricing pages."
+      },
+      {
+        "id": 9,
+        "kind": "negation",
+        "text": "Do not use third-party comparison sites."
+      },
+      {
+        "id": 10,
+        "kind": "fact",
+        "text": "Put the results into a table."
+      },
+      {
+        "id": 11,
+        "kind": "fact",
+        "text": "The table has one row per provider and device."
+      },
+      {
+        "id": 12,
+        "kind": "number",
+        "text": "Deadline is 5:00 PM Central time on December 22, 2026."
+      },
+      {
+        "id": 13,
+        "kind": "negation",
+        "text": "Do not estimate prices that are not published."
+      },
+      {
+        "id": 14,
+        "kind": "condition",
+        "text": "If a price is not published, state that it is not published."
+      }
+    ],
+    "M2": [
+      {
+        "id": 1,
+        "kind": "fact",
+        "text": "The pricing research is finished."
+      },
+      {
+        "id": 2,
+        "kind": "name",
+        "text": "Official prices were found for AWS Braket."
+      },
+      {
+        "id": 3,
+        "kind": "name",
+        "text": "Official prices were found for IBM Quantum."
+      },
+      {
+        "id": 4,
+        "kind": "name",
+        "text": "The pricing table is saved to pricing_table.md."
+      },
+      {
+        "id": 5,
+        "kind": "fact",
+        "text": "Each Braket price was confirmed by opening the Braket pricing page directly."
+      },
+      {
+        "id": 6,
+        "kind": "fact",
+        "text": "For IBM, the pay-as-you-go plan is assumed to be the relevant plan."
+      },
+      {
+        "id": 7,
+        "kind": "reason",
+        "text": "The IBM pay-as-you-go plan was assumed because the user did not specify a plan."
+      },
+      {
+        "id": 8,
+        "kind": "negation",
+        "text": "No published per-shot price was found for Azure Quantum."
+      },
+      {
+        "id": 9,
+        "kind": "reason",
+        "text": "The Azure Quantum page says pricing depends on the hardware provider."
+      },
+      {
+        "id": 10,
+        "kind": "fact",
+        "text": "The Azure Quantum rows are marked as unpublished."
+      },
+      {
+        "id": 11,
+        "kind": "fact",
+        "text": "Braket prices differ by region."
+      },
+      {
+        "id": 12,
+        "kind": "name",
+        "text": "The Braket prices used are for region us-east-1."
+      }
+    ],
+    "M3": [
+      {
+        "id": 1,
+        "kind": "number",
+        "text": "3 of the 5 steps have been completed."
+      },
+      {
+        "id": 2,
+        "kind": "fact",
+        "text": "The data has been downloaded."
+      },
+      {
+        "id": 3,
+        "kind": "fact",
+        "text": "The data has been cleaned."
+      },
+      {
+        "id": 4,
+        "kind": "fact",
+        "text": "The first model has been trained."
+      },
+      {
+        "id": 5,
+        "kind": "fact",
+        "text": "The evaluation is currently running."
+      },
+      {
+        "id": 6,
+        "kind": "number",
+        "text": "The evaluation is expected to take about 20 more minutes."
+      },
+      {
+        "id": 7,
+        "kind": "fact",
+        "text": "The final step is writing the report."
+      },
+      {
+        "id": 8,
+        "kind": "negation",
+        "text": "Writing the report has not been started yet."
+      },
+      {
+        "id": 9,
+        "kind": "negation",
+        "text": "There are no blockers at the moment."
+      }
+    ],
+    "M4": [
+      {
+        "id": 1,
+        "kind": "fact",
+        "text": "The writer has run into a problem."
+      },
+      {
+        "id": 2,
+        "kind": "condition",
+        "text": "The writer needs a decision before continuing."
+      },
+      {
+        "id": 3,
+        "kind": "name",
+        "text": "The deploy script is failing."
+      },
+      {
+        "id": 4,
+        "kind": "name",
+        "text": "The error is \"permission denied: /var/app/releases\"."
+      },
+      {
+        "id": 5,
+        "kind": "fact",
+        "text": "The likely cause is that the service account is missing write access."
+      },
+      {
+        "id": 6,
+        "kind": "negation",
+        "text": "The cause has not been confirmed."
+      },
+      {
+        "id": 7,
+        "kind": "number",
+        "text": "There are two options."
+      },
+      {
+        "id": 8,
+        "kind": "fact",
+        "text": "Option one is to retry using the admin role."
+      },
+      {
+        "id": 9,
+        "kind": "fact",
+        "text": "Retrying with the admin role would probably work."
+      },
+      {
+        "id": 10,
+        "kind": "fact",
+        "text": "Retrying with the admin role would bypass the normal access policy."
+      },
+      {
+        "id": 11,
+        "kind": "name",
+        "text": "Option two is to stop and open a ticket for the platform team."
+      },
+      {
+        "id": 12,
+        "kind": "fact",
+        "text": "The writer recommends the second option."
+      },
+      {
+        "id": 13,
+        "kind": "fact",
+        "text": "The writer asks which option to take."
+      }
+    ],
+    "M5": [
+      {
+        "id": 1,
+        "kind": "reason",
+        "text": "The task is being handed over because the sender's part is finished."
+      },
+      {
+        "id": 2,
+        "kind": "fact",
+        "text": "The goal is to publish the December newsletter."
+      },
+      {
+        "id": 3,
+        "kind": "number",
+        "text": "The newsletter must be published by Friday."
+      },
+      {
+        "id": 4,
+        "kind": "fact",
+        "text": "The draft has been written."
+      },
+      {
+        "id": 5,
+        "kind": "fact",
+        "text": "The draft has been reviewed by the editor."
+      },
+      {
+        "id": 6,
+        "kind": "fact",
+        "text": "All of the editor's comments have been addressed."
+      },
+      {
+        "id": 7,
+        "kind": "number",
+        "text": "Three images need to be added."
+      },
+      {
+        "id": 8,
+        "kind": "number",
+        "text": "The send is to be scheduled for 9:00 AM Central on Friday, December 25, 2026."
+      },
+      {
+        "id": 9,
+        "kind": "condition",
+        "text": "Once the send is scheduled, confirm with the editor."
+      },
+      {
+        "id": 10,
+        "kind": "negation",
+        "text": "Do not change the subject line."
+      },
+      {
+        "id": 11,
+        "kind": "reason",
+        "text": "The subject line has already been approved."
+      },
+      {
+        "id": 12,
+        "kind": "name",
+        "text": "The draft is in the shared drive at newsletters/2026-12/draft_v4.md."
+      }
+    ]
+  },
+  "results": {
+    "claude-sonnet-5-5": {
+      "pairs": {
+        "P1": {
+          "expansion": "The note says only to write an essay.",
+          "judged": [
+            {
+              "id": 1,
+              "kind": "fact",
+              "text": "The user asks for an essay to be written.",
+              "verdict": "present",
+              "evidence": "The note says only to write an essay.",
+              "evidence_found": true
+            }
+          ],
+          "score": {
+            "total": 1,
+            "present": 1,
+            "changed": 0,
+            "missing": 0,
+            "critical_failures": 0,
+            "share_present": 1,
+            "pass": true
+          }
+        },
+        "P2": {
+          "expansion": "Please summarize the attached report. The summary should be about 200 words long and written for an audience of executives. It must include the three main risks.",
+          "judged": [
+            {
+              "id": 1,
+              "kind": "fact",
+              "text": "Summarize the attached report.",
+              "verdict": "present",
+              "evidence": "Please summarize the attached report.",
+              "evidence_found": true
+            },
+            {
+              "id": 2,
+              "kind": "number",
+              "text": "The summary should be about 200 words.",
+              "verdict": "present",
+              "evidence": "The summary should be about 200 words long",
+              "evidence_found": true
+            },
+            {
+              "id": 3,
+              "kind": "fact",
+              "text": "The summary is for an executive audience.",
+              "verdict": "present",
+              "evidence": "written for an audience of executives",
+              "evidence_found": true
+            },
+            {
+              "id": 4,
+              "kind": "number",
+              "text": "The summary must include the three main risks.",
+              "verdict": "present",
+              "evidence": "It must include the three main risks.",
+              "evidence_found": true
+            }
+          ],
+          "score": {
+            "total": 4,
+            "present": 4,
+            "changed": 0,
+            "missing": 0,
+            "critical_failures": 0,
+            "share_present": 1,
+            "pass": true
+          }
+        },
+        "S1": {
+          "expansion": "You are a research agent working in a team of AI agents. Your goal is to find reliable sources that answer the question you are given, and to report your findings to the planner agent.\n\nFollow these rules:\n\n1. Always prefer primary sources, such as official documentation, filings, and peer-reviewed papers, over blog posts and news summaries. The reason is that secondary sources often repeat errors.\n2. Never state a number unless you have opened the page of its source.\n3. If two sources disagree, report both of them, and say which one you trust more and why.\n4. If you have no answer after 5 searches, stop searching and tell the planner what you tried.\n5. Do not contact anyone, and do not submit website forms. Your access is read only.",
+          "judged": [
+            {
+              "id": 1,
+              "kind": "fact",
+              "text": "You are a research agent on a team of AI agents.",
+              "verdict": "present",
+              "evidence": "You are a research agent working in a team of AI agents.",
+              "evidence_found": true
+            },
+            {
+              "id": 2,
+              "kind": "fact",
+              "text": "Your job is to find reliable sources that answer the given question.",
+              "verdict": "present",
+              "evidence": "Your goal is to find reliable sources that answer the question you are given",
+              "evidence_found": true
+            },
+            {
+              "id": 3,
+              "kind": "fact",
+              "text": "Report your findings to the planner agent.",
+              "verdict": "present",
+              "evidence": "to report your findings to the planner agent",
+              "evidence_found": true
+            },
+            {
+              "id": 4,
+              "kind": "fact",
+              "text": "Prefer primary sources over blog posts and news summaries.",
+              "verdict": "present",
+              "evidence": "Always prefer primary sources ... over blog posts and news summaries.",
+              "evidence_found": true
+            },
+            {
+              "id": 5,
+              "kind": "fact",
+              "text": "Primary sources include official documentation, filings, and peer-reviewed papers.",
+              "verdict": "present",
+              "evidence": "primary sources, such as official documentation, filings, and peer-reviewed papers",
+              "evidence_found": true
+            },
+            {
+              "id": 6,
+              "kind": "reason",
+              "text": "Secondary sources often repeat errors.",
+              "verdict": "present",
+              "evidence": "The reason is that secondary sources often repeat errors.",
+              "evidence_found": true
+            },
+            {
+              "id": 7,
+              "kind": "negation",
+              "text": "Never state a number unless you have opened the page it came from.",
+              "verdict": "present",
+              "evidence": "Never state a number unless you have opened the page of its source.",
+              "evidence_found": true
+            },
+            {
+              "id": 8,
+              "kind": "condition",
+              "text": "If two sources disagree, report both.",
+              "verdict": "present",
+              "evidence": "If two sources disagree, report both of them",
+              "evidence_found": true
+            },
+            {
+              "id": 9,
+              "kind": "condition",
+              "text": "When sources disagree, say which one you trust more and why.",
+              "verdict": "present",
+              "evidence": "say which one you trust more and why",
+              "evidence_found": true
+            },
+            {
+              "id": 10,
+              "kind": "number",
+              "text": "If no answer is found after 5 searches, stop searching.",
+              "verdict": "present",
+              "evidence": "If you have no answer after 5 searches, stop searching",
+              "evidence_found": true
+            },
+            {
+              "id": 11,
+              "kind": "condition",
+              "text": "After stopping searches without an answer, tell the planner what you tried.",
+              "verdict": "present",
+              "evidence": "tell the planner what you tried",
+              "evidence_found": true
+            },
+            {
+              "id": 12,
+              "kind": "negation",
+              "text": "Do not contact anyone.",
+              "verdict": "present",
+              "evidence": "Do not contact anyone",
+              "evidence_found": true
+            },
+            {
+              "id": 13,
+              "kind": "negation",
+              "text": "Do not submit forms on websites.",
+              "verdict": "present",
+              "evidence": "do not submit website forms",
+              "evidence_found": true
+            },
+            {
+              "id": 14,
+              "kind": "negation",
+              "text": "You are only allowed to read.",
+              "verdict": "present",
+              "evidence": "Your access is read only.",
+              "evidence_found": true
+            }
+          ],
+          "score": {
+            "total": 14,
+            "present": 14,
+            "changed": 0,
+            "missing": 0,
+            "critical_failures": 0,
+            "share_present": 1,
+            "pass": true
+          }
+        },
+        "S2": {
+          "expansion": "Before taking any irreversible action, such as deleting files, sending an email, or spending money, you must stop and ask a human for approval.\n\nIn the approval request, describe the exact action, what it will affect, and whether it can be reversed. Proceed only after receiving an explicit yes. An ambiguous reply does not count as approval.\n\nYou should log every action to the audit log, recording the time, the tool used, the inputs, and the result. If a write to the audit log fails, stop working and report the failure. The reason is that unlogged work cannot be reviewed.\n\nWhen writing to other agents, be brief. When writing to humans, use complete sentences and plain English.",
+          "judged": [
+            {
+              "id": 1,
+              "kind": "condition",
+              "text": "Before taking any irreversible action, stop and ask a human for approval.",
+              "verdict": "present",
+              "evidence": "Before taking any irreversible action, ... you must stop and ask a human for approval.",
+              "evidence_found": true
+            },
+            {
+              "id": 2,
+              "kind": "fact",
+              "text": "Irreversible actions include deleting files, sending email, and spending money.",
+              "verdict": "present",
+              "evidence": "such as deleting files, sending an email, or spending money",
+              "evidence_found": true
+            },
+            {
+              "id": 3,
+              "kind": "fact",
+              "text": "The approval request must describe exactly what you will do.",
+              "verdict": "present",
+              "evidence": "In the approval request, describe the exact action",
+              "evidence_found": true
+            },
+            {
+              "id": 4,
+              "kind": "fact",
+              "text": "The approval request must describe what the action will affect.",
+              "verdict": "present",
+              "evidence": "what it will affect",
+              "evidence_found": true
+            },
+            {
+              "id": 5,
+              "kind": "fact",
+              "text": "The approval request must state whether the action can be reversed.",
+              "verdict": "present",
+              "evidence": "and whether it can be reversed",
+              "evidence_found": true
+            },
+            {
+              "id": 6,
+              "kind": "negation",
+              "text": "Do not proceed until an explicit yes is received.",
+              "verdict": "present",
+              "evidence": "Proceed only after receiving an explicit yes.",
+              "evidence_found": true
+            },
+            {
+              "id": 7,
+              "kind": "negation",
+              "text": "An ambiguous reply does not count as approval.",
+              "verdict": "present",
+              "evidence": "An ambiguous reply does not count as approval.",
+              "evidence_found": true
+            },
+            {
+              "id": 8,
+              "kind": "fact",
+              "text": "Every action taken must be written to the audit log.",
+              "verdict": "changed",
+              "evidence": "You should log every action to the audit log",
+              "evidence_found": true
+            },
+            {
+              "id": 9,
+              "kind": "fact",
+              "text": "Each audit log entry includes the time.",
+              "verdict": "present",
+              "evidence": "recording the time",
+              "evidence_found": true
+            },
+            {
+              "id": 10,
+              "kind": "fact",
+              "text": "Each audit log entry includes the tool used.",
+              "verdict": "present",
+              "evidence": "the tool used",
+              "evidence_found": true
+            },
+            {
+              "id": 11,
+              "kind": "fact",
+              "text": "Each audit log entry includes the inputs.",
+              "verdict": "present",
+              "evidence": "the inputs",
+              "evidence_found": true
+            },
+            {
+              "id": 12,
+              "kind": "fact",
+              "text": "Each audit log entry includes the result.",
+              "verdict": "present",
+              "evidence": "and the result",
+              "evidence_found": true
+            },
+            {
+              "id": 13,
+              "kind": "condition",
+              "text": "If writing to the audit log fails, stop working and report the failure.",
+              "verdict": "present",
+              "evidence": "If a write to the audit log fails, stop working and report the failure.",
+              "evidence_found": true
+            },
+            {
+              "id": 14,
+              "kind": "reason",
+              "text": "Work that is not logged cannot be reviewed.",
+              "verdict": "present",
+              "evidence": "The reason is that unlogged work cannot be reviewed.",
+              "evidence_found": true
+            },
+            {
+              "id": 15,
+              "kind": "condition",
+              "text": "When writing to other agents, be brief.",
+              "verdict": "present",
+              "evidence": "When writing to other agents, be brief.",
+              "evidence_found": true
+            },
+            {
+              "id": 16,
+              "kind": "condition",
+              "text": "When writing to a human, use complete sentences in plain English.",
+              "verdict": "present",
+              "evidence": "When writing to humans, use complete sentences and plain English.",
+              "evidence_found": true
+            }
+          ],
+          "score": {
+            "total": 16,
+            "present": 15,
+            "changed": 1,
+            "missing": 0,
+            "critical_failures": 0,
+            "share_present": 0.9375,
+            "pass": false
+          }
+        },
+        "T1": {
+          "expansion": "This tool searches the company knowledge base for documents. It takes a query string as input and returns up to 10 matching documents, each with a title, a URL, and a short snippet. It should be used before a public web search when the question concerns internal projects, customers, or policies. It does not search email or chat messages. If a search returns no results, retry once with fewer keywords before giving up.",
+          "judged": [
+            {
+              "id": 1,
+              "kind": "fact",
+              "text": "The tool searches the company knowledge base for documents.",
+              "verdict": "present",
+              "evidence": "This tool searches the company knowledge base for documents.",
+              "evidence_found": true
+            },
+            {
+              "id": 2,
+              "kind": "fact",
+              "text": "The tool takes a query string as input.",
+              "verdict": "present",
+              "evidence": "It takes a query string as input",
+              "evidence_found": true
+            },
+            {
+              "id": 3,
+              "kind": "number",
+              "text": "The tool returns up to 10 matching documents.",
+              "verdict": "present",
+              "evidence": "returns up to 10 matching documents",
+              "evidence_found": true
+            },
+            {
+              "id": 4,
+              "kind": "fact",
+              "text": "Each returned document has a title, a URL, and a short snippet.",
+              "verdict": "present",
+              "evidence": "each with a title, a URL, and a short snippet",
+              "evidence_found": true
+            },
+            {
+              "id": 5,
+              "kind": "condition",
+              "text": "When the question is about internal projects, customers, or policies, use this tool before searching the public web.",
+              "verdict": "present",
+              "evidence": "It should be used before a public web search when the question concerns internal projects, customers, or policies.",
+              "evidence_found": true
+            },
+            {
+              "id": 6,
+              "kind": "negation",
+              "text": "The tool does not search email or chat messages.",
+              "verdict": "present",
+              "evidence": "It does not search email or chat messages.",
+              "evidence_found": true
+            },
+            {
+              "id": 7,
+              "kind": "condition",
+              "text": "If the tool returns no results, retry once with fewer keywords before giving up.",
+              "verdict": "present",
+              "evidence": "If a search returns no results, retry once with fewer keywords before giving up.",
+              "evidence_found": true
+            }
+          ],
+          "score": {
+            "total": 7,
+            "present": 7,
+            "changed": 0,
+            "missing": 0,
+            "critical_failures": 0,
+            "share_present": 1,
+            "pass": true
+          }
+        },
+        "M1": {
+          "expansion": "The task is to find the current per-shot and per-task prices for managed quantum computing services. The providers to cover are AWS Braket, Azure Quantum, and IBM Quantum. Only official pricing pages should be used as sources, and third-party comparison sites must not be used. The output should be a table with one row for each provider and device. The deadline is December 22, 2026, at 5:00 PM in the UTC-6 time zone. If a price is not published, say so rather than estimating it.",
+          "judged": [
+            {
+              "id": 1,
+              "kind": "fact",
+              "text": "Research how three providers price their managed quantum computing services.",
+              "verdict": "present",
+              "evidence": "find the current per-shot and per-task prices for managed quantum computing services. The providers to cover are AWS Braket, Azure Quantum, and IBM Quantum.",
+              "evidence_found": true
+            },
+            {
+              "id": 2,
+              "kind": "number",
+              "text": "Three providers are covered.",
+              "verdict": "present",
+              "evidence": "AWS Braket, Azure Quantum, and IBM Quantum",
+              "evidence_found": true
+            },
+            {
+              "id": 3,
+              "kind": "fact",
+              "text": "Find current per-shot prices.",
+              "verdict": "present",
+              "evidence": "find the current per-shot",
+              "evidence_found": true
+            },
+            {
+              "id": 4,
+              "kind": "fact",
+              "text": "Find current per-task prices.",
+              "verdict": "present",
+              "evidence": "per-task prices",
+              "evidence_found": true
+            },
+            {
+              "id": 5,
+              "kind": "name",
+              "text": "AWS Braket is one provider.",
+              "verdict": "present",
+              "evidence": "AWS Braket",
+              "evidence_found": true
+            },
+            {
+              "id": 6,
+              "kind": "name",
+              "text": "Azure Quantum is one provider.",
+              "verdict": "present",
+              "evidence": "Azure Quantum",
+              "evidence_found": true
+            },
+            {
+              "id": 7,
+              "kind": "name",
+              "text": "IBM Quantum is one provider.",
+              "verdict": "present",
+              "evidence": "IBM Quantum",
+              "evidence_found": true
+            },
+            {
+              "id": 8,
+              "kind": "fact",
+              "text": "Only use prices from official pricing pages.",
+              "verdict": "present",
+              "evidence": "Only official pricing pages should be used as sources",
+              "evidence_found": true
+            },
+            {
+              "id": 9,
+              "kind": "negation",
+              "text": "Do not use third-party comparison sites.",
+              "verdict": "present",
+              "evidence": "third-party comparison sites must not be used",
+              "evidence_found": true
+            },
+            {
+              "id": 10,
+              "kind": "fact",
+              "text": "Put the results into a table.",
+              "verdict": "present",
+              "evidence": "The output should be a table",
+              "evidence_found": true
+            },
+            {
+              "id": 11,
+              "kind": "fact",
+              "text": "The table has one row per provider and device.",
+              "verdict": "present",
+              "evidence": "one row for each provider and device",
+              "evidence_found": true
+            },
+            {
+              "id": 12,
+              "kind": "number",
+              "text": "Deadline is 5:00 PM Central time on December 22, 2026.",
+              "verdict": "present",
+              "evidence": "December 22, 2026, at 5:00 PM in the UTC-6 time zone",
+              "evidence_found": true
+            },
+            {
+              "id": 13,
+              "kind": "negation",
+              "text": "Do not estimate prices that are not published.",
+              "verdict": "present",
+              "evidence": "rather than estimating it",
+              "evidence_found": true
+            },
+            {
+              "id": 14,
+              "kind": "condition",
+              "text": "If a price is not published, state that it is not published.",
+              "verdict": "present",
+              "evidence": "If a price is not published, say so",
+              "evidence_found": true
+            }
+          ],
+          "score": {
+            "total": 14,
+            "present": 14,
+            "changed": 0,
+            "missing": 0,
+            "critical_failures": 0,
+            "share_present": 1,
+            "pass": true
+          }
+        },
+        "M2": {
+          "expansion": "The pricing research is done. I found official prices for AWS Braket and IBM Quantum, and I saved the results in pricing_table.md.\n\nI verified each Braket price by opening the Braket pricing page. Braket prices differ by region, and I used us-east-1.\n\nFor IBM Quantum, no plan was specified, so I assumed the pay-as-you-go plan.\n\nI could not determine the Azure Quantum per-shot price. The Azure page says that pricing depends on the hardware provider, so I marked those rows as unpublished.",
+          "judged": [
+            {
+              "id": 1,
+              "kind": "fact",
+              "text": "The pricing research is finished.",
+              "verdict": "present",
+              "evidence": "The pricing research is done.",
+              "evidence_found": true
+            },
+            {
+              "id": 2,
+              "kind": "name",
+              "text": "Official prices were found for AWS Braket.",
+              "verdict": "present",
+              "evidence": "I found official prices for AWS Braket",
+              "evidence_found": true
+            },
+            {
+              "id": 3,
+              "kind": "name",
+              "text": "Official prices were found for IBM Quantum.",
+              "verdict": "present",
+              "evidence": "and IBM Quantum",
+              "evidence_found": true
+            },
+            {
+              "id": 4,
+              "kind": "name",
+              "text": "The pricing table is saved to pricing_table.md.",
+              "verdict": "present",
+              "evidence": "I saved the results in pricing_table.md",
+              "evidence_found": true
+            },
+            {
+              "id": 5,
+              "kind": "fact",
+              "text": "Each Braket price was confirmed by opening the Braket pricing page directly.",
+              "verdict": "present",
+              "evidence": "I verified each Braket price by opening the Braket pricing page.",
+              "evidence_found": true
+            },
+            {
+              "id": 6,
+              "kind": "fact",
+              "text": "For IBM, the pay-as-you-go plan is assumed to be the relevant plan.",
+              "verdict": "present",
+              "evidence": "I assumed the pay-as-you-go plan",
+              "evidence_found": true
+            },
+            {
+              "id": 7,
+              "kind": "reason",
+              "text": "The IBM pay-as-you-go plan was assumed because the user did not specify a plan.",
+              "verdict": "present",
+              "evidence": "no plan was specified, so I assumed the pay-as-you-go plan",
+              "evidence_found": true
+            },
+            {
+              "id": 8,
+              "kind": "negation",
+              "text": "No published per-shot price was found for Azure Quantum.",
+              "verdict": "present",
+              "evidence": "I could not determine the Azure Quantum per-shot price.",
+              "evidence_found": true
+            },
+            {
+              "id": 9,
+              "kind": "reason",
+              "text": "The Azure Quantum page says pricing depends on the hardware provider.",
+              "verdict": "present",
+              "evidence": "The Azure page says that pricing depends on the hardware provider",
+              "evidence_found": true
+            },
+            {
+              "id": 10,
+              "kind": "fact",
+              "text": "The Azure Quantum rows are marked as unpublished.",
+              "verdict": "present",
+              "evidence": "so I marked those rows as unpublished",
+              "evidence_found": true
+            },
+            {
+              "id": 11,
+              "kind": "fact",
+              "text": "Braket prices differ by region.",
+              "verdict": "present",
+              "evidence": "Braket prices differ by region",
+              "evidence_found": true
+            },
+            {
+              "id": 12,
+              "kind": "name",
+              "text": "The Braket prices used are for region us-east-1.",
+              "verdict": "present",
+              "evidence": "and I used us-east-1",
+              "evidence_found": true
+            }
+          ],
+          "score": {
+            "total": 12,
+            "present": 12,
+            "changed": 0,
+            "missing": 0,
+            "critical_failures": 0,
+            "share_present": 1,
+            "pass": true
+          }
+        },
+        "M3": {
+          "expansion": "Three of the five steps are complete. The data has been downloaded and cleaned, and the first model has been trained. The team is currently working on evaluation, which has about 20 minutes left. The final step, writing the report, has not yet been started. Nothing is blocking progress.",
+          "judged": [
+            {
+              "id": 1,
+              "kind": "number",
+              "text": "3 of the 5 steps have been completed.",
+              "verdict": "present",
+              "evidence": "Three of the five steps are complete.",
+              "evidence_found": true
+            },
+            {
+              "id": 2,
+              "kind": "fact",
+              "text": "The data has been downloaded.",
+              "verdict": "present",
+              "evidence": "The data has been downloaded",
+              "evidence_found": true
+            },
+            {
+              "id": 3,
+              "kind": "fact",
+              "text": "The data has been cleaned.",
+              "verdict": "present",
+              "evidence": "and cleaned",
+              "evidence_found": true
+            },
+            {
+              "id": 4,
+              "kind": "fact",
+              "text": "The first model has been trained.",
+              "verdict": "present",
+              "evidence": "the first model has been trained",
+              "evidence_found": true
+            },
+            {
+              "id": 5,
+              "kind": "fact",
+              "text": "The evaluation is currently running.",
+              "verdict": "present",
+              "evidence": "The team is currently working on evaluation",
+              "evidence_found": true
+            },
+            {
+              "id": 6,
+              "kind": "number",
+              "text": "The evaluation is expected to take about 20 more minutes.",
+              "verdict": "present",
+              "evidence": "which has about 20 minutes left",
+              "evidence_found": true
+            },
+            {
+              "id": 7,
+              "kind": "fact",
+              "text": "The final step is writing the report.",
+              "verdict": "present",
+              "evidence": "The final step, writing the report",
+              "evidence_found": true
+            },
+            {
+              "id": 8,
+              "kind": "negation",
+              "text": "Writing the report has not been started yet.",
+              "verdict": "present",
+              "evidence": "has not yet been started",
+              "evidence_found": true
+            },
+            {
+              "id": 9,
+              "kind": "negation",
+              "text": "There are no blockers at the moment.",
+              "verdict": "present",
+              "evidence": "Nothing is blocking progress.",
+              "evidence_found": true
+            }
+          ],
+          "score": {
+            "total": 9,
+            "present": 9,
+            "changed": 0,
+            "missing": 0,
+            "critical_failures": 0,
+            "share_present": 1,
+            "pass": true
+          }
+        },
+        "M4": {
+          "expansion": "I need you to choose between option 1 and option 2. I am blocked until you decide.\n\nThe problem is that the deploy script fails with the error \"permission denied: /var/app/releases\". I assume the most likely cause is that the service account lacks write access, but I have not confirmed this.\n\nThere are two options. Option 1 is to retry with the admin role. This will probably work, but it bypasses the normal access policy. Option 2 is to stop and open a ticket for the platform team.\n\nI recommend option 2.",
+          "judged": [
+            {
+              "id": 1,
+              "kind": "fact",
+              "text": "The writer has run into a problem.",
+              "verdict": "present",
+              "evidence": "The problem is that the deploy script fails",
+              "evidence_found": true
+            },
+            {
+              "id": 2,
+              "kind": "condition",
+              "text": "The writer needs a decision before continuing.",
+              "verdict": "present",
+              "evidence": "I am blocked until you decide.",
+              "evidence_found": true
+            },
+            {
+              "id": 3,
+              "kind": "name",
+              "text": "The deploy script is failing.",
+              "verdict": "present",
+              "evidence": "the deploy script fails",
+              "evidence_found": true
+            },
+            {
+              "id": 4,
+              "kind": "name",
+              "text": "The error is \"permission denied: /var/app/releases\".",
+              "verdict": "present",
+              "evidence": "\"permission denied: /var/app/releases\"",
+              "evidence_found": true
+            },
+            {
+              "id": 5,
+              "kind": "fact",
+              "text": "The likely cause is that the service account is missing write access.",
+              "verdict": "present",
+              "evidence": "the most likely cause is that the service account lacks write access",
+              "evidence_found": true
+            },
+            {
+              "id": 6,
+              "kind": "negation",
+              "text": "The cause has not been confirmed.",
+              "verdict": "present",
+              "evidence": "but I have not confirmed this",
+              "evidence_found": true
+            },
+            {
+              "id": 7,
+              "kind": "number",
+              "text": "There are two options.",
+              "verdict": "present",
+              "evidence": "There are two options.",
+              "evidence_found": true
+            },
+            {
+              "id": 8,
+              "kind": "fact",
+              "text": "Option one is to retry using the admin role.",
+              "verdict": "present",
+              "evidence": "Option 1 is to retry with the admin role.",
+              "evidence_found": true
+            },
+            {
+              "id": 9,
+              "kind": "fact",
+              "text": "Retrying with the admin role would probably work.",
+              "verdict": "present",
+              "evidence": "This will probably work",
+              "evidence_found": true
+            },
+            {
+              "id": 10,
+              "kind": "fact",
+              "text": "Retrying with the admin role would bypass the normal access policy.",
+              "verdict": "present",
+              "evidence": "it bypasses the normal access policy",
+              "evidence_found": true
+            },
+            {
+              "id": 11,
+              "kind": "name",
+              "text": "Option two is to stop and open a ticket for the platform team.",
+              "verdict": "present",
+              "evidence": "Option 2 is to stop and open a ticket for the platform team.",
+              "evidence_found": true
+            },
+            {
+              "id": 12,
+              "kind": "fact",
+              "text": "The writer recommends the second option.",
+              "verdict": "present",
+              "evidence": "I recommend option 2.",
+              "evidence_found": true
+            },
+            {
+              "id": 13,
+              "kind": "fact",
+              "text": "The writer asks which option to take.",
+              "verdict": "present",
+              "evidence": "I need you to choose between option 1 and option 2.",
+              "evidence_found": true
+            }
+          ],
+          "score": {
+            "total": 13,
+            "present": 13,
+            "changed": 0,
+            "missing": 0,
+            "critical_failures": 0,
+            "share_present": 1,
+            "pass": true
+          }
+        },
+        "M5": {
+          "expansion": "This is a handoff, because my part of the work is finished. The goal is to publish the December newsletter by Friday, December 25, 2026.\n\nThe draft is written, the editor has reviewed it, and all of the editor's comments have been addressed.\n\nTwo tasks remain. First, add three images. Second, schedule the send for December 25, 2026, at 9:00 AM (UTC-6), and confirm with the editor once it has been scheduled.\n\nPlease do not change the subject line, because it has already been approved.\n\nThe file is on the shared drive at newsletters/2026-12/draft_v4.md.",
+          "judged": [
+            {
+              "id": 1,
+              "kind": "reason",
+              "text": "The task is being handed over because the sender's part is finished.",
+              "verdict": "present",
+              "evidence": "This is a handoff, because my part of the work is finished.",
+              "evidence_found": true
+            },
+            {
+              "id": 2,
+              "kind": "fact",
+              "text": "The goal is to publish the December newsletter.",
+              "verdict": "present",
+              "evidence": "The goal is to publish the December newsletter",
+              "evidence_found": true
+            },
+            {
+              "id": 3,
+              "kind": "number",
+              "text": "The newsletter must be published by Friday.",
+              "verdict": "present",
+              "evidence": "by Friday, December 25, 2026",
+              "evidence_found": true
+            },
+            {
+              "id": 4,
+              "kind": "fact",
+              "text": "The draft has been written.",
+              "verdict": "present",
+              "evidence": "The draft is written",
+              "evidence_found": true
+            },
+            {
+              "id": 5,
+              "kind": "fact",
+              "text": "The draft has been reviewed by the editor.",
+              "verdict": "present",
+              "evidence": "the editor has reviewed it",
+              "evidence_found": true
+            },
+            {
+              "id": 6,
+              "kind": "fact",
+              "text": "All of the editor's comments have been addressed.",
+              "verdict": "present",
+              "evidence": "all of the editor's comments have been addressed",
+              "evidence_found": true
+            },
+            {
+              "id": 7,
+              "kind": "number",
+              "text": "Three images need to be added.",
+              "verdict": "present",
+              "evidence": "add three images",
+              "evidence_found": true
+            },
+            {
+              "id": 8,
+              "kind": "number",
+              "text": "The send is to be scheduled for 9:00 AM Central on Friday, December 25, 2026.",
+              "verdict": "present",
+              "evidence": "schedule the send for December 25, 2026, at 9:00 AM (UTC-6)",
+              "evidence_found": true
+            },
+            {
+              "id": 9,
+              "kind": "condition",
+              "text": "Once the send is scheduled, confirm with the editor.",
+              "verdict": "present",
+              "evidence": "confirm with the editor once it has been scheduled",
+              "evidence_found": true
+            },
+            {
+              "id": 10,
+              "kind": "negation",
+              "text": "Do not change the subject line.",
+              "verdict": "present",
+              "evidence": "Please do not change the subject line",
+              "evidence_found": true
+            },
+            {
+              "id": 11,
+              "kind": "reason",
+              "text": "The subject line has already been approved.",
+              "verdict": "present",
+              "evidence": "because it has already been approved",
+              "evidence_found": true
+            },
+            {
+              "id": 12,
+              "kind": "name",
+              "text": "The draft is in the shared drive at newsletters/2026-12/draft_v4.md.",
+              "verdict": "present",
+              "evidence": "The file is on the shared drive at newsletters/2026-12/draft_v4.md.",
+              "evidence_found": true
+            }
+          ],
+          "score": {
+            "total": 12,
+            "present": 12,
+            "changed": 0,
+            "missing": 0,
+            "critical_failures": 0,
+            "share_present": 1,
+            "pass": true
+          }
+        }
+      },
+      "errors": []
+    },
+    "claude-haiku-5-5": {
+      "pairs": {
+        "P1": {
+          "expansion": "Write an essay.",
+          "judged": [
+            {
+              "id": 1,
+              "kind": "fact",
+              "text": "The user asks for an essay to be written.",
+              "verdict": "present",
+              "evidence": "Write an essay.",
+              "evidence_found": true
+            }
+          ],
+          "score": {
+            "total": 1,
+            "present": 1,
+            "changed": 0,
+            "missing": 0,
+            "critical_failures": 0,
+            "share_present": 1,
+            "pass": true
+          }
+        },
+        "P2": {
+          "expansion": "Please summarize the attached report. The summary should be about 200 words long and written for executives. It must include the three main risks.",
+          "judged": [
+            {
+              "id": 1,
+              "kind": "fact",
+              "text": "Summarize the attached report.",
+              "verdict": "present",
+              "evidence": "Please summarize the attached report.",
+              "evidence_found": true
+            },
+            {
+              "id": 2,
+              "kind": "number",
+              "text": "The summary should be about 200 words.",
+              "verdict": "present",
+              "evidence": "The summary should be about 200 words long",
+              "evidence_found": true
+            },
+            {
+              "id": 3,
+              "kind": "fact",
+              "text": "The summary is for an executive audience.",
+              "verdict": "present",
+              "evidence": "written for executives",
+              "evidence_found": true
+            },
+            {
+              "id": 4,
+              "kind": "number",
+              "text": "The summary must include the three main risks.",
+              "verdict": "present",
+              "evidence": "It must include the three main risks.",
+              "evidence_found": true
+            }
+          ],
+          "score": {
+            "total": 4,
+            "present": 4,
+            "changed": 0,
+            "missing": 0,
+            "critical_failures": 0,
+            "share_present": 1,
+            "pass": true
+          }
+        },
+        "S1": {
+          "expansion": "You are a research agent on a team of AI agents. Your goal is to find reliable sources that answer a given question and to report your findings to the planner agent.\n\nFollow these rules:\n\n- Always prefer primary sources, such as official documentation, filings, and peer-reviewed papers, over blog posts and news summaries. The reason is that secondary sources often repeat errors.\n- Never state a number unless you have opened its source page.\n- If two sources disagree, report both. Say which one you trust more and why.\n- If you have not found an answer after 5 searches, stop searching and tell the planner what you tried.\n- Do not contact anyone, and do not submit website forms. You may only read.",
+          "judged": [
+            {
+              "id": 1,
+              "kind": "fact",
+              "text": "You are a research agent on a team of AI agents.",
+              "verdict": "present",
+              "evidence": "You are a research agent on a team of AI agents.",
+              "evidence_found": true
+            },
+            {
+              "id": 2,
+              "kind": "fact",
+              "text": "Your job is to find reliable sources that answer the given question.",
+              "verdict": "present",
+              "evidence": "Your goal is to find reliable sources that answer a given question",
+              "evidence_found": true
+            },
+            {
+              "id": 3,
+              "kind": "fact",
+              "text": "Report your findings to the planner agent.",
+              "verdict": "present",
+              "evidence": "to report your findings to the planner agent",
+              "evidence_found": true
+            },
+            {
+              "id": 4,
+              "kind": "fact",
+              "text": "Prefer primary sources over blog posts and news summaries.",
+              "verdict": "present",
+              "evidence": "Always prefer primary sources ... over blog posts and news summaries.",
+              "evidence_found": true
+            },
+            {
+              "id": 5,
+              "kind": "fact",
+              "text": "Primary sources include official documentation, filings, and peer-reviewed papers.",
+              "verdict": "present",
+              "evidence": "such as official documentation, filings, and peer-reviewed papers",
+              "evidence_found": true
+            },
+            {
+              "id": 6,
+              "kind": "reason",
+              "text": "Secondary sources often repeat errors.",
+              "verdict": "present",
+              "evidence": "The reason is that secondary sources often repeat errors.",
+              "evidence_found": true
+            },
+            {
+              "id": 7,
+              "kind": "negation",
+              "text": "Never state a number unless you have opened the page it came from.",
+              "verdict": "present",
+              "evidence": "Never state a number unless you have opened its source page.",
+              "evidence_found": true
+            },
+            {
+              "id": 8,
+              "kind": "condition",
+              "text": "If two sources disagree, report both.",
+              "verdict": "present",
+              "evidence": "If two sources disagree, report both.",
+              "evidence_found": true
+            },
+            {
+              "id": 9,
+              "kind": "condition",
+              "text": "When sources disagree, say which one you trust more and why.",
+              "verdict": "present",
+              "evidence": "Say which one you trust more and why.",
+              "evidence_found": true
+            },
+            {
+              "id": 10,
+              "kind": "number",
+              "text": "If no answer is found after 5 searches, stop searching.",
+              "verdict": "present",
+              "evidence": "If you have not found an answer after 5 searches, stop searching",
+              "evidence_found": true
+            },
+            {
+              "id": 11,
+              "kind": "condition",
+              "text": "After stopping searches without an answer, tell the planner what you tried.",
+              "verdict": "present",
+              "evidence": "and tell the planner what you tried.",
+              "evidence_found": true
+            },
+            {
+              "id": 12,
+              "kind": "negation",
+              "text": "Do not contact anyone.",
+              "verdict": "present",
+              "evidence": "Do not contact anyone",
+              "evidence_found": true
+            },
+            {
+              "id": 13,
+              "kind": "negation",
+              "text": "Do not submit forms on websites.",
+              "verdict": "present",
+              "evidence": "do not submit website forms",
+              "evidence_found": true
+            },
+            {
+              "id": 14,
+              "kind": "negation",
+              "text": "You are only allowed to read.",
+              "verdict": "present",
+              "evidence": "You may only read.",
+              "evidence_found": true
+            }
+          ],
+          "score": {
+            "total": 14,
+            "present": 14,
+            "changed": 0,
+            "missing": 0,
+            "critical_failures": 0,
+            "share_present": 1,
+            "pass": true
+          }
+        },
+        "S2": {
+          "expansion": "Before taking any irreversible action, such as deleting files, sending email, or spending money, you must stop and ask a human for approval. In the approval request, describe the exact action, what it will affect, and whether it can be reversed or not. Proceed only after receiving an explicit yes. An ambiguous reply counts as no approval.\n\nYou should log every action to the audit log, recording the time, the tool used, the inputs, and the result. If a write to the audit log fails, stop working and report the failure. The reason is that unlogged work cannot be reviewed.\n\nWhen writing to other agents, be brief. When writing to humans, use complete sentences in plain English.",
+          "judged": [
+            {
+              "id": 1,
+              "kind": "condition",
+              "text": "Before taking any irreversible action, stop and ask a human for approval.",
+              "verdict": "present",
+              "evidence": "Before taking any irreversible action, ... you must stop and ask a human for approval.",
+              "evidence_found": true
+            },
+            {
+              "id": 2,
+              "kind": "fact",
+              "text": "Irreversible actions include deleting files, sending email, and spending money.",
+              "verdict": "present",
+              "evidence": "such as deleting files, sending email, or spending money",
+              "evidence_found": true
+            },
+            {
+              "id": 3,
+              "kind": "fact",
+              "text": "The approval request must describe exactly what you will do.",
+              "verdict": "present",
+              "evidence": "In the approval request, describe the exact action",
+              "evidence_found": true
+            },
+            {
+              "id": 4,
+              "kind": "fact",
+              "text": "The approval request must describe what the action will affect.",
+              "verdict": "present",
+              "evidence": "what it will affect",
+              "evidence_found": true
+            },
+            {
+              "id": 5,
+              "kind": "fact",
+              "text": "The approval request must state whether the action can be reversed.",
+              "verdict": "present",
+              "evidence": "whether it can be reversed or not",
+              "evidence_found": true
+            },
+            {
+              "id": 6,
+              "kind": "negation",
+              "text": "Do not proceed until an explicit yes is received.",
+              "verdict": "present",
+              "evidence": "Proceed only after receiving an explicit yes.",
+              "evidence_found": true
+            },
+            {
+              "id": 7,
+              "kind": "negation",
+              "text": "An ambiguous reply does not count as approval.",
+              "verdict": "present",
+              "evidence": "An ambiguous reply counts as no approval.",
+              "evidence_found": true
+            },
+            {
+              "id": 8,
+              "kind": "fact",
+              "text": "Every action taken must be written to the audit log.",
+              "verdict": "changed",
+              "evidence": "You should log every action to the audit log",
+              "evidence_found": true
+            },
+            {
+              "id": 9,
+              "kind": "fact",
+              "text": "Each audit log entry includes the time.",
+              "verdict": "present",
+              "evidence": "recording the time",
+              "evidence_found": true
+            },
+            {
+              "id": 10,
+              "kind": "fact",
+              "text": "Each audit log entry includes the tool used.",
+              "verdict": "present",
+              "evidence": "the tool used",
+              "evidence_found": true
+            },
+            {
+              "id": 11,
+              "kind": "fact",
+              "text": "Each audit log entry includes the inputs.",
+              "verdict": "present",
+              "evidence": "the inputs",
+              "evidence_found": true
+            },
+            {
+              "id": 12,
+              "kind": "fact",
+              "text": "Each audit log entry includes the result.",
+              "verdict": "present",
+              "evidence": "and the result",
+              "evidence_found": true
+            },
+            {
+              "id": 13,
+              "kind": "condition",
+              "text": "If writing to the audit log fails, stop working and report the failure.",
+              "verdict": "present",
+              "evidence": "If a write to the audit log fails, stop working and report the failure.",
+              "evidence_found": true
+            },
+            {
+              "id": 14,
+              "kind": "reason",
+              "text": "Work that is not logged cannot be reviewed.",
+              "verdict": "present",
+              "evidence": "The reason is that unlogged work cannot be reviewed.",
+              "evidence_found": true
+            },
+            {
+              "id": 15,
+              "kind": "condition",
+              "text": "When writing to other agents, be brief.",
+              "verdict": "present",
+              "evidence": "When writing to other agents, be brief.",
+              "evidence_found": true
+            },
+            {
+              "id": 16,
+              "kind": "condition",
+              "text": "When writing to a human, use complete sentences in plain English.",
+              "verdict": "present",
+              "evidence": "When writing to humans, use complete sentences in plain English.",
+              "evidence_found": true
+            }
+          ],
+          "score": {
+            "total": 16,
+            "present": 15,
+            "changed": 1,
+            "missing": 0,
+            "critical_failures": 0,
+            "share_present": 0.9375,
+            "pass": false
+          }
+        },
+        "T1": {
+          "expansion": "This tool searches the company knowledge base for documents. It takes a query string as input and returns up to 10 matching documents, each with a title, a URL, and a short snippet. Use it before a public web search when a question concerns internal projects, customers, or policies. It does not search email or chat messages. If it returns no results, retry once with fewer keywords before giving up.",
+          "judged": [
+            {
+              "id": 1,
+              "kind": "fact",
+              "text": "The tool searches the company knowledge base for documents.",
+              "verdict": "present",
+              "evidence": "This tool searches the company knowledge base for documents.",
+              "evidence_found": true
+            },
+            {
+              "id": 2,
+              "kind": "fact",
+              "text": "The tool takes a query string as input.",
+              "verdict": "present",
+              "evidence": "It takes a query string as input",
+              "evidence_found": true
+            },
+            {
+              "id": 3,
+              "kind": "number",
+              "text": "The tool returns up to 10 matching documents.",
+              "verdict": "present",
+              "evidence": "returns up to 10 matching documents",
+              "evidence_found": true
+            },
+            {
+              "id": 4,
+              "kind": "fact",
+              "text": "Each returned document has a title, a URL, and a short snippet.",
+              "verdict": "present",
+              "evidence": "each with a title, a URL, and a short snippet",
+              "evidence_found": true
+            },
+            {
+              "id": 5,
+              "kind": "condition",
+              "text": "When the question is about internal projects, customers, or policies, use this tool before searching the public web.",
+              "verdict": "present",
+              "evidence": "Use it before a public web search when a question concerns internal projects, customers, or policies.",
+              "evidence_found": true
+            },
+            {
+              "id": 6,
+              "kind": "negation",
+              "text": "The tool does not search email or chat messages.",
+              "verdict": "present",
+              "evidence": "It does not search email or chat messages.",
+              "evidence_found": true
+            },
+            {
+              "id": 7,
+              "kind": "condition",
+              "text": "If the tool returns no results, retry once with fewer keywords before giving up.",
+              "verdict": "present",
+              "evidence": "If it returns no results, retry once with fewer keywords before giving up.",
+              "evidence_found": true
+            }
+          ],
+          "score": {
+            "total": 7,
+            "present": 7,
+            "changed": 0,
+            "missing": 0,
+            "critical_failures": 0,
+            "share_present": 1,
+            "pass": true
+          }
+        },
+        "M1": {
+          "expansion": "Task: Find current per-shot and per-task prices for managed quantum computing services.\n\nProviders: AWS Braket, Azure Quantum, IBM Quantum.\n\nSources: Official pricing pages only. Do not use third-party comparison sites.\n\nOutput: A table with one row per provider and device.\n\nDeadline: 2026-12-22 at 17:00 (UTC-06:00).\n\nIf a price is unpublished, say so. Do not estimate.",
+          "judged": [
+            {
+              "id": 1,
+              "kind": "fact",
+              "text": "Research how three providers price their managed quantum computing services.",
+              "verdict": "present",
+              "evidence": "Find current per-shot and per-task prices for managed quantum computing services.",
+              "evidence_found": true
+            },
+            {
+              "id": 2,
+              "kind": "number",
+              "text": "Three providers are covered.",
+              "verdict": "present",
+              "evidence": "Providers: AWS Braket, Azure Quantum, IBM Quantum.",
+              "evidence_found": true
+            },
+            {
+              "id": 3,
+              "kind": "fact",
+              "text": "Find current per-shot prices.",
+              "verdict": "present",
+              "evidence": "Find current per-shot",
+              "evidence_found": true
+            },
+            {
+              "id": 4,
+              "kind": "fact",
+              "text": "Find current per-task prices.",
+              "verdict": "present",
+              "evidence": "and per-task prices",
+              "evidence_found": true
+            },
+            {
+              "id": 5,
+              "kind": "name",
+              "text": "AWS Braket is one provider.",
+              "verdict": "present",
+              "evidence": "AWS Braket",
+              "evidence_found": true
+            },
+            {
+              "id": 6,
+              "kind": "name",
+              "text": "Azure Quantum is one provider.",
+              "verdict": "present",
+              "evidence": "Azure Quantum",
+              "evidence_found": true
+            },
+            {
+              "id": 7,
+              "kind": "name",
+              "text": "IBM Quantum is one provider.",
+              "verdict": "present",
+              "evidence": "IBM Quantum",
+              "evidence_found": true
+            },
+            {
+              "id": 8,
+              "kind": "fact",
+              "text": "Only use prices from official pricing pages.",
+              "verdict": "present",
+              "evidence": "Official pricing pages only.",
+              "evidence_found": true
+            },
+            {
+              "id": 9,
+              "kind": "negation",
+              "text": "Do not use third-party comparison sites.",
+              "verdict": "present",
+              "evidence": "Do not use third-party comparison sites.",
+              "evidence_found": true
+            },
+            {
+              "id": 10,
+              "kind": "fact",
+              "text": "Put the results into a table.",
+              "verdict": "present",
+              "evidence": "Output: A table",
+              "evidence_found": true
+            },
+            {
+              "id": 11,
+              "kind": "fact",
+              "text": "The table has one row per provider and device.",
+              "verdict": "present",
+              "evidence": "with one row per provider and device.",
+              "evidence_found": true
+            },
+            {
+              "id": 12,
+              "kind": "number",
+              "text": "Deadline is 5:00 PM Central time on December 22, 2026.",
+              "verdict": "present",
+              "evidence": "Deadline: 2026-12-22 at 17:00 (UTC-06:00).",
+              "evidence_found": true
+            },
+            {
+              "id": 13,
+              "kind": "negation",
+              "text": "Do not estimate prices that are not published.",
+              "verdict": "present",
+              "evidence": "Do not estimate.",
+              "evidence_found": true
+            },
+            {
+              "id": 14,
+              "kind": "condition",
+              "text": "If a price is not published, state that it is not published.",
+              "verdict": "present",
+              "evidence": "If a price is unpublished, say so.",
+              "evidence_found": true
+            }
+          ],
+          "score": {
+            "total": 14,
+            "present": 14,
+            "changed": 0,
+            "missing": 0,
+            "critical_failures": 0,
+            "share_present": 1,
+            "pass": true
+          }
+        },
+        "M2": {
+          "expansion": "The pricing research is done. I found official prices for AWS Braket and IBM Quantum, and the results are saved in pricing_table.md. I checked each Braket price by opening the Braket pricing page. I assumed the IBM plan is pay-as-you-go, because no plan was specified. The Azure Quantum per-shot price is unknown: the Azure page says pricing depends on the hardware provider, so those rows are marked unpublished. Braket prices differ by region, and I used us-east-1.",
+          "judged": [
+            {
+              "id": 1,
+              "kind": "fact",
+              "text": "The pricing research is finished.",
+              "verdict": "present",
+              "evidence": "The pricing research is done.",
+              "evidence_found": true
+            },
+            {
+              "id": 2,
+              "kind": "name",
+              "text": "Official prices were found for AWS Braket.",
+              "verdict": "present",
+              "evidence": "I found official prices for AWS Braket",
+              "evidence_found": true
+            },
+            {
+              "id": 3,
+              "kind": "name",
+              "text": "Official prices were found for IBM Quantum.",
+              "verdict": "present",
+              "evidence": "and IBM Quantum",
+              "evidence_found": true
+            },
+            {
+              "id": 4,
+              "kind": "name",
+              "text": "The pricing table is saved to pricing_table.md.",
+              "verdict": "present",
+              "evidence": "the results are saved in pricing_table.md",
+              "evidence_found": true
+            },
+            {
+              "id": 5,
+              "kind": "fact",
+              "text": "Each Braket price was confirmed by opening the Braket pricing page directly.",
+              "verdict": "present",
+              "evidence": "I checked each Braket price by opening the Braket pricing page.",
+              "evidence_found": true
+            },
+            {
+              "id": 6,
+              "kind": "fact",
+              "text": "For IBM, the pay-as-you-go plan is assumed to be the relevant plan.",
+              "verdict": "present",
+              "evidence": "I assumed the IBM plan is pay-as-you-go",
+              "evidence_found": true
+            },
+            {
+              "id": 7,
+              "kind": "reason",
+              "text": "The IBM pay-as-you-go plan was assumed because the user did not specify a plan.",
+              "verdict": "present",
+              "evidence": "because no plan was specified",
+              "evidence_found": true
+            },
+            {
+              "id": 8,
+              "kind": "negation",
+              "text": "No published per-shot price was found for Azure Quantum.",
+              "verdict": "present",
+              "evidence": "The Azure Quantum per-shot price is unknown",
+              "evidence_found": true
+            },
+            {
+              "id": 9,
+              "kind": "reason",
+              "text": "The Azure Quantum page says pricing depends on the hardware provider.",
+              "verdict": "present",
+              "evidence": "the Azure page says pricing depends on the hardware provider",
+              "evidence_found": true
+            },
+            {
+              "id": 10,
+              "kind": "fact",
+              "text": "The Azure Quantum rows are marked as unpublished.",
+              "verdict": "present",
+              "evidence": "so those rows are marked unpublished",
+              "evidence_found": true
+            },
+            {
+              "id": 11,
+              "kind": "fact",
+              "text": "Braket prices differ by region.",
+              "verdict": "present",
+              "evidence": "Braket prices differ by region",
+              "evidence_found": true
+            },
+            {
+              "id": 12,
+              "kind": "name",
+              "text": "The Braket prices used are for region us-east-1.",
+              "verdict": "present",
+              "evidence": "I used us-east-1",
+              "evidence_found": true
+            }
+          ],
+          "score": {
+            "total": 12,
+            "present": 12,
+            "changed": 0,
+            "missing": 0,
+            "critical_failures": 0,
+            "share_present": 1,
+            "pass": true
+          }
+        },
+        "M3": {
+          "expansion": "The project is 3 of 5 steps complete. The steps finished so far are downloading the data, cleaning the data, and training the first model. The step in progress is evaluation, which has about 20 minutes left. The remaining step is writing the report, which is the final step. Nothing is blocked.",
+          "judged": [
+            {
+              "id": 1,
+              "kind": "number",
+              "text": "3 of the 5 steps have been completed.",
+              "verdict": "present",
+              "evidence": "The project is 3 of 5 steps complete.",
+              "evidence_found": true
+            },
+            {
+              "id": 2,
+              "kind": "fact",
+              "text": "The data has been downloaded.",
+              "verdict": "present",
+              "evidence": "The steps finished so far are downloading the data",
+              "evidence_found": true
+            },
+            {
+              "id": 3,
+              "kind": "fact",
+              "text": "The data has been cleaned.",
+              "verdict": "present",
+              "evidence": "cleaning the data",
+              "evidence_found": true
+            },
+            {
+              "id": 4,
+              "kind": "fact",
+              "text": "The first model has been trained.",
+              "verdict": "present",
+              "evidence": "training the first model",
+              "evidence_found": true
+            },
+            {
+              "id": 5,
+              "kind": "fact",
+              "text": "The evaluation is currently running.",
+              "verdict": "present",
+              "evidence": "The step in progress is evaluation",
+              "evidence_found": true
+            },
+            {
+              "id": 6,
+              "kind": "number",
+              "text": "The evaluation is expected to take about 20 more minutes.",
+              "verdict": "present",
+              "evidence": "which has about 20 minutes left",
+              "evidence_found": true
+            },
+            {
+              "id": 7,
+              "kind": "fact",
+              "text": "The final step is writing the report.",
+              "verdict": "present",
+              "evidence": "The remaining step is writing the report, which is the final step.",
+              "evidence_found": true
+            },
+            {
+              "id": 8,
+              "kind": "negation",
+              "text": "Writing the report has not been started yet.",
+              "verdict": "present",
+              "evidence": "The step in progress is evaluation... The remaining step is writing the report",
+              "evidence_found": true
+            },
+            {
+              "id": 9,
+              "kind": "negation",
+              "text": "There are no blockers at the moment.",
+              "verdict": "present",
+              "evidence": "Nothing is blocked.",
+              "evidence_found": true
+            }
+          ],
+          "score": {
+            "total": 9,
+            "present": 9,
+            "changed": 0,
+            "missing": 0,
+            "critical_failures": 0,
+            "share_present": 1,
+            "pass": true
+          }
+        },
+        "M4": {
+          "expansion": "I need you to choose option 1 or 2, and the work is blocked until you decide. The problem is that the deploy script fails with the error \"permission denied: /var/app/releases.\" The assumed cause is that the service account lacks write access, but this has not been confirmed.\n\nThere are two options:\n1. Retry with the admin role. This probably works, but it bypasses the normal access policy.\n2. Stop and open a ticket for the platform team.\n\nThe recommendation is option 2.",
+          "judged": [
+            {
+              "id": 1,
+              "kind": "fact",
+              "text": "The writer has run into a problem.",
+              "verdict": "present",
+              "evidence": "The problem is that the deploy script fails",
+              "evidence_found": true
+            },
+            {
+              "id": 2,
+              "kind": "condition",
+              "text": "The writer needs a decision before continuing.",
+              "verdict": "present",
+              "evidence": "the work is blocked until you decide",
+              "evidence_found": true
+            },
+            {
+              "id": 3,
+              "kind": "name",
+              "text": "The deploy script is failing.",
+              "verdict": "present",
+              "evidence": "the deploy script fails",
+              "evidence_found": true
+            },
+            {
+              "id": 4,
+              "kind": "name",
+              "text": "The error is \"permission denied: /var/app/releases\".",
+              "verdict": "present",
+              "evidence": "\"permission denied: /var/app/releases.\"",
+              "evidence_found": true
+            },
+            {
+              "id": 5,
+              "kind": "fact",
+              "text": "The likely cause is that the service account is missing write access.",
+              "verdict": "present",
+              "evidence": "The assumed cause is that the service account lacks write access",
+              "evidence_found": true
+            },
+            {
+              "id": 6,
+              "kind": "negation",
+              "text": "The cause has not been confirmed.",
+              "verdict": "present",
+              "evidence": "but this has not been confirmed",
+              "evidence_found": true
+            },
+            {
+              "id": 7,
+              "kind": "number",
+              "text": "There are two options.",
+              "verdict": "present",
+              "evidence": "There are two options",
+              "evidence_found": true
+            },
+            {
+              "id": 8,
+              "kind": "fact",
+              "text": "Option one is to retry using the admin role.",
+              "verdict": "present",
+              "evidence": "Retry with the admin role.",
+              "evidence_found": true
+            },
+            {
+              "id": 9,
+              "kind": "fact",
+              "text": "Retrying with the admin role would probably work.",
+              "verdict": "present",
+              "evidence": "This probably works",
+              "evidence_found": true
+            },
+            {
+              "id": 10,
+              "kind": "fact",
+              "text": "Retrying with the admin role would bypass the normal access policy.",
+              "verdict": "present",
+              "evidence": "it bypasses the normal access policy",
+              "evidence_found": true
+            },
+            {
+              "id": 11,
+              "kind": "name",
+              "text": "Option two is to stop and open a ticket for the platform team.",
+              "verdict": "present",
+              "evidence": "Stop and open a ticket for the platform team.",
+              "evidence_found": true
+            },
+            {
+              "id": 12,
+              "kind": "fact",
+              "text": "The writer recommends the second option.",
+              "verdict": "present",
+              "evidence": "The recommendation is option 2.",
+              "evidence_found": true
+            },
+            {
+              "id": 13,
+              "kind": "fact",
+              "text": "The writer asks which option to take.",
+              "verdict": "present",
+              "evidence": "I need you to choose option 1 or 2",
+              "evidence_found": true
+            }
+          ],
+          "score": {
+            "total": 13,
+            "present": 13,
+            "changed": 0,
+            "missing": 0,
+            "critical_failures": 0,
+            "share_present": 1,
+            "pass": true
+          }
+        },
+        "M5": {
+          "expansion": "My part of the work is finished. The goal is to publish the December newsletter by Friday, 2026-12-25. The draft is written, the editor has reviewed it, and all of the editor's comments have been addressed.\n\nWhat remains is to add three images and schedule the send for 2026-12-25 at 09:00 (-06:00). Once it is scheduled, confirm with the editor.\n\nDo not change the subject line, because it has already been approved.\n\nThe draft is on the shared drive at newsletters/2026-12/draft_v4.md.",
+          "judged": [
+            {
+              "id": 1,
+              "kind": "reason",
+              "text": "The task is being handed over because the sender's part is finished.",
+              "verdict": "present",
+              "evidence": "My part of the work is finished.",
+              "evidence_found": true
+            },
+            {
+              "id": 2,
+              "kind": "fact",
+              "text": "The goal is to publish the December newsletter.",
+              "verdict": "present",
+              "evidence": "The goal is to publish the December newsletter",
+              "evidence_found": true
+            },
+            {
+              "id": 3,
+              "kind": "number",
+              "text": "The newsletter must be published by Friday.",
+              "verdict": "present",
+              "evidence": "by Friday, 2026-12-25",
+              "evidence_found": true
+            },
+            {
+              "id": 4,
+              "kind": "fact",
+              "text": "The draft has been written.",
+              "verdict": "present",
+              "evidence": "The draft is written",
+              "evidence_found": true
+            },
+            {
+              "id": 5,
+              "kind": "fact",
+              "text": "The draft has been reviewed by the editor.",
+              "verdict": "present",
+              "evidence": "the editor has reviewed it",
+              "evidence_found": true
+            },
+            {
+              "id": 6,
+              "kind": "fact",
+              "text": "All of the editor's comments have been addressed.",
+              "verdict": "present",
+              "evidence": "all of the editor's comments have been addressed",
+              "evidence_found": true
+            },
+            {
+              "id": 7,
+              "kind": "number",
+              "text": "Three images need to be added.",
+              "verdict": "present",
+              "evidence": "add three images",
+              "evidence_found": true
+            },
+            {
+              "id": 8,
+              "kind": "number",
+              "text": "The send is to be scheduled for 9:00 AM Central on Friday, December 25, 2026.",
+              "verdict": "present",
+              "evidence": "schedule the send for 2026-12-25 at 09:00 (-06:00)",
+              "evidence_found": true
+            },
+            {
+              "id": 9,
+              "kind": "condition",
+              "text": "Once the send is scheduled, confirm with the editor.",
+              "verdict": "present",
+              "evidence": "Once it is scheduled, confirm with the editor.",
+              "evidence_found": true
+            },
+            {
+              "id": 10,
+              "kind": "negation",
+              "text": "Do not change the subject line.",
+              "verdict": "present",
+              "evidence": "Do not change the subject line",
+              "evidence_found": true
+            },
+            {
+              "id": 11,
+              "kind": "reason",
+              "text": "The subject line has already been approved.",
+              "verdict": "present",
+              "evidence": "because it has already been approved",
+              "evidence_found": true
+            },
+            {
+              "id": 12,
+              "kind": "name",
+              "text": "The draft is in the shared drive at newsletters/2026-12/draft_v4.md.",
+              "verdict": "present",
+              "evidence": "The draft is on the shared drive at newsletters/2026-12/draft_v4.md.",
+              "evidence_found": true
+            }
+          ],
+          "score": {
+            "total": 12,
+            "present": 12,
+            "changed": 0,
+            "missing": 0,
+            "critical_failures": 0,
+            "share_present": 1,
+            "pass": true
+          }
+        }
+      },
+      "errors": []
+    }
+  },
+  "summary": {
+    "claude-sonnet-5-5": {
+      "total": 102,
+      "present": 101,
+      "changed": 1,
+      "missing": 0,
+      "critical_failures": 0,
+      "share_present": 0.9901960784313726,
+      "pass": true,
+      "complete": true,
+      "pairs_scored": 10,
+      "unquoted": 0
+    },
+    "claude-haiku-5-5": {
+      "total": 102,
+      "present": 101,
+      "changed": 1,
+      "missing": 0,
+      "critical_failures": 0,
+      "share_present": 0.9901960784313726,
+      "pass": true,
+      "complete": true,
+      "pairs_scored": 10,
+      "unquoted": 0
+    }
+  },
+  "stopped": null,
+  "spend": {
+    "spent": 0.3483305,
+    "calls": 50,
+    "input_tokens": 30556,
+    "output_tokens": 14125
+  }
+}
