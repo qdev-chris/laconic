@@ -369,6 +369,8 @@ No. The package is private and the tools run from a clone of this repo.
 | `cards/writer-card.md` | The block agents carry in their system prompt |
 | `fixtures/pairs.json` | English and Laconic pairs |
 | `fixtures/counts.json` | Token counts for every pair, checked in CI |
+| `fixtures/variants.json` | 7 candidate fixtures: 4 that each test a possible fix for M3, M4, or M5, and 3 unchanged controls; not part of the E1 set or the counts |
+| `fixtures/atoms.json` | Curated atom lists for `tools/eval-e1.js --atoms`, reviewed by a model and by no person |
 | `fixtures/abbreviations.json` | Words, abbreviations, and the abbreviated M1 message that `node tools/count.js --words` compares |
 | `fixtures/SHA256SUMS` | Checksums of every fixture file |
 | `tools/count.js` | Token counter |
