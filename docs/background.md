@@ -23,17 +23,17 @@ USD per million tokens, from the [Claude pricing page](https://platform.claude.c
 
 ### Worked example
 
-1 million agent turns on Claude Sonnet 5.5. The token mix per turn is an assumption for illustration. The savings rates are measured on the fixtures: 32.1% for standing text (S1, S2, T1) and 32.6% for messages (M1 to M5).
+1 million agent turns on Claude Sonnet 5.5. The token mix per turn is an assumption for illustration. The savings rates are measured on the fixtures: 31.6% for standing text (S1, S2, T1) and 32.6% for messages (M1 to M5).
 
 | Token class per turn | Baseline | Saved with Laconic |
 | --- | --- | --- |
-| Standing prompt, 4,000 tokens, cache read | $400 | $128 |
+| Standing prompt, 4,000 tokens, cache read | $400 | $126 |
 | Incoming agent message, 300 tokens, fresh input | $600 | $196 |
 | Outgoing prose to agents, 150 tokens, output | $1,500 | $489 |
 | Tool calls and code, 350 tokens, output | $3,500 | $0 |
-| Total | $6,000 | $813 (14%) |
+| Total | $6,000 | $811 (14%) |
 
-With the standing prompt uncached, its row is $8,000 with $2,568 saved, and the total saving is $3,253 of $13,600 (23.9%).
+With the standing prompt uncached, its row is $8,000 with $2,528 saved, and the total saving is $3,213 of $13,600 (23.6%).
 
 ## Prior art
 
@@ -65,7 +65,7 @@ The 3 preprints were read at abstract level. Their numbers are the authors' own.
 
 ## Decisions after the first review
 
-A review of the first draft found places where the fixtures and the rules disagreed, and an informal round-trip read of the fixtures found 5 content changes. The spec owner decided each one on 2026-12-21.
+A review of the first draft found places where the fixtures and the rules disagreed, and an informal round-trip read of the fixtures found 5 content changes. The spec owner decided each one on 2026-12-21. The round-trip read has not been repeated on the changed fixtures.
 
 | Finding | Decision | Change |
 | --- | --- | --- |
@@ -75,10 +75,10 @@ A review of the first draft found places where the fixtures and the rules disagr
 | G8 said to repeat the exact noun, and fixtures shortened names after first use. | Allow a shorter form of the same name. | G8 text. No fixture changed. |
 | The writer card did not name the 5 message types. | Add them to the card. | 1 new line in the card. The field order stays in the spec only (see A1). |
 | S1 dropped "always" from "should always prefer", and M2 opened with `result: done` without naming the task. | Restore both. | S1 and M2. |
+| S2 turned the instruction "describe exactly what you are going to do" into the statement `approval request states:`. | Keep the instruction. | S2 now reads `in approval request, describe:`. |
+| M5 chained all 3 remaining steps with `->`, where the English orders only the last one. | Order only the last step. | M5 now reads `add 3 images; schedule send ... -> confirm with editor once scheduled`. |
 
-These edits added 9 tokens to the Laconic side on o200k_base, and the saving moved from 33.0% to 32.1%.
-
-2 findings from the round-trip read are still open. In S2, "describe exactly what you are going to do" became the statement `approval request states:`. In M5, `->` puts all 3 remaining steps in strict order, where the English orders only the last one.
+These edits added 11 tokens to the Laconic side on o200k_base, and the saving moved from 33.0% to 31.9%.
 
 ## Name and repo choices
 

@@ -49,15 +49,15 @@
     "S2": {
       "o200k_base": {
         "english": 161,
-        "laconic": 102
+        "laconic": 104
       },
       "cl100k_base": {
         "english": 161,
-        "laconic": 102
+        "laconic": 104
       },
       "anthropic_legacy": {
         "english": 166,
-        "laconic": 105
+        "laconic": 107
       }
     },
     "T1": {
@@ -148,15 +148,15 @@
   "totals": {
     "o200k_base": {
       "english": 1027,
-      "laconic": 697
+      "laconic": 699
     },
     "cl100k_base": {
       "english": 1034,
-      "laconic": 697
+      "laconic": 699
     },
     "anthropic_legacy": {
       "english": 1054,
-      "laconic": 709
+      "laconic": 711
     }
   }
 }

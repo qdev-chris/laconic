@@ -1,6 +1,6 @@
 # Laconic
 
-English with the glue words removed, for AI agents to read. Laconic cuts about a third of the tokens from system prompts and agent-to-agent messages and keeps every fact, number, condition, and reason.
+English with the glue words removed, for AI agents to read. Laconic cuts about 32% of the tokens from system prompts and agent-to-agent messages and keeps every fact, number, condition, and reason.
 
 > **Status: draft 0.1.0.** The token savings are measured. Agent performance on Laconic has not been evaluated yet, so run the [evaluation](evals/README.md) before you put a Laconic prompt in production.
 
@@ -16,11 +16,11 @@ Every action that you take should be written to the audit log, including the tim
 When you write to other agents, be brief. When you write to a human, use complete sentences in plain English.
 ```
 
-The same rules in Laconic, 102 tokens:
+The same rules in Laconic, 104 tokens:
 
 ```
 before irreversible action (such as delete files, send email, spend money): must stop; ask human approval
-approval request states: exact action, what affected, reversible or not
+in approval request, describe: exact action, what affected, reversible or not
 proceed only after explicit yes. ambiguous reply = no approval
 
 should log every action to audit log: time, tool used, inputs, result
@@ -36,9 +36,9 @@ writing to humans: complete sentences, plain English
 
 | Tokenizer | English | Laconic | Saved |
 | --- | --- | --- | --- |
-| o200k_base | 1,027 | 697 | 32.1% |
-| cl100k_base | 1,034 | 697 | 32.6% |
-| Anthropic legacy | 1,054 | 709 | 32.7% |
+| o200k_base | 1,027 | 699 | 31.9% |
+| cl100k_base | 1,034 | 699 | 32.4% |
+| Anthropic legacy | 1,054 | 711 | 32.5% |
 
 Leaving out the 2-word essay request (75.0%), savings per pair ranged from 11.1% on a prompt that was already tight to 44.7% on a chatty status update. The fixtures were written by the spec's author, so real prompts may save less. None of these tokenizers matches current Claude models exactly; use the Claude API's token-counting endpoint for those.
 

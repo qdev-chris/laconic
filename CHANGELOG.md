@@ -6,7 +6,7 @@
 - Agent message types and rules A1 to A6
 - System prompt and tool description rules SP1 to SP7
 - Evaluation protocol E1 to E4, with proposed pass bars
-- 10 English and Laconic fixture pairs: 32.1% fewer tokens on o200k_base
+- 10 English and Laconic fixture pairs: 31.9% fewer tokens on o200k_base
 - Token counter, linter (L01 to L11), checksum tool, and CI
 
 Fixes after a review of the first draft:
@@ -24,5 +24,6 @@ Rule and fixture changes decided on 2026-12-21:
 - G3 applies to `if` conditions. G8 allows a shorter form of the same name.
 - S2 joins actions with `;`, as G5 says.
 - S1 keeps "always", and M2 names the task in its `result` line.
+- S2 keeps "describe" as an instruction, and M5 orders only its last step with `->`.
 - Writer card: 1 new line names the 5 message types.
-- The fixture total moved from 688 to 697 Laconic tokens on o200k_base (33.0% to 32.1%).
+- The fixture total moved from 688 to 699 Laconic tokens on o200k_base (33.0% to 31.9%).
