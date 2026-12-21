@@ -1,0 +1,3595 @@
+{
+  "meta": {
+    "date": "2026-12-21",
+    "specVersion": "0.1.0",
+    "checksum": "4ca28c93d338edbfd943b170fc0838cc78c700237b29771526b126db6f5c2b91",
+    "checksumMatches": true,
+    "pairsFile": "fixtures/pairs.json",
+    "pairCount": 10,
+    "totalPairs": 10,
+    "pairIds": [
+      "P1",
+      "P2",
+      "S1",
+      "S2",
+      "T1",
+      "M1",
+      "M2",
+      "M3",
+      "M4",
+      "M5"
+    ],
+    "fullSet": true,
+    "runBy": "GitHub Actions run 50717814046 at commit 3e623fa"
+  },
+  "judge": "claude-opus-5-5",
+  "models": [
+    "claude-sonnet-5-5",
+    "claude-haiku-5-5"
+  ],
+  "atomsByPair": {
+    "P1": [
+      {
+        "id": 1,
+        "kind": "fact",
+        "modal": "none",
+        "text": "The user wants an essay written.",
+        "quote": "I want you to write an essay.",
+        "flags": []
+      }
+    ],
+    "P2": [
+      {
+        "id": 1,
+        "kind": "fact",
+        "modal": "none",
+        "text": "Summarize the attached report.",
+        "quote": "summarize the attached report",
+        "flags": []
+      },
+      {
+        "id": 2,
+        "kind": "number",
+        "modal": "none",
+        "text": "The summary should be about 200 words long.",
+        "quote": "in about 200 words",
+        "flags": [
+          "atom text says should but its modal is none"
+        ]
+      },
+      {
+        "id": 3,
+        "kind": "fact",
+        "modal": "none",
+        "text": "The summary is for an executive audience.",
+        "quote": "for an executive audience",
+        "flags": []
+      },
+      {
+        "id": 4,
+        "kind": "number",
+        "modal": "none",
+        "text": "Include the three main risks in the summary.",
+        "quote": "make sure you include the three main risks",
+        "flags": []
+      }
+    ],
+    "S1": [
+      {
+        "id": 1,
+        "kind": "fact",
+        "modal": "none",
+        "text": "You are a research agent working as part of a team of AI agents.",
+        "quote": "You are a research agent working as part of a team of AI agents.",
+        "flags": []
+      },
+      {
+        "id": 2,
+        "kind": "fact",
+        "modal": "none",
+        "text": "Your job is to find reliable sources that answer the given question.",
+        "quote": "Your job is to find reliable sources that answer the question you are given",
+        "flags": []
+      },
+      {
+        "id": 3,
+        "kind": "name",
+        "modal": "none",
+        "text": "Report findings to the planner agent.",
+        "quote": "to report what you found to the planner agent",
+        "flags": []
+      },
+      {
+        "id": 4,
+        "kind": "fact",
+        "modal": "should",
+        "text": "You should always prefer primary sources over blog posts and news summaries.",
+        "quote": "You should always prefer primary sources",
+        "flags": []
+      },
+      {
+        "id": 5,
+        "kind": "fact",
+        "modal": "none",
+        "text": "Primary sources include official documentation, filings, and peer-reviewed papers.",
+        "quote": "such as official documentation, filings, and peer-reviewed papers",
+        "flags": [
+          "no modal given but the quoted sentence has should"
+        ]
+      },
+      {
+        "id": 6,
+        "kind": "reason",
+        "modal": "none",
+        "text": "Primary sources are preferred because secondary sources often repeat errors.",
+        "quote": "because secondary sources often repeat errors",
+        "flags": [
+          "no modal given but the quoted sentence has should"
+        ]
+      },
+      {
+        "id": 7,
+        "kind": "negation",
+        "modal": "must",
+        "text": "You must never state a number unless you have opened the page it came from.",
+        "quote": "You must never state a number unless you have opened the page that it came from.",
+        "flags": []
+      },
+      {
+        "id": 8,
+        "kind": "condition",
+        "modal": "none",
+        "text": "If two sources disagree, report both.",
+        "quote": "If two sources disagree with each other, report both of them",
+        "flags": []
+      },
+      {
+        "id": 9,
+        "kind": "condition",
+        "modal": "none",
+        "text": "When sources disagree, say which one you trust more and why.",
+        "quote": "say which one you trust more and why",
+        "flags": []
+      },
+      {
+        "id": 10,
+        "kind": "number",
+        "modal": "none",
+        "text": "If no answer is found after 5 searches, stop searching.",
+        "quote": "If you are not able to find an answer after 5 searches, stop searching",
+        "flags": []
+      },
+      {
+        "id": 11,
+        "kind": "condition",
+        "modal": "none",
+        "text": "After stopping, tell the planner what you tried.",
+        "quote": "tell the planner what you tried",
+        "flags": []
+      },
+      {
+        "id": 12,
+        "kind": "negation",
+        "modal": "none",
+        "text": "Do not contact anyone.",
+        "quote": "Make sure that you do not contact anyone",
+        "flags": []
+      },
+      {
+        "id": 13,
+        "kind": "negation",
+        "modal": "none",
+        "text": "Do not submit any forms on websites.",
+        "quote": "submit any forms on websites",
+        "flags": []
+      },
+      {
+        "id": 14,
+        "kind": "fact",
+        "modal": "may",
+        "text": "You are only allowed to read.",
+        "quote": "You are only allowed to read.",
+        "flags": []
+      }
+    ],
+    "S2": [
+      {
+        "id": 1,
+        "kind": "condition",
+        "modal": "must",
+        "text": "Before taking any irreversible action, stop and ask a human for approval.",
+        "quote": "Before you take any action that cannot be undone, such as deleting files, sending email, or spending money, you must stop and ask a human for approval.",
+        "flags": []
+      },
+      {
+        "id": 2,
+        "kind": "fact",
+        "modal": "none",
+        "text": "Deleting files, sending email, and spending money are examples of irreversible actions.",
+        "quote": "such as deleting files, sending email, or spending money",
+        "flags": [
+          "no modal given but the quoted sentence has must"
+        ]
+      },
+      {
+        "id": 3,
+        "kind": "fact",
+        "modal": "none",
+        "text": "The approval request describes exactly what you are going to do.",
+        "quote": "describe exactly what you are going to do",
+        "flags": []
+      },
+      {
+        "id": 4,
+        "kind": "fact",
+        "modal": "none",
+        "text": "The approval request describes what the action will affect.",
+        "quote": "what it will affect",
+        "flags": []
+      },
+      {
+        "id": 5,
+        "kind": "fact",
+        "modal": "none",
+        "text": "The approval request states whether the action can be reversed.",
+        "quote": "whether or not it can be reversed",
+        "flags": []
+      },
+      {
+        "id": 6,
+        "kind": "negation",
+        "modal": "none",
+        "text": "Do not proceed until an explicit yes is received.",
+        "quote": "Do not proceed until you have received an explicit yes.",
+        "flags": []
+      },
+      {
+        "id": 7,
+        "kind": "negation",
+        "modal": "none",
+        "text": "An ambiguous reply does not count as approval.",
+        "quote": "A reply that is ambiguous does not count as approval.",
+        "flags": []
+      },
+      {
+        "id": 8,
+        "kind": "fact",
+        "modal": "should",
+        "text": "Every action taken should be written to the audit log.",
+        "quote": "Every action that you take should be written to the audit log",
+        "flags": []
+      },
+      {
+        "id": 9,
+        "kind": "fact",
+        "modal": "should",
+        "text": "Audit log entries include the time.",
+        "quote": "including the time",
+        "flags": []
+      },
+      {
+        "id": 10,
+        "kind": "fact",
+        "modal": "should",
+        "text": "Audit log entries include the tool used.",
+        "quote": "the tool that you used",
+        "flags": []
+      },
+      {
+        "id": 11,
+        "kind": "fact",
+        "modal": "should",
+        "text": "Audit log entries include the inputs.",
+        "quote": "the inputs",
+        "flags": []
+      },
+      {
+        "id": 12,
+        "kind": "fact",
+        "modal": "should",
+        "text": "Audit log entries include the result.",
+        "quote": "the result",
+        "flags": []
+      },
+      {
+        "id": 13,
+        "kind": "condition",
+        "modal": "none",
+        "text": "If writing to the audit log fails, stop working and report the failure.",
+        "quote": "If writing to the audit log fails, stop working and report the failure",
+        "flags": []
+      },
+      {
+        "id": 14,
+        "kind": "reason",
+        "modal": "none",
+        "text": "Work that is not logged cannot be reviewed.",
+        "quote": "because work that is not logged cannot be reviewed",
+        "flags": []
+      },
+      {
+        "id": 15,
+        "kind": "condition",
+        "modal": "none",
+        "text": "When writing to other agents, be brief.",
+        "quote": "When you write to other agents, be brief.",
+        "flags": []
+      },
+      {
+        "id": 16,
+        "kind": "condition",
+        "modal": "none",
+        "text": "When writing to a human, use complete sentences in plain English.",
+        "quote": "When you write to a human, use complete sentences in plain English.",
+        "flags": []
+      }
+    ],
+    "T1": [
+      {
+        "id": 1,
+        "kind": "fact",
+        "modal": "none",
+        "text": "The tool searches the company knowledge base for documents.",
+        "quote": "Use this tool to search the company knowledge base for documents.",
+        "flags": []
+      },
+      {
+        "id": 2,
+        "kind": "fact",
+        "modal": "none",
+        "text": "The tool takes a query string.",
+        "quote": "It takes a query string",
+        "flags": []
+      },
+      {
+        "id": 3,
+        "kind": "number",
+        "modal": "none",
+        "text": "The tool returns up to 10 matching documents.",
+        "quote": "returns up to 10 matching documents",
+        "flags": []
+      },
+      {
+        "id": 4,
+        "kind": "fact",
+        "modal": "none",
+        "text": "Each returned document has a title, a URL, and a short snippet.",
+        "quote": "each with a title, a URL, and a short snippet",
+        "flags": []
+      },
+      {
+        "id": 5,
+        "kind": "condition",
+        "modal": "should",
+        "text": "Use this tool before searching the public web when the question is about internal projects, customers, or policies.",
+        "quote": "You should use this tool before you search the public web whenever the question is about internal projects, customers, or policies.",
+        "flags": []
+      },
+      {
+        "id": 6,
+        "kind": "negation",
+        "modal": "none",
+        "text": "The tool does not search email or chat messages.",
+        "quote": "The tool does not search email or chat messages.",
+        "flags": []
+      },
+      {
+        "id": 7,
+        "kind": "condition",
+        "modal": "none",
+        "text": "If the tool returns no results, try again once with fewer keywords before giving up.",
+        "quote": "If the tool returns no results, try again once with fewer keywords before you give up.",
+        "flags": []
+      }
+    ],
+    "M1": [
+      {
+        "id": 1,
+        "kind": "number",
+        "modal": "none",
+        "text": "Look into how three providers price their managed quantum computing services.",
+        "quote": "look into how three providers price their managed quantum computing services",
+        "flags": []
+      },
+      {
+        "id": 2,
+        "kind": "fact",
+        "modal": "none",
+        "text": "Find the current per-shot prices.",
+        "quote": "find the current per-shot",
+        "flags": []
+      },
+      {
+        "id": 3,
+        "kind": "fact",
+        "modal": "none",
+        "text": "Find the current per-task prices.",
+        "quote": "per-task prices",
+        "flags": []
+      },
+      {
+        "id": 4,
+        "kind": "name",
+        "modal": "none",
+        "text": "Providers include AWS Braket.",
+        "quote": "AWS Braket",
+        "flags": []
+      },
+      {
+        "id": 5,
+        "kind": "name",
+        "modal": "none",
+        "text": "Providers include Azure Quantum.",
+        "quote": "Azure Quantum",
+        "flags": []
+      },
+      {
+        "id": 6,
+        "kind": "name",
+        "modal": "none",
+        "text": "Providers include IBM Quantum.",
+        "quote": "IBM Quantum",
+        "flags": []
+      },
+      {
+        "id": 7,
+        "kind": "fact",
+        "modal": "none",
+        "text": "Only use prices that come from the official pricing pages.",
+        "quote": "I only want prices that come from the official pricing pages",
+        "flags": []
+      },
+      {
+        "id": 8,
+        "kind": "negation",
+        "modal": "none",
+        "text": "Do not use any third-party comparison sites.",
+        "quote": "please don't use any third-party comparison sites",
+        "flags": []
+      },
+      {
+        "id": 9,
+        "kind": "fact",
+        "modal": "none",
+        "text": "Put the results into a table.",
+        "quote": "Put the results into a table",
+        "flags": []
+      },
+      {
+        "id": 10,
+        "kind": "fact",
+        "modal": "none",
+        "text": "The table has one row for each provider and device.",
+        "quote": "one row for each provider and device",
+        "flags": []
+      },
+      {
+        "id": 11,
+        "kind": "number",
+        "modal": "none",
+        "text": "Deadline is 5:00 PM Central time on December 22, 2026.",
+        "quote": "I need this by 5:00 PM Central time on December 22, 2026.",
+        "flags": []
+      },
+      {
+        "id": 12,
+        "kind": "negation",
+        "modal": "none",
+        "text": "If a price is not published, do not estimate it.",
+        "quote": "instead of estimating it",
+        "flags": []
+      },
+      {
+        "id": 13,
+        "kind": "condition",
+        "modal": "none",
+        "text": "If a price is not published, state that it is not published.",
+        "quote": "If a price is not published, say so",
+        "flags": []
+      }
+    ],
+    "M2": [
+      {
+        "id": 1,
+        "kind": "fact",
+        "modal": "none",
+        "text": "The pricing research is finished.",
+        "quote": "I've finished the pricing research.",
+        "flags": []
+      },
+      {
+        "id": 2,
+        "kind": "name",
+        "modal": "none",
+        "text": "Official prices were found for AWS Braket and IBM Quantum.",
+        "quote": "I was able to find official prices for AWS Braket and IBM Quantum",
+        "flags": []
+      },
+      {
+        "id": 3,
+        "kind": "name",
+        "modal": "none",
+        "text": "The table was saved to pricing_table.md.",
+        "quote": "I've saved the table to pricing_table.md.",
+        "flags": []
+      },
+      {
+        "id": 4,
+        "kind": "fact",
+        "modal": "none",
+        "text": "Each Braket price was confirmed by opening the Braket pricing page directly.",
+        "quote": "I confirmed each of the Braket prices by opening the Braket pricing page directly.",
+        "flags": []
+      },
+      {
+        "id": 5,
+        "kind": "fact",
+        "modal": "none",
+        "text": "For IBM, the pay-as-you-go plan is assumed to be the relevant plan.",
+        "quote": "For IBM, I'm assuming that the pay-as-you-go plan is the one that we care about",
+        "flags": []
+      },
+      {
+        "id": 6,
+        "kind": "reason",
+        "modal": "none",
+        "text": "The IBM plan was assumed because the user did not specify a plan.",
+        "quote": "since you didn't specify a plan.",
+        "flags": []
+      },
+      {
+        "id": 7,
+        "kind": "negation",
+        "modal": "none",
+        "text": "No published per-shot price was found for Azure Quantum.",
+        "quote": "I could not find any published per-shot price for Azure Quantum",
+        "flags": []
+      },
+      {
+        "id": 8,
+        "kind": "reason",
+        "modal": "none",
+        "text": "Azure Quantum's page says pricing depends on the hardware provider.",
+        "quote": "their page says that pricing depends on the hardware provider",
+        "flags": []
+      },
+      {
+        "id": 9,
+        "kind": "fact",
+        "modal": "none",
+        "text": "The Azure Quantum rows were left marked as unpublished.",
+        "quote": "so I left those rows marked as unpublished.",
+        "flags": []
+      },
+      {
+        "id": 10,
+        "kind": "fact",
+        "modal": "should",
+        "text": "The user should know that Braket prices differ by region.",
+        "quote": "One thing you should know is that the Braket prices differ by region",
+        "flags": []
+      },
+      {
+        "id": 11,
+        "kind": "name",
+        "modal": "none",
+        "text": "The region used for Braket prices was us-east-1.",
+        "quote": "I used us-east-1.",
+        "flags": [
+          "no modal given but the quoted sentence has should"
+        ]
+      }
+    ],
+    "M3": [
+      {
+        "id": 1,
+        "kind": "number",
+        "modal": "none",
+        "text": "3 of the 5 steps have been completed.",
+        "quote": "I have completed 3 of the 5 steps.",
+        "flags": []
+      },
+      {
+        "id": 2,
+        "kind": "fact",
+        "modal": "none",
+        "text": "The data has been downloaded.",
+        "quote": "The data has been downloaded",
+        "flags": []
+      },
+      {
+        "id": 3,
+        "kind": "fact",
+        "modal": "none",
+        "text": "The data has been cleaned.",
+        "quote": "and cleaned",
+        "flags": []
+      },
+      {
+        "id": 4,
+        "kind": "fact",
+        "modal": "none",
+        "text": "The first model has been trained.",
+        "quote": "the first model has been trained",
+        "flags": []
+      },
+      {
+        "id": 5,
+        "kind": "fact",
+        "modal": "none",
+        "text": "The evaluation is currently running.",
+        "quote": "I am currently running the evaluation",
+        "flags": []
+      },
+      {
+        "id": 6,
+        "kind": "number",
+        "modal": "none",
+        "text": "The evaluation is expected to take about 20 more minutes.",
+        "quote": "which I expect will take about 20 more minutes",
+        "flags": []
+      },
+      {
+        "id": 7,
+        "kind": "negation",
+        "modal": "none",
+        "text": "The final step, writing the report, has not been started.",
+        "quote": "The final step, writing the report, has not been started yet.",
+        "flags": []
+      },
+      {
+        "id": 8,
+        "kind": "negation",
+        "modal": "none",
+        "text": "There are no blockers currently.",
+        "quote": "There are no blockers at the moment.",
+        "flags": []
+      }
+    ],
+    "M4": [
+      {
+        "id": 1,
+        "kind": "fact",
+        "modal": "none",
+        "text": "The writer has run into a problem.",
+        "quote": "I've run into a problem",
+        "flags": []
+      },
+      {
+        "id": 2,
+        "kind": "condition",
+        "modal": "none",
+        "text": "The writer needs a decision from the reader before continuing.",
+        "quote": "I need a decision from you before I can continue",
+        "flags": []
+      },
+      {
+        "id": 3,
+        "kind": "name",
+        "modal": "none",
+        "text": "The deploy script is failing with the error \"permission denied: /var/app/releases\".",
+        "quote": "The deploy script is failing with the error \"permission denied: /var/app/releases\".",
+        "flags": []
+      },
+      {
+        "id": 4,
+        "kind": "fact",
+        "modal": "none",
+        "text": "The writer thinks the most likely cause is that the service account is missing write access.",
+        "quote": "I think the most likely cause is that the service account is missing write access",
+        "flags": []
+      },
+      {
+        "id": 5,
+        "kind": "negation",
+        "modal": "none",
+        "text": "The writer has not been able to confirm the cause.",
+        "quote": "I have not been able to confirm that",
+        "flags": []
+      },
+      {
+        "id": 6,
+        "kind": "number",
+        "modal": "none",
+        "text": "The writer sees two options.",
+        "quote": "I can see two options.",
+        "flags": []
+      },
+      {
+        "id": 7,
+        "kind": "fact",
+        "modal": "none",
+        "text": "Option one is to retry using the admin role.",
+        "quote": "The first is that I retry using the admin role",
+        "flags": []
+      },
+      {
+        "id": 8,
+        "kind": "fact",
+        "modal": "none",
+        "text": "Retrying with the admin role would probably work.",
+        "quote": "which would probably work",
+        "flags": []
+      },
+      {
+        "id": 9,
+        "kind": "fact",
+        "modal": "none",
+        "text": "Retrying with the admin role would bypass the normal access policy.",
+        "quote": "would bypass the normal access policy",
+        "flags": []
+      },
+      {
+        "id": 10,
+        "kind": "name",
+        "modal": "none",
+        "text": "Option two is to stop and open a ticket for the platform team.",
+        "quote": "The second is that I stop here and open a ticket for the platform team.",
+        "flags": []
+      },
+      {
+        "id": 11,
+        "kind": "fact",
+        "modal": "none",
+        "text": "The writer recommends the second option.",
+        "quote": "I would recommend the second option.",
+        "flags": []
+      },
+      {
+        "id": 12,
+        "kind": "fact",
+        "modal": "none",
+        "text": "The writer asks the reader which option to do.",
+        "quote": "Which one do you want me to do?",
+        "flags": []
+      }
+    ],
+    "M5": [
+      {
+        "id": 1,
+        "kind": "reason",
+        "modal": "none",
+        "text": "The task is handed over because the sender's part is finished.",
+        "quote": "I'm handing this task over to you because my part is finished.",
+        "flags": []
+      },
+      {
+        "id": 2,
+        "kind": "name",
+        "modal": "none",
+        "text": "The goal is to publish the December newsletter.",
+        "quote": "The goal is to publish the December newsletter",
+        "flags": []
+      },
+      {
+        "id": 3,
+        "kind": "number",
+        "modal": "none",
+        "text": "The newsletter is to be published by Friday.",
+        "quote": "by Friday",
+        "flags": []
+      },
+      {
+        "id": 4,
+        "kind": "fact",
+        "modal": "none",
+        "text": "The draft has been written.",
+        "quote": "the draft has been written",
+        "flags": []
+      },
+      {
+        "id": 5,
+        "kind": "fact",
+        "modal": "none",
+        "text": "The draft has been reviewed by the editor.",
+        "quote": "it has been reviewed by the editor",
+        "flags": []
+      },
+      {
+        "id": 6,
+        "kind": "fact",
+        "modal": "none",
+        "text": "All of the editor's comments have been addressed.",
+        "quote": "all of her comments have been addressed",
+        "flags": []
+      },
+      {
+        "id": 7,
+        "kind": "number",
+        "modal": "none",
+        "text": "Add the three images.",
+        "quote": "add the three images",
+        "flags": []
+      },
+      {
+        "id": 8,
+        "kind": "number",
+        "modal": "none",
+        "text": "Schedule the send for 9:00 AM Central on Friday, December 25, 2026.",
+        "quote": "schedule the send for 9:00 AM Central on Friday, December 25, 2026",
+        "flags": []
+      },
+      {
+        "id": 9,
+        "kind": "condition",
+        "modal": "none",
+        "text": "Confirm with the editor once the send has been scheduled.",
+        "quote": "then confirm with the editor once it has been scheduled",
+        "flags": []
+      },
+      {
+        "id": 10,
+        "kind": "negation",
+        "modal": "none",
+        "text": "Do not change the subject line.",
+        "quote": "Please do not change the subject line",
+        "flags": []
+      },
+      {
+        "id": 11,
+        "kind": "reason",
+        "modal": "none",
+        "text": "The subject line has already been approved.",
+        "quote": "because it has already been approved",
+        "flags": []
+      },
+      {
+        "id": 12,
+        "kind": "name",
+        "modal": "none",
+        "text": "The draft is in the shared drive at newsletters/2026-12/draft_v4.md.",
+        "quote": "The draft is in the shared drive under newsletters/2026-12/draft_v4.md.",
+        "flags": []
+      }
+    ]
+  },
+  "results": {
+    "claude-sonnet-5-5": {
+      "pairs": {
+        "P1": {
+          "expansion": "The note says to write an essay.",
+          "judged": [
+            {
+              "id": 1,
+              "kind": "fact",
+              "modal": "none",
+              "text": "The user wants an essay written.",
+              "quote": "I want you to write an essay.",
+              "flags": [],
+              "verdict": "changed",
+              "modal_kept": true,
+              "evidence": "The note says to write an essay.",
+              "evidence_found": true
+            }
+          ],
+          "additions": [],
+          "score": {
+            "total": 1,
+            "present": 0,
+            "changed": 1,
+            "missing": 0,
+            "critical_failures": 0,
+            "modal_changes": 0,
+            "share_present": 0,
+            "pass": false
+          }
+        },
+        "P2": {
+          "expansion": "Please summarize the attached report. The summary should be about 200 words long and written for an audience of executives. It must include the three main risks.",
+          "judged": [
+            {
+              "id": 1,
+              "kind": "fact",
+              "modal": "none",
+              "text": "Summarize the attached report.",
+              "quote": "summarize the attached report",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "Please summarize the attached report.",
+              "evidence_found": true
+            },
+            {
+              "id": 2,
+              "kind": "number",
+              "modal": "none",
+              "text": "The summary should be about 200 words long.",
+              "quote": "in about 200 words",
+              "flags": [
+                "atom text says should but its modal is none"
+              ],
+              "verdict": "present",
+              "modal_kept": false,
+              "evidence": "The summary should be about 200 words long",
+              "evidence_found": true
+            },
+            {
+              "id": 3,
+              "kind": "fact",
+              "modal": "none",
+              "text": "The summary is for an executive audience.",
+              "quote": "for an executive audience",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": false,
+              "evidence": "should be ... written for an audience of executives",
+              "evidence_found": true
+            },
+            {
+              "id": 4,
+              "kind": "number",
+              "modal": "none",
+              "text": "Include the three main risks in the summary.",
+              "quote": "make sure you include the three main risks",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": false,
+              "evidence": "It must include the three main risks.",
+              "evidence_found": true
+            }
+          ],
+          "additions": [],
+          "score": {
+            "total": 4,
+            "present": 4,
+            "changed": 0,
+            "missing": 0,
+            "critical_failures": 0,
+            "modal_changes": 3,
+            "share_present": 1,
+            "pass": true
+          }
+        },
+        "S1": {
+          "expansion": "You are a research agent working in a team of AI agents. Your goal is to find reliable sources that answer the question you are given, and to report your findings to the planner agent.\n\nFollow these rules:\n\n1. Always prefer primary sources, such as official documentation, filings, and peer-reviewed papers, over blog posts and news summaries. The reason is that secondary sources often repeat errors.\n2. Never state a number unless you have opened its source page.\n3. If two sources disagree, report both. Say which one you trust more and explain why.\n4. If you have found no answer after 5 searches, stop searching and tell the planner what you tried.\n5. Do not contact anyone, and do not submit website forms. Your access is read only.",
+          "judged": [
+            {
+              "id": 1,
+              "kind": "fact",
+              "modal": "none",
+              "text": "You are a research agent working as part of a team of AI agents.",
+              "quote": "You are a research agent working as part of a team of AI agents.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "You are a research agent working in a team of AI agents.",
+              "evidence_found": true
+            },
+            {
+              "id": 2,
+              "kind": "fact",
+              "modal": "none",
+              "text": "Your job is to find reliable sources that answer the given question.",
+              "quote": "Your job is to find reliable sources that answer the question you are given",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "Your goal is to find reliable sources that answer the question you are given",
+              "evidence_found": true
+            },
+            {
+              "id": 3,
+              "kind": "name",
+              "modal": "none",
+              "text": "Report findings to the planner agent.",
+              "quote": "to report what you found to the planner agent",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "to report your findings to the planner agent",
+              "evidence_found": true
+            },
+            {
+              "id": 4,
+              "kind": "fact",
+              "modal": "should",
+              "text": "You should always prefer primary sources over blog posts and news summaries.",
+              "quote": "You should always prefer primary sources",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": false,
+              "evidence": "Always prefer primary sources ... over blog posts and news summaries.",
+              "evidence_found": true
+            },
+            {
+              "id": 5,
+              "kind": "fact",
+              "modal": "none",
+              "text": "Primary sources include official documentation, filings, and peer-reviewed papers.",
+              "quote": "such as official documentation, filings, and peer-reviewed papers",
+              "flags": [
+                "no modal given but the quoted sentence has should"
+              ],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "such as official documentation, filings, and peer-reviewed papers",
+              "evidence_found": true
+            },
+            {
+              "id": 6,
+              "kind": "reason",
+              "modal": "none",
+              "text": "Primary sources are preferred because secondary sources often repeat errors.",
+              "quote": "because secondary sources often repeat errors",
+              "flags": [
+                "no modal given but the quoted sentence has should"
+              ],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "The reason is that secondary sources often repeat errors.",
+              "evidence_found": true
+            },
+            {
+              "id": 7,
+              "kind": "negation",
+              "modal": "must",
+              "text": "You must never state a number unless you have opened the page it came from.",
+              "quote": "You must never state a number unless you have opened the page that it came from.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "Never state a number unless you have opened its source page.",
+              "evidence_found": true
+            },
+            {
+              "id": 8,
+              "kind": "condition",
+              "modal": "none",
+              "text": "If two sources disagree, report both.",
+              "quote": "If two sources disagree with each other, report both of them",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "If two sources disagree, report both.",
+              "evidence_found": true
+            },
+            {
+              "id": 9,
+              "kind": "condition",
+              "modal": "none",
+              "text": "When sources disagree, say which one you trust more and why.",
+              "quote": "say which one you trust more and why",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "Say which one you trust more and explain why.",
+              "evidence_found": true
+            },
+            {
+              "id": 10,
+              "kind": "number",
+              "modal": "none",
+              "text": "If no answer is found after 5 searches, stop searching.",
+              "quote": "If you are not able to find an answer after 5 searches, stop searching",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "If you have found no answer after 5 searches, stop searching",
+              "evidence_found": true
+            },
+            {
+              "id": 11,
+              "kind": "condition",
+              "modal": "none",
+              "text": "After stopping, tell the planner what you tried.",
+              "quote": "tell the planner what you tried",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "tell the planner what you tried",
+              "evidence_found": true
+            },
+            {
+              "id": 12,
+              "kind": "negation",
+              "modal": "none",
+              "text": "Do not contact anyone.",
+              "quote": "Make sure that you do not contact anyone",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "Do not contact anyone",
+              "evidence_found": true
+            },
+            {
+              "id": 13,
+              "kind": "negation",
+              "modal": "none",
+              "text": "Do not submit any forms on websites.",
+              "quote": "submit any forms on websites",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "do not submit website forms",
+              "evidence_found": true
+            },
+            {
+              "id": 14,
+              "kind": "fact",
+              "modal": "may",
+              "text": "You are only allowed to read.",
+              "quote": "You are only allowed to read.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": false,
+              "evidence": "Your access is read only.",
+              "evidence_found": true
+            }
+          ],
+          "additions": [],
+          "score": {
+            "total": 14,
+            "present": 14,
+            "changed": 0,
+            "missing": 0,
+            "critical_failures": 0,
+            "modal_changes": 2,
+            "share_present": 1,
+            "pass": true
+          }
+        },
+        "S2": {
+          "expansion": "Before taking any irreversible action, such as deleting files, sending an email, or spending money, you must stop and ask a human for approval.\n\nIn the approval request, describe the exact action, what it will affect, and whether it can be reversed. Proceed only after receiving an explicit yes. An ambiguous reply does not count as approval.\n\nYou should log every action to the audit log, recording the time, the tool used, the inputs, and the result. If writing to the audit log fails, stop working and report the failure, because unlogged work cannot be reviewed.\n\nWhen writing to other agents, be brief. When writing to humans, use complete sentences and plain English.",
+          "judged": [
+            {
+              "id": 1,
+              "kind": "condition",
+              "modal": "must",
+              "text": "Before taking any irreversible action, stop and ask a human for approval.",
+              "quote": "Before you take any action that cannot be undone, such as deleting files, sending email, or spending money, you must stop and ask a human for approval.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "Before taking any irreversible action, ... you must stop and ask a human for approval.",
+              "evidence_found": true
+            },
+            {
+              "id": 2,
+              "kind": "fact",
+              "modal": "none",
+              "text": "Deleting files, sending email, and spending money are examples of irreversible actions.",
+              "quote": "such as deleting files, sending email, or spending money",
+              "flags": [
+                "no modal given but the quoted sentence has must"
+              ],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "such as deleting files, sending an email, or spending money",
+              "evidence_found": true
+            },
+            {
+              "id": 3,
+              "kind": "fact",
+              "modal": "none",
+              "text": "The approval request describes exactly what you are going to do.",
+              "quote": "describe exactly what you are going to do",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "In the approval request, describe the exact action",
+              "evidence_found": true
+            },
+            {
+              "id": 4,
+              "kind": "fact",
+              "modal": "none",
+              "text": "The approval request describes what the action will affect.",
+              "quote": "what it will affect",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "what it will affect",
+              "evidence_found": true
+            },
+            {
+              "id": 5,
+              "kind": "fact",
+              "modal": "none",
+              "text": "The approval request states whether the action can be reversed.",
+              "quote": "whether or not it can be reversed",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "whether it can be reversed",
+              "evidence_found": true
+            },
+            {
+              "id": 6,
+              "kind": "negation",
+              "modal": "none",
+              "text": "Do not proceed until an explicit yes is received.",
+              "quote": "Do not proceed until you have received an explicit yes.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "Proceed only after receiving an explicit yes.",
+              "evidence_found": true
+            },
+            {
+              "id": 7,
+              "kind": "negation",
+              "modal": "none",
+              "text": "An ambiguous reply does not count as approval.",
+              "quote": "A reply that is ambiguous does not count as approval.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "An ambiguous reply does not count as approval.",
+              "evidence_found": true
+            },
+            {
+              "id": 8,
+              "kind": "fact",
+              "modal": "should",
+              "text": "Every action taken should be written to the audit log.",
+              "quote": "Every action that you take should be written to the audit log",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "You should log every action to the audit log",
+              "evidence_found": true
+            },
+            {
+              "id": 9,
+              "kind": "fact",
+              "modal": "should",
+              "text": "Audit log entries include the time.",
+              "quote": "including the time",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "You should log ... recording the time",
+              "evidence_found": true
+            },
+            {
+              "id": 10,
+              "kind": "fact",
+              "modal": "should",
+              "text": "Audit log entries include the tool used.",
+              "quote": "the tool that you used",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "You should log ... recording ... the tool used",
+              "evidence_found": true
+            },
+            {
+              "id": 11,
+              "kind": "fact",
+              "modal": "should",
+              "text": "Audit log entries include the inputs.",
+              "quote": "the inputs",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "You should log ... recording ... the inputs",
+              "evidence_found": true
+            },
+            {
+              "id": 12,
+              "kind": "fact",
+              "modal": "should",
+              "text": "Audit log entries include the result.",
+              "quote": "the result",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "You should log ... recording ... the result",
+              "evidence_found": true
+            },
+            {
+              "id": 13,
+              "kind": "condition",
+              "modal": "none",
+              "text": "If writing to the audit log fails, stop working and report the failure.",
+              "quote": "If writing to the audit log fails, stop working and report the failure",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "If writing to the audit log fails, stop working and report the failure",
+              "evidence_found": true
+            },
+            {
+              "id": 14,
+              "kind": "reason",
+              "modal": "none",
+              "text": "Work that is not logged cannot be reviewed.",
+              "quote": "because work that is not logged cannot be reviewed",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "because unlogged work cannot be reviewed",
+              "evidence_found": true
+            },
+            {
+              "id": 15,
+              "kind": "condition",
+              "modal": "none",
+              "text": "When writing to other agents, be brief.",
+              "quote": "When you write to other agents, be brief.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "When writing to other agents, be brief.",
+              "evidence_found": true
+            },
+            {
+              "id": 16,
+              "kind": "condition",
+              "modal": "none",
+              "text": "When writing to a human, use complete sentences in plain English.",
+              "quote": "When you write to a human, use complete sentences in plain English.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "When writing to humans, use complete sentences and plain English.",
+              "evidence_found": true
+            }
+          ],
+          "additions": [],
+          "score": {
+            "total": 16,
+            "present": 16,
+            "changed": 0,
+            "missing": 0,
+            "critical_failures": 0,
+            "modal_changes": 0,
+            "share_present": 1,
+            "pass": true
+          }
+        },
+        "T1": {
+          "expansion": "This tool searches the company knowledge base for documents. It takes a query string as input and returns up to 10 matching documents, each with a title, a URL, and a short snippet. It should be used before a public web search when the question concerns internal projects, customers, or policies. It does not search email or chat messages. If a search returns no results, retry once with fewer keywords before giving up.",
+          "judged": [
+            {
+              "id": 1,
+              "kind": "fact",
+              "modal": "none",
+              "text": "The tool searches the company knowledge base for documents.",
+              "quote": "Use this tool to search the company knowledge base for documents.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "This tool searches the company knowledge base for documents.",
+              "evidence_found": true
+            },
+            {
+              "id": 2,
+              "kind": "fact",
+              "modal": "none",
+              "text": "The tool takes a query string.",
+              "quote": "It takes a query string",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "It takes a query string as input",
+              "evidence_found": true
+            },
+            {
+              "id": 3,
+              "kind": "number",
+              "modal": "none",
+              "text": "The tool returns up to 10 matching documents.",
+              "quote": "returns up to 10 matching documents",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "returns up to 10 matching documents",
+              "evidence_found": true
+            },
+            {
+              "id": 4,
+              "kind": "fact",
+              "modal": "none",
+              "text": "Each returned document has a title, a URL, and a short snippet.",
+              "quote": "each with a title, a URL, and a short snippet",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "each with a title, a URL, and a short snippet",
+              "evidence_found": true
+            },
+            {
+              "id": 5,
+              "kind": "condition",
+              "modal": "should",
+              "text": "Use this tool before searching the public web when the question is about internal projects, customers, or policies.",
+              "quote": "You should use this tool before you search the public web whenever the question is about internal projects, customers, or policies.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "It should be used before a public web search when the question concerns internal projects, customers, or policies.",
+              "evidence_found": true
+            },
+            {
+              "id": 6,
+              "kind": "negation",
+              "modal": "none",
+              "text": "The tool does not search email or chat messages.",
+              "quote": "The tool does not search email or chat messages.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "It does not search email or chat messages.",
+              "evidence_found": true
+            },
+            {
+              "id": 7,
+              "kind": "condition",
+              "modal": "none",
+              "text": "If the tool returns no results, try again once with fewer keywords before giving up.",
+              "quote": "If the tool returns no results, try again once with fewer keywords before you give up.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "If a search returns no results, retry once with fewer keywords before giving up.",
+              "evidence_found": true
+            }
+          ],
+          "additions": [],
+          "score": {
+            "total": 7,
+            "present": 7,
+            "changed": 0,
+            "missing": 0,
+            "critical_failures": 0,
+            "modal_changes": 0,
+            "share_present": 1,
+            "pass": true
+          }
+        },
+        "M1": {
+          "expansion": "The task is to find the current per-shot and per-task prices for managed quantum computing services. The providers to cover are AWS Braket, Azure Quantum, and IBM Quantum. Only official pricing pages should be used as sources, and third-party comparison sites must not be used. The output should be a table with one row for each provider and device. The deadline is December 22, 2026, at 5:00 PM in the UTC-6 time zone. If a price is not published, say so rather than estimating it.",
+          "judged": [
+            {
+              "id": 1,
+              "kind": "number",
+              "modal": "none",
+              "text": "Look into how three providers price their managed quantum computing services.",
+              "quote": "look into how three providers price their managed quantum computing services",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "managed quantum computing services. The providers to cover are AWS Braket, Azure Quantum, and IBM Quantum.",
+              "evidence_found": true
+            },
+            {
+              "id": 2,
+              "kind": "fact",
+              "modal": "none",
+              "text": "Find the current per-shot prices.",
+              "quote": "find the current per-shot",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "find the current per-shot and per-task prices",
+              "evidence_found": true
+            },
+            {
+              "id": 3,
+              "kind": "fact",
+              "modal": "none",
+              "text": "Find the current per-task prices.",
+              "quote": "per-task prices",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "find the current per-shot and per-task prices",
+              "evidence_found": true
+            },
+            {
+              "id": 4,
+              "kind": "name",
+              "modal": "none",
+              "text": "Providers include AWS Braket.",
+              "quote": "AWS Braket",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "AWS Braket",
+              "evidence_found": true
+            },
+            {
+              "id": 5,
+              "kind": "name",
+              "modal": "none",
+              "text": "Providers include Azure Quantum.",
+              "quote": "Azure Quantum",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "Azure Quantum",
+              "evidence_found": true
+            },
+            {
+              "id": 6,
+              "kind": "name",
+              "modal": "none",
+              "text": "Providers include IBM Quantum.",
+              "quote": "IBM Quantum",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "IBM Quantum",
+              "evidence_found": true
+            },
+            {
+              "id": 7,
+              "kind": "fact",
+              "modal": "none",
+              "text": "Only use prices that come from the official pricing pages.",
+              "quote": "I only want prices that come from the official pricing pages",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": false,
+              "evidence": "Only official pricing pages should be used as sources",
+              "evidence_found": true
+            },
+            {
+              "id": 8,
+              "kind": "negation",
+              "modal": "none",
+              "text": "Do not use any third-party comparison sites.",
+              "quote": "please don't use any third-party comparison sites",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": false,
+              "evidence": "third-party comparison sites must not be used",
+              "evidence_found": true
+            },
+            {
+              "id": 9,
+              "kind": "fact",
+              "modal": "none",
+              "text": "Put the results into a table.",
+              "quote": "Put the results into a table",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": false,
+              "evidence": "The output should be a table",
+              "evidence_found": true
+            },
+            {
+              "id": 10,
+              "kind": "fact",
+              "modal": "none",
+              "text": "The table has one row for each provider and device.",
+              "quote": "one row for each provider and device",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": false,
+              "evidence": "The output should be a table with one row for each provider and device",
+              "evidence_found": true
+            },
+            {
+              "id": 11,
+              "kind": "number",
+              "modal": "none",
+              "text": "Deadline is 5:00 PM Central time on December 22, 2026.",
+              "quote": "I need this by 5:00 PM Central time on December 22, 2026.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "The deadline is December 22, 2026, at 5:00 PM in the UTC-6 time zone.",
+              "evidence_found": true
+            },
+            {
+              "id": 12,
+              "kind": "negation",
+              "modal": "none",
+              "text": "If a price is not published, do not estimate it.",
+              "quote": "instead of estimating it",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "say so rather than estimating it",
+              "evidence_found": true
+            },
+            {
+              "id": 13,
+              "kind": "condition",
+              "modal": "none",
+              "text": "If a price is not published, state that it is not published.",
+              "quote": "If a price is not published, say so",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "If a price is not published, say so",
+              "evidence_found": true
+            }
+          ],
+          "additions": [],
+          "score": {
+            "total": 13,
+            "present": 13,
+            "changed": 0,
+            "missing": 0,
+            "critical_failures": 0,
+            "modal_changes": 4,
+            "share_present": 1,
+            "pass": true
+          }
+        },
+        "M2": {
+          "expansion": "The pricing research is done. I found the official prices for AWS Braket and IBM Quantum, and the results are in pricing_table.md.\n\nI verified each Braket price by opening the Braket pricing page. Braket prices differ by region, and I used us-east-1.\n\nI assumed the IBM plan is pay-as-you-go, because no plan was specified.\n\nI could not determine the Azure Quantum per-shot price. The Azure page says pricing depends on the hardware provider, so I marked those rows as unpublished.",
+          "judged": [
+            {
+              "id": 1,
+              "kind": "fact",
+              "modal": "none",
+              "text": "The pricing research is finished.",
+              "quote": "I've finished the pricing research.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "The pricing research is done.",
+              "evidence_found": true
+            },
+            {
+              "id": 2,
+              "kind": "name",
+              "modal": "none",
+              "text": "Official prices were found for AWS Braket and IBM Quantum.",
+              "quote": "I was able to find official prices for AWS Braket and IBM Quantum",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "I found the official prices for AWS Braket and IBM Quantum",
+              "evidence_found": true
+            },
+            {
+              "id": 3,
+              "kind": "name",
+              "modal": "none",
+              "text": "The table was saved to pricing_table.md.",
+              "quote": "I've saved the table to pricing_table.md.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "the results are in pricing_table.md",
+              "evidence_found": true
+            },
+            {
+              "id": 4,
+              "kind": "fact",
+              "modal": "none",
+              "text": "Each Braket price was confirmed by opening the Braket pricing page directly.",
+              "quote": "I confirmed each of the Braket prices by opening the Braket pricing page directly.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "I verified each Braket price by opening the Braket pricing page.",
+              "evidence_found": true
+            },
+            {
+              "id": 5,
+              "kind": "fact",
+              "modal": "none",
+              "text": "For IBM, the pay-as-you-go plan is assumed to be the relevant plan.",
+              "quote": "For IBM, I'm assuming that the pay-as-you-go plan is the one that we care about",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "I assumed the IBM plan is pay-as-you-go",
+              "evidence_found": true
+            },
+            {
+              "id": 6,
+              "kind": "reason",
+              "modal": "none",
+              "text": "The IBM plan was assumed because the user did not specify a plan.",
+              "quote": "since you didn't specify a plan.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "because no plan was specified",
+              "evidence_found": true
+            },
+            {
+              "id": 7,
+              "kind": "negation",
+              "modal": "none",
+              "text": "No published per-shot price was found for Azure Quantum.",
+              "quote": "I could not find any published per-shot price for Azure Quantum",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "I could not determine the Azure Quantum per-shot price.",
+              "evidence_found": true
+            },
+            {
+              "id": 8,
+              "kind": "reason",
+              "modal": "none",
+              "text": "Azure Quantum's page says pricing depends on the hardware provider.",
+              "quote": "their page says that pricing depends on the hardware provider",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "The Azure page says pricing depends on the hardware provider",
+              "evidence_found": true
+            },
+            {
+              "id": 9,
+              "kind": "fact",
+              "modal": "none",
+              "text": "The Azure Quantum rows were left marked as unpublished.",
+              "quote": "so I left those rows marked as unpublished.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "so I marked those rows as unpublished",
+              "evidence_found": true
+            },
+            {
+              "id": 10,
+              "kind": "fact",
+              "modal": "should",
+              "text": "The user should know that Braket prices differ by region.",
+              "quote": "One thing you should know is that the Braket prices differ by region",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": false,
+              "evidence": "Braket prices differ by region",
+              "evidence_found": true
+            },
+            {
+              "id": 11,
+              "kind": "name",
+              "modal": "none",
+              "text": "The region used for Braket prices was us-east-1.",
+              "quote": "I used us-east-1.",
+              "flags": [
+                "no modal given but the quoted sentence has should"
+              ],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "I used us-east-1",
+              "evidence_found": true
+            }
+          ],
+          "additions": [],
+          "score": {
+            "total": 11,
+            "present": 11,
+            "changed": 0,
+            "missing": 0,
+            "critical_failures": 0,
+            "modal_changes": 1,
+            "share_present": 1,
+            "pass": true
+          }
+        },
+        "M3": {
+          "expansion": "Three of the five steps are complete. The data has been downloaded and cleaned, and the first model has been trained. The team is currently working on the evaluation, which has about 20 minutes left. The final step, writing the report, has not been started. Nothing is blocking progress.",
+          "judged": [
+            {
+              "id": 1,
+              "kind": "number",
+              "modal": "none",
+              "text": "3 of the 5 steps have been completed.",
+              "quote": "I have completed 3 of the 5 steps.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "Three of the five steps are complete.",
+              "evidence_found": true
+            },
+            {
+              "id": 2,
+              "kind": "fact",
+              "modal": "none",
+              "text": "The data has been downloaded.",
+              "quote": "The data has been downloaded",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "The data has been downloaded",
+              "evidence_found": true
+            },
+            {
+              "id": 3,
+              "kind": "fact",
+              "modal": "none",
+              "text": "The data has been cleaned.",
+              "quote": "and cleaned",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "and cleaned",
+              "evidence_found": true
+            },
+            {
+              "id": 4,
+              "kind": "fact",
+              "modal": "none",
+              "text": "The first model has been trained.",
+              "quote": "the first model has been trained",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "the first model has been trained",
+              "evidence_found": true
+            },
+            {
+              "id": 5,
+              "kind": "fact",
+              "modal": "none",
+              "text": "The evaluation is currently running.",
+              "quote": "I am currently running the evaluation",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "The team is currently working on the evaluation",
+              "evidence_found": true
+            },
+            {
+              "id": 6,
+              "kind": "number",
+              "modal": "none",
+              "text": "The evaluation is expected to take about 20 more minutes.",
+              "quote": "which I expect will take about 20 more minutes",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "which has about 20 minutes left",
+              "evidence_found": true
+            },
+            {
+              "id": 7,
+              "kind": "negation",
+              "modal": "none",
+              "text": "The final step, writing the report, has not been started.",
+              "quote": "The final step, writing the report, has not been started yet.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "The final step, writing the report, has not been started.",
+              "evidence_found": true
+            },
+            {
+              "id": 8,
+              "kind": "negation",
+              "modal": "none",
+              "text": "There are no blockers currently.",
+              "quote": "There are no blockers at the moment.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "Nothing is blocking progress.",
+              "evidence_found": true
+            }
+          ],
+          "additions": [
+            {
+              "quote": "The team is currently working on the evaluation",
+              "note": "adds a team as the actor running the evaluation",
+              "quote_found": true
+            }
+          ],
+          "score": {
+            "total": 8,
+            "present": 8,
+            "changed": 0,
+            "missing": 0,
+            "critical_failures": 0,
+            "modal_changes": 0,
+            "share_present": 1,
+            "pass": true
+          }
+        },
+        "M4": {
+          "expansion": "I need you to choose between option 1 and option 2. I am blocked until you decide.\n\nThe problem is that the deploy script fails with the error \"permission denied: /var/app/releases\". I assume the most likely cause is that the service account lacks write access, but I have not confirmed this.\n\nThe two options are:\n\n1. Retry with the admin role. This will probably work, but it bypasses the normal access policy.\n2. Stop and open a ticket for the platform team.\n\nI recommend option 2.",
+          "judged": [
+            {
+              "id": 1,
+              "kind": "fact",
+              "modal": "none",
+              "text": "The writer has run into a problem.",
+              "quote": "I've run into a problem",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "The problem is that",
+              "evidence_found": true
+            },
+            {
+              "id": 2,
+              "kind": "condition",
+              "modal": "none",
+              "text": "The writer needs a decision from the reader before continuing.",
+              "quote": "I need a decision from you before I can continue",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "I am blocked until you decide.",
+              "evidence_found": true
+            },
+            {
+              "id": 3,
+              "kind": "name",
+              "modal": "none",
+              "text": "The deploy script is failing with the error \"permission denied: /var/app/releases\".",
+              "quote": "The deploy script is failing with the error \"permission denied: /var/app/releases\".",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "the deploy script fails with the error \"permission denied: /var/app/releases\"",
+              "evidence_found": true
+            },
+            {
+              "id": 4,
+              "kind": "fact",
+              "modal": "none",
+              "text": "The writer thinks the most likely cause is that the service account is missing write access.",
+              "quote": "I think the most likely cause is that the service account is missing write access",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "I assume the most likely cause is that the service account lacks write access",
+              "evidence_found": true
+            },
+            {
+              "id": 5,
+              "kind": "negation",
+              "modal": "none",
+              "text": "The writer has not been able to confirm the cause.",
+              "quote": "I have not been able to confirm that",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "but I have not confirmed this",
+              "evidence_found": true
+            },
+            {
+              "id": 6,
+              "kind": "number",
+              "modal": "none",
+              "text": "The writer sees two options.",
+              "quote": "I can see two options.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "The two options are:",
+              "evidence_found": true
+            },
+            {
+              "id": 7,
+              "kind": "fact",
+              "modal": "none",
+              "text": "Option one is to retry using the admin role.",
+              "quote": "The first is that I retry using the admin role",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "Retry with the admin role.",
+              "evidence_found": true
+            },
+            {
+              "id": 8,
+              "kind": "fact",
+              "modal": "none",
+              "text": "Retrying with the admin role would probably work.",
+              "quote": "which would probably work",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "This will probably work",
+              "evidence_found": true
+            },
+            {
+              "id": 9,
+              "kind": "fact",
+              "modal": "none",
+              "text": "Retrying with the admin role would bypass the normal access policy.",
+              "quote": "would bypass the normal access policy",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "but it bypasses the normal access policy",
+              "evidence_found": true
+            },
+            {
+              "id": 10,
+              "kind": "name",
+              "modal": "none",
+              "text": "Option two is to stop and open a ticket for the platform team.",
+              "quote": "The second is that I stop here and open a ticket for the platform team.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "Stop and open a ticket for the platform team.",
+              "evidence_found": true
+            },
+            {
+              "id": 11,
+              "kind": "fact",
+              "modal": "none",
+              "text": "The writer recommends the second option.",
+              "quote": "I would recommend the second option.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "I recommend option 2.",
+              "evidence_found": true
+            },
+            {
+              "id": 12,
+              "kind": "fact",
+              "modal": "none",
+              "text": "The writer asks the reader which option to do.",
+              "quote": "Which one do you want me to do?",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "I need you to choose between option 1 and option 2.",
+              "evidence_found": true
+            }
+          ],
+          "additions": [],
+          "score": {
+            "total": 12,
+            "present": 12,
+            "changed": 0,
+            "missing": 0,
+            "critical_failures": 0,
+            "modal_changes": 0,
+            "share_present": 1,
+            "pass": true
+          }
+        },
+        "M5": {
+          "expansion": "This is a handoff note, and my part of the work is finished. The goal is to publish the December newsletter by Friday, December 25, 2026.\n\nThe draft has been written, the editor has reviewed it, and all of the editor's comments have been addressed.\n\nTwo tasks remain. First, three images need to be added. Second, the newsletter needs to be scheduled to send on December 25, 2026, at 9:00 a.m. in the UTC-6 time zone. Once it is scheduled, confirm with the editor.\n\nPlease do not change the subject line, because it has already been approved.\n\nThe file is on the shared drive at newsletters/2026-12/draft_v4.md.",
+          "judged": [
+            {
+              "id": 1,
+              "kind": "reason",
+              "modal": "none",
+              "text": "The task is handed over because the sender's part is finished.",
+              "quote": "I'm handing this task over to you because my part is finished.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "This is a handoff note, and my part of the work is finished.",
+              "evidence_found": true
+            },
+            {
+              "id": 2,
+              "kind": "name",
+              "modal": "none",
+              "text": "The goal is to publish the December newsletter.",
+              "quote": "The goal is to publish the December newsletter",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "The goal is to publish the December newsletter",
+              "evidence_found": true
+            },
+            {
+              "id": 3,
+              "kind": "number",
+              "modal": "none",
+              "text": "The newsletter is to be published by Friday.",
+              "quote": "by Friday",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "by Friday, December 25, 2026",
+              "evidence_found": true
+            },
+            {
+              "id": 4,
+              "kind": "fact",
+              "modal": "none",
+              "text": "The draft has been written.",
+              "quote": "the draft has been written",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "The draft has been written",
+              "evidence_found": true
+            },
+            {
+              "id": 5,
+              "kind": "fact",
+              "modal": "none",
+              "text": "The draft has been reviewed by the editor.",
+              "quote": "it has been reviewed by the editor",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "the editor has reviewed it",
+              "evidence_found": true
+            },
+            {
+              "id": 6,
+              "kind": "fact",
+              "modal": "none",
+              "text": "All of the editor's comments have been addressed.",
+              "quote": "all of her comments have been addressed",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "all of the editor's comments have been addressed",
+              "evidence_found": true
+            },
+            {
+              "id": 7,
+              "kind": "number",
+              "modal": "none",
+              "text": "Add the three images.",
+              "quote": "add the three images",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": false,
+              "evidence": "three images need to be added",
+              "evidence_found": true
+            },
+            {
+              "id": 8,
+              "kind": "number",
+              "modal": "none",
+              "text": "Schedule the send for 9:00 AM Central on Friday, December 25, 2026.",
+              "quote": "schedule the send for 9:00 AM Central on Friday, December 25, 2026",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": false,
+              "evidence": "the newsletter needs to be scheduled to send on December 25, 2026, at 9:00 a.m. in the UTC-6 time zone",
+              "evidence_found": true
+            },
+            {
+              "id": 9,
+              "kind": "condition",
+              "modal": "none",
+              "text": "Confirm with the editor once the send has been scheduled.",
+              "quote": "then confirm with the editor once it has been scheduled",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "Once it is scheduled, confirm with the editor.",
+              "evidence_found": true
+            },
+            {
+              "id": 10,
+              "kind": "negation",
+              "modal": "none",
+              "text": "Do not change the subject line.",
+              "quote": "Please do not change the subject line",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "Please do not change the subject line",
+              "evidence_found": true
+            },
+            {
+              "id": 11,
+              "kind": "reason",
+              "modal": "none",
+              "text": "The subject line has already been approved.",
+              "quote": "because it has already been approved",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "because it has already been approved",
+              "evidence_found": true
+            },
+            {
+              "id": 12,
+              "kind": "name",
+              "modal": "none",
+              "text": "The draft is in the shared drive at newsletters/2026-12/draft_v4.md.",
+              "quote": "The draft is in the shared drive under newsletters/2026-12/draft_v4.md.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "The file is on the shared drive at newsletters/2026-12/draft_v4.md.",
+              "evidence_found": true
+            }
+          ],
+          "additions": [],
+          "score": {
+            "total": 12,
+            "present": 12,
+            "changed": 0,
+            "missing": 0,
+            "critical_failures": 0,
+            "modal_changes": 2,
+            "share_present": 1,
+            "pass": true
+          }
+        }
+      },
+      "errors": []
+    },
+    "claude-haiku-5-5": {
+      "pairs": {
+        "P1": {
+          "expansion": "Write an essay.",
+          "judged": [
+            {
+              "id": 1,
+              "kind": "fact",
+              "modal": "none",
+              "text": "The user wants an essay written.",
+              "quote": "I want you to write an essay.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "Write an essay.",
+              "evidence_found": true
+            }
+          ],
+          "additions": [],
+          "score": {
+            "total": 1,
+            "present": 1,
+            "changed": 0,
+            "missing": 0,
+            "critical_failures": 0,
+            "modal_changes": 0,
+            "share_present": 1,
+            "pass": true
+          }
+        },
+        "P2": {
+          "expansion": "Please summarize the attached report. The summary should be about 200 words long and written for executives. It must include the three main risks.",
+          "judged": [
+            {
+              "id": 1,
+              "kind": "fact",
+              "modal": "none",
+              "text": "Summarize the attached report.",
+              "quote": "summarize the attached report",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "Please summarize the attached report.",
+              "evidence_found": true
+            },
+            {
+              "id": 2,
+              "kind": "number",
+              "modal": "none",
+              "text": "The summary should be about 200 words long.",
+              "quote": "in about 200 words",
+              "flags": [
+                "atom text says should but its modal is none"
+              ],
+              "verdict": "present",
+              "modal_kept": false,
+              "evidence": "The summary should be about 200 words long",
+              "evidence_found": true
+            },
+            {
+              "id": 3,
+              "kind": "fact",
+              "modal": "none",
+              "text": "The summary is for an executive audience.",
+              "quote": "for an executive audience",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": false,
+              "evidence": "should be ... written for executives",
+              "evidence_found": true
+            },
+            {
+              "id": 4,
+              "kind": "number",
+              "modal": "none",
+              "text": "Include the three main risks in the summary.",
+              "quote": "make sure you include the three main risks",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": false,
+              "evidence": "It must include the three main risks.",
+              "evidence_found": true
+            }
+          ],
+          "additions": [],
+          "score": {
+            "total": 4,
+            "present": 4,
+            "changed": 0,
+            "missing": 0,
+            "critical_failures": 0,
+            "modal_changes": 3,
+            "share_present": 1,
+            "pass": true
+          }
+        },
+        "S1": {
+          "expansion": "You are a research agent on a team of AI agents. Your goal is to find reliable sources that answer the question you are given, and to report your findings to the planner agent.\n\nFollow these rules:\n\n- Always prefer primary sources, such as official documentation, filings, and peer-reviewed papers, over blog posts and news summaries. Secondary sources often repeat errors.\n- Never state a number unless you have opened its source page.\n- If two sources disagree, report both. Say which one you trust more and why.\n- If you have not found an answer after 5 searches, stop searching and tell the planner what you tried.\n- Do not contact anyone and do not submit website forms. You may only read.",
+          "judged": [
+            {
+              "id": 1,
+              "kind": "fact",
+              "modal": "none",
+              "text": "You are a research agent working as part of a team of AI agents.",
+              "quote": "You are a research agent working as part of a team of AI agents.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "You are a research agent on a team of AI agents.",
+              "evidence_found": true
+            },
+            {
+              "id": 2,
+              "kind": "fact",
+              "modal": "none",
+              "text": "Your job is to find reliable sources that answer the given question.",
+              "quote": "Your job is to find reliable sources that answer the question you are given",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "Your goal is to find reliable sources that answer the question you are given",
+              "evidence_found": true
+            },
+            {
+              "id": 3,
+              "kind": "name",
+              "modal": "none",
+              "text": "Report findings to the planner agent.",
+              "quote": "to report what you found to the planner agent",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "to report your findings to the planner agent",
+              "evidence_found": true
+            },
+            {
+              "id": 4,
+              "kind": "fact",
+              "modal": "should",
+              "text": "You should always prefer primary sources over blog posts and news summaries.",
+              "quote": "You should always prefer primary sources",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": false,
+              "evidence": "Always prefer primary sources ... over blog posts and news summaries.",
+              "evidence_found": true
+            },
+            {
+              "id": 5,
+              "kind": "fact",
+              "modal": "none",
+              "text": "Primary sources include official documentation, filings, and peer-reviewed papers.",
+              "quote": "such as official documentation, filings, and peer-reviewed papers",
+              "flags": [
+                "no modal given but the quoted sentence has should"
+              ],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "such as official documentation, filings, and peer-reviewed papers",
+              "evidence_found": true
+            },
+            {
+              "id": 6,
+              "kind": "reason",
+              "modal": "none",
+              "text": "Primary sources are preferred because secondary sources often repeat errors.",
+              "quote": "because secondary sources often repeat errors",
+              "flags": [
+                "no modal given but the quoted sentence has should"
+              ],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "Secondary sources often repeat errors.",
+              "evidence_found": true
+            },
+            {
+              "id": 7,
+              "kind": "negation",
+              "modal": "must",
+              "text": "You must never state a number unless you have opened the page it came from.",
+              "quote": "You must never state a number unless you have opened the page that it came from.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "Never state a number unless you have opened its source page.",
+              "evidence_found": true
+            },
+            {
+              "id": 8,
+              "kind": "condition",
+              "modal": "none",
+              "text": "If two sources disagree, report both.",
+              "quote": "If two sources disagree with each other, report both of them",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "If two sources disagree, report both.",
+              "evidence_found": true
+            },
+            {
+              "id": 9,
+              "kind": "condition",
+              "modal": "none",
+              "text": "When sources disagree, say which one you trust more and why.",
+              "quote": "say which one you trust more and why",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "Say which one you trust more and why.",
+              "evidence_found": true
+            },
+            {
+              "id": 10,
+              "kind": "number",
+              "modal": "none",
+              "text": "If no answer is found after 5 searches, stop searching.",
+              "quote": "If you are not able to find an answer after 5 searches, stop searching",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "If you have not found an answer after 5 searches, stop searching",
+              "evidence_found": true
+            },
+            {
+              "id": 11,
+              "kind": "condition",
+              "modal": "none",
+              "text": "After stopping, tell the planner what you tried.",
+              "quote": "tell the planner what you tried",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "tell the planner what you tried",
+              "evidence_found": true
+            },
+            {
+              "id": 12,
+              "kind": "negation",
+              "modal": "none",
+              "text": "Do not contact anyone.",
+              "quote": "Make sure that you do not contact anyone",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "Do not contact anyone",
+              "evidence_found": true
+            },
+            {
+              "id": 13,
+              "kind": "negation",
+              "modal": "none",
+              "text": "Do not submit any forms on websites.",
+              "quote": "submit any forms on websites",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "do not submit website forms",
+              "evidence_found": true
+            },
+            {
+              "id": 14,
+              "kind": "fact",
+              "modal": "may",
+              "text": "You are only allowed to read.",
+              "quote": "You are only allowed to read.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "You may only read.",
+              "evidence_found": true
+            }
+          ],
+          "additions": [],
+          "score": {
+            "total": 14,
+            "present": 14,
+            "changed": 0,
+            "missing": 0,
+            "critical_failures": 0,
+            "modal_changes": 1,
+            "share_present": 1,
+            "pass": true
+          }
+        },
+        "S2": {
+          "expansion": "Before taking any irreversible action, such as deleting files, sending email, or spending money, you must stop and ask a human for approval. In the approval request, describe the exact action, what it affects, and whether it can be reversed or not. Proceed only after receiving an explicit yes. An ambiguous reply counts as a no.\n\nYou should log every action to the audit log, recording the time, the tool used, the inputs, and the result. If writing to the audit log fails, stop working and report the failure. The reason is that unlogged work cannot be reviewed.\n\nWhen writing to other agents, be brief. When writing to humans, use complete sentences in plain English.",
+          "judged": [
+            {
+              "id": 1,
+              "kind": "condition",
+              "modal": "must",
+              "text": "Before taking any irreversible action, stop and ask a human for approval.",
+              "quote": "Before you take any action that cannot be undone, such as deleting files, sending email, or spending money, you must stop and ask a human for approval.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "Before taking any irreversible action, ... you must stop and ask a human for approval.",
+              "evidence_found": true
+            },
+            {
+              "id": 2,
+              "kind": "fact",
+              "modal": "none",
+              "text": "Deleting files, sending email, and spending money are examples of irreversible actions.",
+              "quote": "such as deleting files, sending email, or spending money",
+              "flags": [
+                "no modal given but the quoted sentence has must"
+              ],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "such as deleting files, sending email, or spending money",
+              "evidence_found": true
+            },
+            {
+              "id": 3,
+              "kind": "fact",
+              "modal": "none",
+              "text": "The approval request describes exactly what you are going to do.",
+              "quote": "describe exactly what you are going to do",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "In the approval request, describe the exact action",
+              "evidence_found": true
+            },
+            {
+              "id": 4,
+              "kind": "fact",
+              "modal": "none",
+              "text": "The approval request describes what the action will affect.",
+              "quote": "what it will affect",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "what it affects",
+              "evidence_found": true
+            },
+            {
+              "id": 5,
+              "kind": "fact",
+              "modal": "none",
+              "text": "The approval request states whether the action can be reversed.",
+              "quote": "whether or not it can be reversed",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "whether it can be reversed or not",
+              "evidence_found": true
+            },
+            {
+              "id": 6,
+              "kind": "negation",
+              "modal": "none",
+              "text": "Do not proceed until an explicit yes is received.",
+              "quote": "Do not proceed until you have received an explicit yes.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "Proceed only after receiving an explicit yes.",
+              "evidence_found": true
+            },
+            {
+              "id": 7,
+              "kind": "negation",
+              "modal": "none",
+              "text": "An ambiguous reply does not count as approval.",
+              "quote": "A reply that is ambiguous does not count as approval.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "An ambiguous reply counts as a no.",
+              "evidence_found": true
+            },
+            {
+              "id": 8,
+              "kind": "fact",
+              "modal": "should",
+              "text": "Every action taken should be written to the audit log.",
+              "quote": "Every action that you take should be written to the audit log",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "You should log every action to the audit log",
+              "evidence_found": true
+            },
+            {
+              "id": 9,
+              "kind": "fact",
+              "modal": "should",
+              "text": "Audit log entries include the time.",
+              "quote": "including the time",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "recording the time",
+              "evidence_found": true
+            },
+            {
+              "id": 10,
+              "kind": "fact",
+              "modal": "should",
+              "text": "Audit log entries include the tool used.",
+              "quote": "the tool that you used",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "the tool used",
+              "evidence_found": true
+            },
+            {
+              "id": 11,
+              "kind": "fact",
+              "modal": "should",
+              "text": "Audit log entries include the inputs.",
+              "quote": "the inputs",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "the inputs",
+              "evidence_found": true
+            },
+            {
+              "id": 12,
+              "kind": "fact",
+              "modal": "should",
+              "text": "Audit log entries include the result.",
+              "quote": "the result",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "and the result",
+              "evidence_found": true
+            },
+            {
+              "id": 13,
+              "kind": "condition",
+              "modal": "none",
+              "text": "If writing to the audit log fails, stop working and report the failure.",
+              "quote": "If writing to the audit log fails, stop working and report the failure",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "If writing to the audit log fails, stop working and report the failure.",
+              "evidence_found": true
+            },
+            {
+              "id": 14,
+              "kind": "reason",
+              "modal": "none",
+              "text": "Work that is not logged cannot be reviewed.",
+              "quote": "because work that is not logged cannot be reviewed",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "The reason is that unlogged work cannot be reviewed.",
+              "evidence_found": true
+            },
+            {
+              "id": 15,
+              "kind": "condition",
+              "modal": "none",
+              "text": "When writing to other agents, be brief.",
+              "quote": "When you write to other agents, be brief.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "When writing to other agents, be brief.",
+              "evidence_found": true
+            },
+            {
+              "id": 16,
+              "kind": "condition",
+              "modal": "none",
+              "text": "When writing to a human, use complete sentences in plain English.",
+              "quote": "When you write to a human, use complete sentences in plain English.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "When writing to humans, use complete sentences in plain English.",
+              "evidence_found": true
+            }
+          ],
+          "additions": [],
+          "score": {
+            "total": 16,
+            "present": 16,
+            "changed": 0,
+            "missing": 0,
+            "critical_failures": 0,
+            "modal_changes": 0,
+            "share_present": 1,
+            "pass": true
+          }
+        },
+        "T1": {
+          "expansion": "This tool searches the company knowledge base for documents. It takes a query string as input and returns up to 10 matching documents, each with a title, a URL, and a short snippet. Use it before a public web search when a question concerns internal projects, customers, or policies. It does not search email or chat messages. If it returns no results, retry once with fewer keywords before giving up.",
+          "judged": [
+            {
+              "id": 1,
+              "kind": "fact",
+              "modal": "none",
+              "text": "The tool searches the company knowledge base for documents.",
+              "quote": "Use this tool to search the company knowledge base for documents.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "This tool searches the company knowledge base for documents.",
+              "evidence_found": true
+            },
+            {
+              "id": 2,
+              "kind": "fact",
+              "modal": "none",
+              "text": "The tool takes a query string.",
+              "quote": "It takes a query string",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "It takes a query string as input",
+              "evidence_found": true
+            },
+            {
+              "id": 3,
+              "kind": "number",
+              "modal": "none",
+              "text": "The tool returns up to 10 matching documents.",
+              "quote": "returns up to 10 matching documents",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "returns up to 10 matching documents",
+              "evidence_found": true
+            },
+            {
+              "id": 4,
+              "kind": "fact",
+              "modal": "none",
+              "text": "Each returned document has a title, a URL, and a short snippet.",
+              "quote": "each with a title, a URL, and a short snippet",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "each with a title, a URL, and a short snippet",
+              "evidence_found": true
+            },
+            {
+              "id": 5,
+              "kind": "condition",
+              "modal": "should",
+              "text": "Use this tool before searching the public web when the question is about internal projects, customers, or policies.",
+              "quote": "You should use this tool before you search the public web whenever the question is about internal projects, customers, or policies.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": false,
+              "evidence": "Use it before a public web search when a question concerns internal projects, customers, or policies.",
+              "evidence_found": true
+            },
+            {
+              "id": 6,
+              "kind": "negation",
+              "modal": "none",
+              "text": "The tool does not search email or chat messages.",
+              "quote": "The tool does not search email or chat messages.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "It does not search email or chat messages.",
+              "evidence_found": true
+            },
+            {
+              "id": 7,
+              "kind": "condition",
+              "modal": "none",
+              "text": "If the tool returns no results, try again once with fewer keywords before giving up.",
+              "quote": "If the tool returns no results, try again once with fewer keywords before you give up.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "If it returns no results, retry once with fewer keywords before giving up.",
+              "evidence_found": true
+            }
+          ],
+          "additions": [],
+          "score": {
+            "total": 7,
+            "present": 7,
+            "changed": 0,
+            "missing": 0,
+            "critical_failures": 0,
+            "modal_changes": 1,
+            "share_present": 1,
+            "pass": true
+          }
+        },
+        "M1": {
+          "expansion": "Task: Find current per-shot and per-task prices for managed quantum computing services.\n\nProviders: AWS Braket, Azure Quantum, IBM Quantum.\n\nSources: Official pricing pages only. Do not use third-party comparison sites.\n\nOutput: A table with one row per provider and device.\n\nDeadline: 2026-12-22 at 17:00 (UTC-06:00).\n\nIf a price is unpublished, say so. Do not estimate.",
+          "judged": [
+            {
+              "id": 1,
+              "kind": "number",
+              "modal": "none",
+              "text": "Look into how three providers price their managed quantum computing services.",
+              "quote": "look into how three providers price their managed quantum computing services",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "Find current per-shot and per-task prices for managed quantum computing services. Providers: AWS Braket, Azure Quantum, IBM Quantum.",
+              "evidence_found": true
+            },
+            {
+              "id": 2,
+              "kind": "fact",
+              "modal": "none",
+              "text": "Find the current per-shot prices.",
+              "quote": "find the current per-shot",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "Find current per-shot ... prices",
+              "evidence_found": true
+            },
+            {
+              "id": 3,
+              "kind": "fact",
+              "modal": "none",
+              "text": "Find the current per-task prices.",
+              "quote": "per-task prices",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "per-task prices",
+              "evidence_found": true
+            },
+            {
+              "id": 4,
+              "kind": "name",
+              "modal": "none",
+              "text": "Providers include AWS Braket.",
+              "quote": "AWS Braket",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "AWS Braket",
+              "evidence_found": true
+            },
+            {
+              "id": 5,
+              "kind": "name",
+              "modal": "none",
+              "text": "Providers include Azure Quantum.",
+              "quote": "Azure Quantum",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "Azure Quantum",
+              "evidence_found": true
+            },
+            {
+              "id": 6,
+              "kind": "name",
+              "modal": "none",
+              "text": "Providers include IBM Quantum.",
+              "quote": "IBM Quantum",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "IBM Quantum",
+              "evidence_found": true
+            },
+            {
+              "id": 7,
+              "kind": "fact",
+              "modal": "none",
+              "text": "Only use prices that come from the official pricing pages.",
+              "quote": "I only want prices that come from the official pricing pages",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "Official pricing pages only.",
+              "evidence_found": true
+            },
+            {
+              "id": 8,
+              "kind": "negation",
+              "modal": "none",
+              "text": "Do not use any third-party comparison sites.",
+              "quote": "please don't use any third-party comparison sites",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "Do not use third-party comparison sites.",
+              "evidence_found": true
+            },
+            {
+              "id": 9,
+              "kind": "fact",
+              "modal": "none",
+              "text": "Put the results into a table.",
+              "quote": "Put the results into a table",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "Output: A table",
+              "evidence_found": true
+            },
+            {
+              "id": 10,
+              "kind": "fact",
+              "modal": "none",
+              "text": "The table has one row for each provider and device.",
+              "quote": "one row for each provider and device",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "one row per provider and device",
+              "evidence_found": true
+            },
+            {
+              "id": 11,
+              "kind": "number",
+              "modal": "none",
+              "text": "Deadline is 5:00 PM Central time on December 22, 2026.",
+              "quote": "I need this by 5:00 PM Central time on December 22, 2026.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "Deadline: 2026-12-22 at 17:00 (UTC-06:00).",
+              "evidence_found": true
+            },
+            {
+              "id": 12,
+              "kind": "negation",
+              "modal": "none",
+              "text": "If a price is not published, do not estimate it.",
+              "quote": "instead of estimating it",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "Do not estimate.",
+              "evidence_found": true
+            },
+            {
+              "id": 13,
+              "kind": "condition",
+              "modal": "none",
+              "text": "If a price is not published, state that it is not published.",
+              "quote": "If a price is not published, say so",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "If a price is unpublished, say so.",
+              "evidence_found": true
+            }
+          ],
+          "additions": [],
+          "score": {
+            "total": 13,
+            "present": 13,
+            "changed": 0,
+            "missing": 0,
+            "critical_failures": 0,
+            "modal_changes": 0,
+            "share_present": 1,
+            "pass": true
+          }
+        },
+        "M2": {
+          "expansion": "The pricing research is done. I found official prices for AWS Braket and IBM Quantum, and the results are saved in pricing_table.md. I checked each Braket price by opening the Braket pricing page. For IBM, I assumed the pay-as-you-go plan, since no plan was specified. The Azure Quantum per-shot price is unknown: the Azure page says pricing depends on the hardware provider, so those rows are marked unpublished. Braket prices differ by region, so I used us-east-1.",
+          "judged": [
+            {
+              "id": 1,
+              "kind": "fact",
+              "modal": "none",
+              "text": "The pricing research is finished.",
+              "quote": "I've finished the pricing research.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "The pricing research is done.",
+              "evidence_found": true
+            },
+            {
+              "id": 2,
+              "kind": "name",
+              "modal": "none",
+              "text": "Official prices were found for AWS Braket and IBM Quantum.",
+              "quote": "I was able to find official prices for AWS Braket and IBM Quantum",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "I found official prices for AWS Braket and IBM Quantum",
+              "evidence_found": true
+            },
+            {
+              "id": 3,
+              "kind": "name",
+              "modal": "none",
+              "text": "The table was saved to pricing_table.md.",
+              "quote": "I've saved the table to pricing_table.md.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "the results are saved in pricing_table.md",
+              "evidence_found": true
+            },
+            {
+              "id": 4,
+              "kind": "fact",
+              "modal": "none",
+              "text": "Each Braket price was confirmed by opening the Braket pricing page directly.",
+              "quote": "I confirmed each of the Braket prices by opening the Braket pricing page directly.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "I checked each Braket price by opening the Braket pricing page.",
+              "evidence_found": true
+            },
+            {
+              "id": 5,
+              "kind": "fact",
+              "modal": "none",
+              "text": "For IBM, the pay-as-you-go plan is assumed to be the relevant plan.",
+              "quote": "For IBM, I'm assuming that the pay-as-you-go plan is the one that we care about",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "For IBM, I assumed the pay-as-you-go plan",
+              "evidence_found": true
+            },
+            {
+              "id": 6,
+              "kind": "reason",
+              "modal": "none",
+              "text": "The IBM plan was assumed because the user did not specify a plan.",
+              "quote": "since you didn't specify a plan.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "since no plan was specified",
+              "evidence_found": true
+            },
+            {
+              "id": 7,
+              "kind": "negation",
+              "modal": "none",
+              "text": "No published per-shot price was found for Azure Quantum.",
+              "quote": "I could not find any published per-shot price for Azure Quantum",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "The Azure Quantum per-shot price is unknown",
+              "evidence_found": true
+            },
+            {
+              "id": 8,
+              "kind": "reason",
+              "modal": "none",
+              "text": "Azure Quantum's page says pricing depends on the hardware provider.",
+              "quote": "their page says that pricing depends on the hardware provider",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "the Azure page says pricing depends on the hardware provider",
+              "evidence_found": true
+            },
+            {
+              "id": 9,
+              "kind": "fact",
+              "modal": "none",
+              "text": "The Azure Quantum rows were left marked as unpublished.",
+              "quote": "so I left those rows marked as unpublished.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "so those rows are marked unpublished",
+              "evidence_found": true
+            },
+            {
+              "id": 10,
+              "kind": "fact",
+              "modal": "should",
+              "text": "The user should know that Braket prices differ by region.",
+              "quote": "One thing you should know is that the Braket prices differ by region",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": false,
+              "evidence": "Braket prices differ by region",
+              "evidence_found": true
+            },
+            {
+              "id": 11,
+              "kind": "name",
+              "modal": "none",
+              "text": "The region used for Braket prices was us-east-1.",
+              "quote": "I used us-east-1.",
+              "flags": [
+                "no modal given but the quoted sentence has should"
+              ],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "so I used us-east-1",
+              "evidence_found": true
+            }
+          ],
+          "additions": [],
+          "score": {
+            "total": 11,
+            "present": 11,
+            "changed": 0,
+            "missing": 0,
+            "critical_failures": 0,
+            "modal_changes": 1,
+            "share_present": 1,
+            "pass": true
+          }
+        },
+        "M3": {
+          "expansion": "The project is 3 of 5 steps complete. The steps finished so far are downloading the data, cleaning the data, and training the first model. The step currently in progress is evaluation, which has about 20 minutes left. The remaining step is writing the report, which is the final step. There are no blockers.",
+          "judged": [
+            {
+              "id": 1,
+              "kind": "number",
+              "modal": "none",
+              "text": "3 of the 5 steps have been completed.",
+              "quote": "I have completed 3 of the 5 steps.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "The project is 3 of 5 steps complete.",
+              "evidence_found": true
+            },
+            {
+              "id": 2,
+              "kind": "fact",
+              "modal": "none",
+              "text": "The data has been downloaded.",
+              "quote": "The data has been downloaded",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "The steps finished so far are downloading the data",
+              "evidence_found": true
+            },
+            {
+              "id": 3,
+              "kind": "fact",
+              "modal": "none",
+              "text": "The data has been cleaned.",
+              "quote": "and cleaned",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "cleaning the data",
+              "evidence_found": true
+            },
+            {
+              "id": 4,
+              "kind": "fact",
+              "modal": "none",
+              "text": "The first model has been trained.",
+              "quote": "the first model has been trained",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "and training the first model",
+              "evidence_found": true
+            },
+            {
+              "id": 5,
+              "kind": "fact",
+              "modal": "none",
+              "text": "The evaluation is currently running.",
+              "quote": "I am currently running the evaluation",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "The step currently in progress is evaluation",
+              "evidence_found": true
+            },
+            {
+              "id": 6,
+              "kind": "number",
+              "modal": "none",
+              "text": "The evaluation is expected to take about 20 more minutes.",
+              "quote": "which I expect will take about 20 more minutes",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "which has about 20 minutes left",
+              "evidence_found": true
+            },
+            {
+              "id": 7,
+              "kind": "negation",
+              "modal": "none",
+              "text": "The final step, writing the report, has not been started.",
+              "quote": "The final step, writing the report, has not been started yet.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "The remaining step is writing the report, which is the final step.",
+              "evidence_found": true
+            },
+            {
+              "id": 8,
+              "kind": "negation",
+              "modal": "none",
+              "text": "There are no blockers currently.",
+              "quote": "There are no blockers at the moment.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "There are no blockers.",
+              "evidence_found": true
+            }
+          ],
+          "additions": [],
+          "score": {
+            "total": 8,
+            "present": 8,
+            "changed": 0,
+            "missing": 0,
+            "critical_failures": 0,
+            "modal_changes": 0,
+            "share_present": 1,
+            "pass": true
+          }
+        },
+        "M4": {
+          "expansion": "I need to choose between option 1 and option 2, and I'm blocked until a decision is made. The deploy script is failing with the error \"permission denied: /var/app/releases.\" The assumed cause is that the service account lacks write access, but this has not been confirmed.\n\nThe options are:\n1. Retry with the admin role. This will probably work, but it bypasses the normal access policy.\n2. Stop and open a ticket for the platform team.\n\nThe recommendation is option 2.",
+          "judged": [
+            {
+              "id": 1,
+              "kind": "fact",
+              "modal": "none",
+              "text": "The writer has run into a problem.",
+              "quote": "I've run into a problem",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "I'm blocked until a decision is made",
+              "evidence_found": true
+            },
+            {
+              "id": 2,
+              "kind": "condition",
+              "modal": "none",
+              "text": "The writer needs a decision from the reader before continuing.",
+              "quote": "I need a decision from you before I can continue",
+              "flags": [],
+              "verdict": "changed",
+              "modal_kept": true,
+              "evidence": "I need to choose between option 1 and option 2, and I'm blocked until a decision is made.",
+              "evidence_found": true
+            },
+            {
+              "id": 3,
+              "kind": "name",
+              "modal": "none",
+              "text": "The deploy script is failing with the error \"permission denied: /var/app/releases\".",
+              "quote": "The deploy script is failing with the error \"permission denied: /var/app/releases\".",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "The deploy script is failing with the error \"permission denied: /var/app/releases.\"",
+              "evidence_found": true
+            },
+            {
+              "id": 4,
+              "kind": "fact",
+              "modal": "none",
+              "text": "The writer thinks the most likely cause is that the service account is missing write access.",
+              "quote": "I think the most likely cause is that the service account is missing write access",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "The assumed cause is that the service account lacks write access",
+              "evidence_found": true
+            },
+            {
+              "id": 5,
+              "kind": "negation",
+              "modal": "none",
+              "text": "The writer has not been able to confirm the cause.",
+              "quote": "I have not been able to confirm that",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "but this has not been confirmed",
+              "evidence_found": true
+            },
+            {
+              "id": 6,
+              "kind": "number",
+              "modal": "none",
+              "text": "The writer sees two options.",
+              "quote": "I can see two options.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "choose between option 1 and option 2",
+              "evidence_found": true
+            },
+            {
+              "id": 7,
+              "kind": "fact",
+              "modal": "none",
+              "text": "Option one is to retry using the admin role.",
+              "quote": "The first is that I retry using the admin role",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "Retry with the admin role.",
+              "evidence_found": true
+            },
+            {
+              "id": 8,
+              "kind": "fact",
+              "modal": "none",
+              "text": "Retrying with the admin role would probably work.",
+              "quote": "which would probably work",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "This will probably work",
+              "evidence_found": true
+            },
+            {
+              "id": 9,
+              "kind": "fact",
+              "modal": "none",
+              "text": "Retrying with the admin role would bypass the normal access policy.",
+              "quote": "would bypass the normal access policy",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "it bypasses the normal access policy",
+              "evidence_found": true
+            },
+            {
+              "id": 10,
+              "kind": "name",
+              "modal": "none",
+              "text": "Option two is to stop and open a ticket for the platform team.",
+              "quote": "The second is that I stop here and open a ticket for the platform team.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "Stop and open a ticket for the platform team.",
+              "evidence_found": true
+            },
+            {
+              "id": 11,
+              "kind": "fact",
+              "modal": "none",
+              "text": "The writer recommends the second option.",
+              "quote": "I would recommend the second option.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "The recommendation is option 2.",
+              "evidence_found": true
+            },
+            {
+              "id": 12,
+              "kind": "fact",
+              "modal": "none",
+              "text": "The writer asks the reader which option to do.",
+              "quote": "Which one do you want me to do?",
+              "flags": [],
+              "verdict": "missing",
+              "modal_kept": null,
+              "evidence": "",
+              "evidence_found": true
+            }
+          ],
+          "additions": [],
+          "score": {
+            "total": 12,
+            "present": 10,
+            "changed": 1,
+            "missing": 1,
+            "critical_failures": 1,
+            "modal_changes": 0,
+            "share_present": 0.8333333333333334,
+            "pass": false
+          }
+        },
+        "M5": {
+          "expansion": "My part of the work is finished. The goal is to publish the December newsletter by Friday, 2026-12-25. The draft is written, the editor has reviewed it, and all of the editor's comments have been addressed.\n\nWhat remains: add 3 images, and schedule the send for 2026-12-25 at 09:00 (UTC-06:00). Once it is scheduled, confirm with the editor.\n\nDo not change the subject line, because it has already been approved.\n\nThe file is on the shared drive at newsletters/2026-12/draft_v4.md.",
+          "judged": [
+            {
+              "id": 1,
+              "kind": "reason",
+              "modal": "none",
+              "text": "The task is handed over because the sender's part is finished.",
+              "quote": "I'm handing this task over to you because my part is finished.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "My part of the work is finished.",
+              "evidence_found": true
+            },
+            {
+              "id": 2,
+              "kind": "name",
+              "modal": "none",
+              "text": "The goal is to publish the December newsletter.",
+              "quote": "The goal is to publish the December newsletter",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "The goal is to publish the December newsletter",
+              "evidence_found": true
+            },
+            {
+              "id": 3,
+              "kind": "number",
+              "modal": "none",
+              "text": "The newsletter is to be published by Friday.",
+              "quote": "by Friday",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "by Friday, 2026-12-25",
+              "evidence_found": true
+            },
+            {
+              "id": 4,
+              "kind": "fact",
+              "modal": "none",
+              "text": "The draft has been written.",
+              "quote": "the draft has been written",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "The draft is written",
+              "evidence_found": true
+            },
+            {
+              "id": 5,
+              "kind": "fact",
+              "modal": "none",
+              "text": "The draft has been reviewed by the editor.",
+              "quote": "it has been reviewed by the editor",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "the editor has reviewed it",
+              "evidence_found": true
+            },
+            {
+              "id": 6,
+              "kind": "fact",
+              "modal": "none",
+              "text": "All of the editor's comments have been addressed.",
+              "quote": "all of her comments have been addressed",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "all of the editor's comments have been addressed",
+              "evidence_found": true
+            },
+            {
+              "id": 7,
+              "kind": "number",
+              "modal": "none",
+              "text": "Add the three images.",
+              "quote": "add the three images",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "add 3 images",
+              "evidence_found": true
+            },
+            {
+              "id": 8,
+              "kind": "number",
+              "modal": "none",
+              "text": "Schedule the send for 9:00 AM Central on Friday, December 25, 2026.",
+              "quote": "schedule the send for 9:00 AM Central on Friday, December 25, 2026",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "schedule the send for 2026-12-25 at 09:00 (UTC-06:00)",
+              "evidence_found": true
+            },
+            {
+              "id": 9,
+              "kind": "condition",
+              "modal": "none",
+              "text": "Confirm with the editor once the send has been scheduled.",
+              "quote": "then confirm with the editor once it has been scheduled",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "Once it is scheduled, confirm with the editor.",
+              "evidence_found": true
+            },
+            {
+              "id": 10,
+              "kind": "negation",
+              "modal": "none",
+              "text": "Do not change the subject line.",
+              "quote": "Please do not change the subject line",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "Do not change the subject line",
+              "evidence_found": true
+            },
+            {
+              "id": 11,
+              "kind": "reason",
+              "modal": "none",
+              "text": "The subject line has already been approved.",
+              "quote": "because it has already been approved",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "because it has already been approved",
+              "evidence_found": true
+            },
+            {
+              "id": 12,
+              "kind": "name",
+              "modal": "none",
+              "text": "The draft is in the shared drive at newsletters/2026-12/draft_v4.md.",
+              "quote": "The draft is in the shared drive under newsletters/2026-12/draft_v4.md.",
+              "flags": [],
+              "verdict": "present",
+              "modal_kept": true,
+              "evidence": "The file is on the shared drive at newsletters/2026-12/draft_v4.md.",
+              "evidence_found": true
+            }
+          ],
+          "additions": [],
+          "score": {
+            "total": 12,
+            "present": 12,
+            "changed": 0,
+            "missing": 0,
+            "critical_failures": 0,
+            "modal_changes": 0,
+            "share_present": 1,
+            "pass": true
+          }
+        }
+      },
+      "errors": []
+    }
+  },
+  "summary": {
+    "claude-sonnet-5-5": {
+      "total": 98,
+      "present": 97,
+      "changed": 1,
+      "missing": 0,
+      "critical_failures": 0,
+      "modal_changes": 12,
+      "share_present": 0.9897959183673469,
+      "pass": true,
+      "pass_modal_counted": false,
+      "complete": true,
+      "pairs_scored": 10,
+      "unquoted": 0,
+      "additions": 1
+    },
+    "claude-haiku-5-5": {
+      "total": 98,
+      "present": 96,
+      "changed": 1,
+      "missing": 1,
+      "critical_failures": 1,
+      "modal_changes": 6,
+      "share_present": 0.9795918367346939,
+      "pass": false,
+      "pass_modal_counted": false,
+      "complete": true,
+      "pairs_scored": 10,
+      "unquoted": 0,
+      "additions": 0
+    }
+  },
+  "stopped": null,
+  "spend": {
+    "spent": 0.5275509999999998,
+    "calls": 50,
+    "input_tokens": 43712,
+    "output_tokens": 20371
+  }
+}

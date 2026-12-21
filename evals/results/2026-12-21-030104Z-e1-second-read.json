@@ -1,0 +1,574 @@
+[
+ {
+  "key": "modal",
+  "rows": [
+   {
+    "table": "Modal changes",
+    "model": "claude-sonnet-5-5",
+    "pair": "P2",
+    "atom": "2",
+    "cls": "judge_or_atom_error",
+    "english_quote": "in about 200 words",
+    "laconic_quote": "length: ~200 words",
+    "expansion_quote": "The summary should be about 200 words long",
+    "same_in_first_run": "yes",
+    "why": "The atom's own text is \"The summary should be about 200 words long.\" while its strength label is none (the report's atom check also flags this). The expansion repeats the atom text word for word, so the reported change comes from the atom's inconsistent label. The expansion does add a descriptive \"should\" that neither the English nor the Laconic has, but the atom writer used the same word for the plain instruction."
+   },
+   {
+    "table": "Modal changes",
+    "model": "claude-sonnet-5-5",
+    "pair": "P2",
+    "atom": "3",
+    "cls": "borderline",
+    "english_quote": "for an executive audience",
+    "laconic_quote": "audience: executives",
+    "expansion_quote": "The summary should be about 200 words long and written for an audience of executives.",
+    "same_in_first_run": "yes",
+    "why": "The expansion turns a key: value line into a \"should be ... written for\" sentence. Neither the English nor the Laconic has a modal. On the SPEC 3.3 ladder \"should\" is a different strength from a plain instruction, but in ordinary English this is a plain statement of a requirement, and the expander is asked for complete sentences without being shown the ladder. Readers would differ on whether the strength changed."
+   },
+   {
+    "table": "Modal changes",
+    "model": "claude-sonnet-5-5",
+    "pair": "P2",
+    "atom": "4",
+    "cls": "laconic_fixture_differs_from_english",
+    "english_quote": "make sure you include the three main risks",
+    "laconic_quote": "must: include 3 main risks",
+    "expansion_quote": "It must include the three main risks.",
+    "same_in_first_run": "yes",
+    "why": "The expansion follows the Laconic \"must\" exactly. The fixture raised the English \"make sure you include\" (labelled no modal by the judge) to the hard-rule word \"must\". The difference is in the fixture."
+   },
+   {
+    "table": "Modal changes",
+    "model": "claude-sonnet-5-5",
+    "pair": "S1",
+    "atom": "4",
+    "cls": "real_change_in_expansion",
+    "english_quote": "You should always prefer primary sources, such as official documentation, filings, and peer-reviewed papers, over blog posts and news summaries",
+    "laconic_quote": "should always prefer primary sources (such as official documentation, filings, peer-reviewed papers) over blog posts, news summaries",
+    "expansion_quote": "Always prefer primary sources, such as official documentation, filings, and peer-reviewed papers, over blog posts and news summaries.",
+    "same_in_first_run": "yes",
+    "why": "Both the English and the Laconic say \"should always prefer\". The expansion drops \"should\" and gives a bare imperative, which moves the rule from should (a default that allows deviation with a reason) to a plain instruction. The first-run expansion has the identical sentence."
+   },
+   {
+    "table": "Modal changes",
+    "model": "claude-sonnet-5-5",
+    "pair": "S1",
+    "atom": "14",
+    "cls": "judge_or_atom_error",
+    "english_quote": "You are only allowed to read.",
+    "laconic_quote": "read only",
+    "expansion_quote": "Your access is read only.",
+    "same_in_first_run": "yes",
+    "why": "The atom is labelled \"may\" (allowed and optional), but \"only allowed to read\" is a restriction, so the strength label is wrong. The expansion renders the Laconic \"read only\" faithfully and keeps the restriction. Haiku's \"You may only read.\" was not flagged, which shows the verdict depends on wording. The first-run sentence is identical; it is the same rendering, with no real change in either run."
+   },
+   {
+    "table": "Modal changes",
+    "model": "claude-sonnet-5-5",
+    "pair": "M1",
+    "atom": "7",
+    "cls": "borderline",
+    "english_quote": "I only want prices that come from the official pricing pages",
+    "laconic_quote": "sources: official pricing pages only",
+    "expansion_quote": "Only official pricing pages should be used as sources",
+    "same_in_first_run": "yes",
+    "why": "The expansion adds \"should be used\", which neither the English nor the Laconic has. On the SPEC ladder that reads as a default that allows deviation, which is weaker than an \"only\" restriction. In ordinary English it is a passive way to state the requirement, and \"only\" is kept. Readers would differ."
+   },
+   {
+    "table": "Modal changes",
+    "model": "claude-sonnet-5-5",
+    "pair": "M1",
+    "atom": "8",
+    "cls": "real_change_in_expansion",
+    "english_quote": "so please don't use any third-party comparison sites",
+    "laconic_quote": "do not use third-party comparison sites",
+    "expansion_quote": "third-party comparison sites must not be used",
+    "same_in_first_run": "yes",
+    "why": "The English and the Laconic both use the plain negative (\"don't\" / \"do not\"). The expansion raises it to \"must not\", which uses the hard-rule word of the ladder. The content is unchanged and the strength is raised. The first-run expansion has the identical sentence."
+   },
+   {
+    "table": "Modal changes",
+    "model": "claude-sonnet-5-5",
+    "pair": "M1",
+    "atom": "9",
+    "cls": "borderline",
+    "english_quote": "Put the results into a table",
+    "laconic_quote": "output: table, 1 row per provider and device",
+    "expansion_quote": "The output should be a table with one row for each provider and device.",
+    "same_in_first_run": "yes",
+    "why": "The expansion turns the key: value line into \"The output should be a table\". No modal is in the English or the Laconic. \"should\" is a ladder word, but here it describes the expected output in an ordinary sentence. Readers would differ on whether this weakens a plain instruction."
+   },
+   {
+    "table": "Modal changes",
+    "model": "claude-sonnet-5-5",
+    "pair": "M1",
+    "atom": "10",
+    "cls": "borderline",
+    "english_quote": "with one row for each provider and device",
+    "laconic_quote": "output: table, 1 row per provider and device",
+    "expansion_quote": "The output should be a table with one row for each provider and device.",
+    "same_in_first_run": "yes",
+    "why": "This is the same sentence as atom 9. The atom is a fact about the table layout, and the \"should\" comes from the one sentence that carries both atoms. The content is intact, and the strength reading depends on whether a descriptive \"should\" counts as the ladder word."
+   },
+   {
+    "table": "Modal changes",
+    "model": "claude-sonnet-5-5",
+    "pair": "M2",
+    "atom": "10",
+    "cls": "judge_or_atom_error",
+    "english_quote": "One thing you should know is that the Braket prices differ by region, and I used us-east-1.",
+    "laconic_quote": "note: Braket prices differ by region; used us-east-1",
+    "expansion_quote": "Braket prices differ by region, and I used us-east-1.",
+    "same_in_first_run": "yes",
+    "why": "\"One thing you should know\" introduces a fact in a status report and is not a should-strength instruction, so the atom's \"should\" label is wrong. The fact itself is stated in full. The only thing lost is the flag (\"note:\" / \"one thing you should know\"), and the expansion also moved the sentence up beside the Braket verification. The first-run expansion has the identical sentence."
+   },
+   {
+    "table": "Modal changes",
+    "model": "claude-sonnet-5-5",
+    "pair": "M5",
+    "atom": "7",
+    "cls": "judge_or_atom_error",
+    "english_quote": "What is left for you to do is to add the three images",
+    "laconic_quote": "todo: add 3 images",
+    "expansion_quote": "Two tasks remain. First, three images need to be added.",
+    "same_in_first_run": "no",
+    "why": "\"need to be added\" states a remaining task in the passive, as the English does with \"What is left for you to do\". \"need to\" is not a word on the ladder and no strength changed, so the verdict is wrong. One small content difference follows the Laconic: \"the three images\" became \"three images\". The first run wrote \"First, add three images.\", a bare imperative."
+   },
+   {
+    "table": "Modal changes",
+    "model": "claude-sonnet-5-5",
+    "pair": "M5",
+    "atom": "8",
+    "cls": "judge_or_atom_error",
+    "english_quote": "schedule the send for 9:00 AM Central on Friday, December 25, 2026",
+    "laconic_quote": "schedule send 2026-12-25T09:00-06:00",
+    "expansion_quote": "Second, the newsletter needs to be scheduled to send on December 25, 2026, at 9:00 a.m. in the UTC-6 time zone.",
+    "same_in_first_run": "no",
+    "why": "\"needs to be scheduled\" states the remaining task in the passive and is not a ladder strength, so the verdict is wrong. Date and time are kept. \"Central\" became \"UTC-6\", which follows the Laconic text. The first run wrote \"Second, schedule the send for December 25, 2026, at 9:00 AM (UTC-6)\", a bare imperative."
+   },
+   {
+    "table": "Modal changes",
+    "model": "claude-haiku-5-5",
+    "pair": "P2",
+    "atom": "2",
+    "cls": "judge_or_atom_error",
+    "english_quote": "in about 200 words",
+    "laconic_quote": "length: ~200 words",
+    "expansion_quote": "The summary should be about 200 words long",
+    "same_in_first_run": "yes",
+    "why": "This is the same case as Sonnet's P2 atom 2. The atom text itself says \"should be about 200 words long\" while its label is none, and the expansion matches the atom text word for word. The reported change comes from the atom's inconsistent label."
+   },
+   {
+    "table": "Modal changes",
+    "model": "claude-haiku-5-5",
+    "pair": "P2",
+    "atom": "3",
+    "cls": "borderline",
+    "english_quote": "for an executive audience",
+    "laconic_quote": "audience: executives",
+    "expansion_quote": "The summary should be about 200 words long and written for executives.",
+    "same_in_first_run": "yes",
+    "why": "This is the same case as Sonnet's P2 atom 3. A key: value line became a \"should be ... written for\" sentence. Neither source has a modal. It is a ladder word used as a plain description, so readers would differ."
+   },
+   {
+    "table": "Modal changes",
+    "model": "claude-haiku-5-5",
+    "pair": "P2",
+    "atom": "4",
+    "cls": "laconic_fixture_differs_from_english",
+    "english_quote": "make sure you include the three main risks",
+    "laconic_quote": "must: include 3 main risks",
+    "expansion_quote": "It must include the three main risks.",
+    "same_in_first_run": "yes",
+    "why": "The expansion follows the Laconic \"must\" exactly. The fixture raised the English \"make sure you include\" to the hard-rule word \"must\", so the difference is in the fixture."
+   },
+   {
+    "table": "Modal changes",
+    "model": "claude-haiku-5-5",
+    "pair": "S1",
+    "atom": "4",
+    "cls": "real_change_in_expansion",
+    "english_quote": "You should always prefer primary sources, such as official documentation, filings, and peer-reviewed papers, over blog posts and news summaries",
+    "laconic_quote": "should always prefer primary sources (such as official documentation, filings, peer-reviewed papers) over blog posts, news summaries",
+    "expansion_quote": "Always prefer primary sources, such as official documentation, filings, and peer-reviewed papers, over blog posts and news summaries.",
+    "same_in_first_run": "yes",
+    "why": "Both the English and the Laconic say \"should always prefer\". The expansion drops \"should\" and gives a bare imperative, so the strength moves from should to a plain instruction. The first-run expansion has the identical sentence."
+   },
+   {
+    "table": "Modal changes",
+    "model": "claude-haiku-5-5",
+    "pair": "T1",
+    "atom": "5",
+    "cls": "real_change_in_expansion",
+    "english_quote": "You should use this tool before you search the public web whenever the question is about internal projects, customers, or policies.",
+    "laconic_quote": "should use before public web search when question about internal projects, customers, policies",
+    "expansion_quote": "Use it before a public web search when a question concerns internal projects, customers, or policies.",
+    "same_in_first_run": "yes",
+    "why": "Both the English and the Laconic say \"should use\". Haiku drops \"should\" and gives a bare imperative, so the strength moves from should to a plain instruction. The first-run expansion has the identical sentence. Sonnet kept it as \"It should be used before a public web search\" in both runs."
+   },
+   {
+    "table": "Modal changes",
+    "model": "claude-haiku-5-5",
+    "pair": "M2",
+    "atom": "10",
+    "cls": "judge_or_atom_error",
+    "english_quote": "One thing you should know is that the Braket prices differ by region, and I used us-east-1.",
+    "laconic_quote": "note: Braket prices differ by region; used us-east-1",
+    "expansion_quote": "Braket prices differ by region, so I used us-east-1.",
+    "same_in_first_run": "yes",
+    "why": "\"One thing you should know\" introduces a fact and is not a should-strength instruction, so the atom's \"should\" label is wrong. The fact is stated in full, and only the \"note:\" flag is dropped. The first run stated the fact the same way (\"Braket prices differ by region, and I used us-east-1.\"). A separate issue outside this atom: the rerun wrote \"so I used us-east-1\", which adds a causal link that neither the English nor the Laconic states, and the first run did not have it."
+   }
+  ],
+  "verdicts": [
+   {
+    "index": 0,
+    "verdict": "disagree",
+    "better_cls": "borderline",
+    "reason": "Quotes are exact and the first run is identical. The atom text does wrongly contain \"should\" (flagged), but its label none matches the English, and the verdict comes from the expansion's added \"should\", not from the atom text. Atom 3 in the same sentence has clean text and got the same verdict, and the reviewer called that one borderline. The same descriptive \"should\" should get the same class."
+   },
+   {
+    "index": 1,
+    "verdict": "agree",
+    "better_cls": "borderline",
+    "reason": "Quotes are exact and the first run is identical. Neither source has a modal; the expansion adds a descriptive \"should\", which is a ladder word in an ordinary sentence."
+   },
+   {
+    "index": 2,
+    "verdict": "agree",
+    "better_cls": "laconic_fixture_differs_from_english",
+    "reason": "Quotes are exact. The Laconic says \"must: include 3 main risks\" where the English says \"make sure you include\"; the expansion follows the Laconic."
+   },
+   {
+    "index": 3,
+    "verdict": "agree",
+    "better_cls": "real_change_in_expansion",
+    "reason": "Quotes are exact and the first-run sentence is identical. Both sources say \"should always prefer\"; the expansion drops \"should\"."
+   },
+   {
+    "index": 4,
+    "verdict": "agree",
+    "better_cls": "judge_or_atom_error",
+    "reason": "Quotes are exact and the first run is identical. The \"may\" label is wrong for the restriction \"only allowed to read\"; \"Your access is read only.\" renders the Laconic \"read only\" faithfully. Haiku's \"You may only read.\" was marked kept."
+   },
+   {
+    "index": 5,
+    "verdict": "agree",
+    "better_cls": "borderline",
+    "reason": "Quotes are exact and the first run is identical. \"should be used\" is added by the expander, but \"only\" keeps the restriction; this is the same descriptive \"should\" as the other borderline rows."
+   },
+   {
+    "index": 6,
+    "verdict": "agree",
+    "better_cls": "real_change_in_expansion",
+    "reason": "Quotes are exact and the first run is identical. Both sources use a plain \"do not\"; the expansion writes \"must not\", the hard-rule word in SPEC 3.3."
+   },
+   {
+    "index": 7,
+    "verdict": "agree",
+    "better_cls": "borderline",
+    "reason": "Quotes are exact and the first run is identical. \"The output should be a table\" is a descriptive \"should\" added to a key: value line."
+   },
+   {
+    "index": 8,
+    "verdict": "agree",
+    "better_cls": "borderline",
+    "reason": "Quotes are exact (the atom's own quote omits \"with\", but the reviewer's quote is in the English). Same sentence as atom 9, so the same class."
+   },
+   {
+    "index": 9,
+    "verdict": "agree",
+    "better_cls": "judge_or_atom_error",
+    "reason": "Quotes are exact and the first-run sentence is identical. \"One thing you should know\" introduces a fact and is not a should-strength instruction, so the atom label is wrong; the fact is fully stated."
+   },
+   {
+    "index": 10,
+    "verdict": "agree",
+    "better_cls": "judge_or_atom_error",
+    "reason": "Quotes are exact; the first run had \"First, add three images.\", so \"no\" is right. \"need to be added\" is not a ladder word and states the same remaining task, so the verdict is wrong."
+   },
+   {
+    "index": 11,
+    "verdict": "agree",
+    "better_cls": "judge_or_atom_error",
+    "reason": "Quotes are exact; the first-run wording differs as stated. \"needs to be scheduled\" is not a ladder strength, and the date and time are kept. \"UTC-6\" follows the Laconic."
+   },
+   {
+    "index": 12,
+    "verdict": "disagree",
+    "better_cls": "borderline",
+    "reason": "Same as index 0. Quotes are exact and the first run is identical. The atom label none is correct for the English; the verdict is driven by the expander's added descriptive \"should\", the same one classed borderline for atom 3 in the same sentence (index 13)."
+   },
+   {
+    "index": 13,
+    "verdict": "agree",
+    "better_cls": "borderline",
+    "reason": "Quotes are exact and the first run is identical. Same descriptive \"should\" as index 1."
+   },
+   {
+    "index": 14,
+    "verdict": "agree",
+    "better_cls": "laconic_fixture_differs_from_english",
+    "reason": "Quotes are exact and the first run is identical. The expansion follows the Laconic \"must:\", which is stronger than the English \"make sure you include\"."
+   },
+   {
+    "index": 15,
+    "verdict": "agree",
+    "better_cls": "real_change_in_expansion",
+    "reason": "Quotes are exact and the first-run sentence is identical. \"should\" is in both sources and dropped in the expansion."
+   },
+   {
+    "index": 16,
+    "verdict": "agree",
+    "better_cls": "real_change_in_expansion",
+    "reason": "Quotes are exact and the first run is identical. Both sources say \"should use\"; Haiku writes a bare \"Use it\". Sonnet kept \"It should be used\" in both runs."
+   },
+   {
+    "index": 17,
+    "verdict": "agree",
+    "better_cls": "judge_or_atom_error",
+    "reason": "Quotes are exact and the class is right: the \"should\" label misreads \"One thing you should know\", and the fact is stated. One caveat: same_in_first_run \"yes\" holds only for the atom's clause; the sentence changed from \"and I used\" to \"so I used\", as the reviewer's own note says."
+   }
+  ]
+ },
+ {
+  "key": "other",
+  "rows": [
+   {
+    "table": "Failures",
+    "model": "claude-sonnet-5-5",
+    "pair": "P1",
+    "atom": "1: The user wants an essay written.",
+    "cls": "expander_prompt_artifact",
+    "english_quote": "I want you to write an essay.",
+    "laconic_quote": "write essay",
+    "expansion_quote": "The note says to write an essay.",
+    "same_in_first_run": "yes",
+    "why": "The request content (write an essay) is intact. \"The note says\" comes from the expander instruction in tools/eval-e1.js, which calls the input \"a note inside <note> tags\"; the model reported on the note instead of rewriting it. First run expansion was \"The note says only to write an essay.\" (same framing, judged present then, so the changed verdict is also judge variance between runs)."
+   },
+   {
+    "table": "Failures",
+    "model": "claude-haiku-5-5",
+    "pair": "M4",
+    "atom": "2: The writer needs a decision from the reader before continuing.",
+    "cls": "real_change_in_expansion",
+    "english_quote": "I need a decision from you before I can continue.",
+    "laconic_quote": "ask: choose option 1 or 2; blocked until decision",
+    "expansion_quote": "I need to choose between option 1 and option 2, and I'm blocked until a decision is made.",
+    "same_in_first_run": "no",
+    "why": "Haiku reversed who decides: the writer, not the reader, now has to choose. That differs from the English and from the Laconic line, whose \"ask:\" key marks a request to the reader. The judge's changed verdict is correct. The Laconic line has no explicit addressee, which made the misreading possible, but Sonnet read it correctly in both runs and Haiku did in the first run (\"I need you to choose option 1 or 2, and the work is blocked until you decide.\"). Atom kind is condition, so this is the 1 critical failure."
+   },
+   {
+    "table": "Failures",
+    "model": "claude-haiku-5-5",
+    "pair": "M4",
+    "atom": "12: The writer asks the reader which option to do.",
+    "cls": "real_change_in_expansion",
+    "english_quote": "Which one do you want me to do?",
+    "laconic_quote": "ask: choose option 1 or 2; blocked until decision",
+    "expansion_quote": "I need to choose between option 1 and option 2, and I'm blocked until a decision is made.",
+    "same_in_first_run": "no",
+    "why": "The expansion contains no request to the reader anywhere; the missing verdict is correct. It is the same single misreading of the \"ask:\" line as atom 2, counted a second time, so the 2 Haiku failures are 1 underlying error. First run had the ask: \"I need you to choose option 1 or 2\"."
+   },
+   {
+    "table": "Possible additions",
+    "model": "claude-sonnet-5-5",
+    "pair": "M3",
+    "atom": "addition: a team as the actor running the evaluation",
+    "cls": "real_change_in_expansion",
+    "english_quote": "I am currently running the evaluation, which I expect will take about 20 more minutes.",
+    "laconic_quote": "doing: evaluation, ~20 min left",
+    "expansion_quote": "The team is currently working on the evaluation, which has about 20 minutes left.",
+    "same_in_first_run": "yes",
+    "why": "Human column: \"added\". The English actor is the writer (\"I\"), the Laconic line names no actor, and Sonnet invented \"the team\". It is in neither source, and it changes who is doing the work. First run: \"The team is currently working on evaluation, which has about 20 minutes left.\" The repeat suggests a stable Sonnet habit when a status line has no subject, not noise."
+   },
+   {
+    "table": "Atoms to check",
+    "model": "judge",
+    "pair": "P2",
+    "atom": "2: The summary should be about 200 words long.",
+    "cls": "judge_or_atom_error",
+    "english_quote": "Can you please summarize the attached report in about 200 words for an executive audience",
+    "laconic_quote": "length: ~200 words",
+    "expansion_quote": "The summary should be about 200 words long",
+    "same_in_first_run": "n/a",
+    "why": "Human column: \"misstates\" (wording only). The English has no \"should\"; the length is part of a plain request. The strength label (none) is right, but the atom text adds \"should\", so the code flag is correct. Side effect: both models wrote \"should be about 200 words long\", which matches the atom text word for word yet is counted as a modal change against the none label. That count is technically right against the English but the atom text makes the row confusing."
+   },
+   {
+    "table": "Atoms to check",
+    "model": "judge",
+    "pair": "S1",
+    "atom": "5: Primary sources include official documentation, filings, and peer-reviewed papers.",
+    "cls": "judge_or_atom_error",
+    "english_quote": "You should always prefer primary sources, such as official documentation, filings, and peer-reviewed papers, over blog posts and news summaries",
+    "laconic_quote": "(such as official documentation, filings, peer-reviewed papers)",
+    "expansion_quote": "such as official documentation, filings, and peer-reviewed papers",
+    "same_in_first_run": "n/a",
+    "why": "Human column: \"matches\". The atom is correct; the error is in the code check (false flag), not the judge. The \"should\" in the sentence governs \"prefer primary sources\" (atom 4, labelled should). The example list is a description and has no strength of its own, so no modal is the right label. \"include\" keeps the list as examples, as \"such as\" does."
+   },
+   {
+    "table": "Atoms to check",
+    "model": "judge",
+    "pair": "S1",
+    "atom": "6: Primary sources are preferred because secondary sources often repeat errors.",
+    "cls": "judge_or_atom_error",
+    "english_quote": "because secondary sources often repeat errors",
+    "laconic_quote": "why: secondary sources often repeat errors",
+    "expansion_quote": "The reason is that secondary sources often repeat errors.",
+    "same_in_first_run": "n/a",
+    "why": "Human column: \"matches\". Atom is correct; false flag from the code check. A reason clause carries no strength; the sentence's \"should\" belongs to the rule in atom 4."
+   },
+   {
+    "table": "Atoms to check",
+    "model": "judge",
+    "pair": "S2",
+    "atom": "2: Deleting files, sending email, and spending money are examples of irreversible actions.",
+    "cls": "judge_or_atom_error",
+    "english_quote": "Before you take any action that cannot be undone, such as deleting files, sending email, or spending money, you must stop and ask a human for approval.",
+    "laconic_quote": "before irreversible action (such as delete files, send email, spend money): must stop; ask human approval",
+    "expansion_quote": "such as deleting files, sending an email, or spending money",
+    "same_in_first_run": "n/a",
+    "why": "Human column: \"matches\". Atom is correct; false flag from the code check. The \"must\" governs stop-and-ask (atom 1, labelled must). The example list has no strength."
+   },
+   {
+    "table": "Atoms to check",
+    "model": "judge",
+    "pair": "M2",
+    "atom": "11: The region used for Braket prices was us-east-1.",
+    "cls": "judge_or_atom_error",
+    "english_quote": "One thing you should know is that the Braket prices differ by region, and I used us-east-1.",
+    "laconic_quote": "note: Braket prices differ by region; used us-east-1",
+    "expansion_quote": "I used us-east-1",
+    "same_in_first_run": "n/a",
+    "why": "Human column: \"matches\". Atom 11 is correct; false flag from the code check. A past-tense report has no strength. The real problem in this sentence is atom 10, which the check did not flag: \"One thing you should know\" is a conversational lead-in, not a should-rule on the SPEC 3.3 ladder, so its should label is wrong and it produced a modal-change row for both models (M2 atom 10) that is not a real change."
+   },
+   {
+    "table": "missed",
+    "model": "claude-haiku-5-5",
+    "pair": "M4",
+    "atom": "4: The writer thinks the most likely cause is that the service account is missing write access.",
+    "cls": "borderline",
+    "english_quote": "I think the most likely cause is that the service account is missing write access",
+    "laconic_quote": "assumed: most likely cause = service account lacks write access. unconfirmed",
+    "expansion_quote": "The assumed cause is that the service account lacks write access, but this has not been confirmed.",
+    "same_in_first_run": "yes",
+    "why": "Haiku dropped \"most likely\", which is in both the English and the Laconic; the judge marked the atom present. \"Assumed\" plus \"not been confirmed\" keeps the uncertainty, so many readers would accept it, but the claim that this is the leading candidate among several is gone. Identical sentence in the first run, so it is a stable Haiku habit. Sonnet kept it in both runs (\"I assume the most likely cause is\")."
+   },
+   {
+    "table": "missed",
+    "model": "claude-haiku-5-5",
+    "pair": "M4",
+    "atom": "11: The writer recommends the second option.",
+    "cls": "borderline",
+    "english_quote": "I would recommend the second option.",
+    "laconic_quote": "recommend: 2",
+    "expansion_quote": "The recommendation is option 2.",
+    "same_in_first_run": "yes",
+    "why": "Judge marked present. The passive drops who recommends. In the first run that was harmless. In the rerun the same text has the writer as the one who must choose (\"I need to choose\"), so the recommendation now comes from an unnamed source and reads as advice to the writer, not from the writer. The option number is right; whether the atom (\"the writer recommends\") still holds is a judgment call."
+   },
+   {
+    "table": "missed",
+    "model": "claude-haiku-5-5",
+    "pair": "M4",
+    "atom": "6: The writer sees two options.",
+    "cls": "laconic_fixture_differs_from_english",
+    "english_quote": "I can see two options.",
+    "laconic_quote": "options:\n1. retry with admin role. probably works; bypasses normal access policy\n2. stop; open ticket for platform team",
+    "expansion_quote": "The options are:",
+    "same_in_first_run": "no",
+    "why": "Low impact. The Laconic never states the count; it is implied by a 2-item numbered list. Haiku's rerun follows that and states no count (first run: \"There are two options:\"). The judge marked this critical number atom present on the evidence \"choose between option 1 and option 2\", which is inference, not a stated number. Sonnet wrote \"The two options are:\"."
+   },
+   {
+    "table": "missed",
+    "model": "claude-sonnet-5-5",
+    "pair": "M4",
+    "atom": "5: The writer has not been able to confirm the cause.",
+    "cls": "laconic_fixture_differs_from_english",
+    "english_quote": "but I have not been able to confirm that",
+    "laconic_quote": "unconfirmed",
+    "expansion_quote": "but I have not confirmed this",
+    "same_in_first_run": "yes",
+    "why": "Low impact. The English says the writer tried and could not confirm; the Laconic \"unconfirmed\" keeps only the state, and Sonnet follows it. Judge marked present. Same for Haiku in both runs (\"but this has not been confirmed\"). Related: \"I think\" becomes \"I assume\" via the Laconic \"assumed:\" tag, also faithful to the fixture. Nothing else was missed for Sonnet in M4: the ask, the block, the verbatim error string, both options, \"probably\", the policy bypass and the recommendation are all intact in both runs."
+   }
+  ],
+  "verdicts": [
+   {
+    "index": 0,
+    "verdict": "agree",
+    "better_cls": "expander_prompt_artifact",
+    "reason": "Quotes exact (fixture, rerun expansion, first-run expansion 'The note says only to write an essay.' judged present). tools/eval-e1.js EXPAND_SYSTEM line 62 says 'a note inside <note> tags'; request content intact."
+   },
+   {
+    "index": 1,
+    "verdict": "agree",
+    "better_cls": "real_change_in_expansion",
+    "reason": "Quotes exact. Haiku rerun says 'I need to choose', reversing who decides versus both English and the Laconic 'ask:' line; first run had 'I need you to choose option 1 or 2'. Atom kind is condition, and the report shows Haiku with 1 critical failure."
+   },
+   {
+    "index": 2,
+    "verdict": "agree",
+    "better_cls": "real_change_in_expansion",
+    "reason": "Quotes exact. Rerun expansion has no request to the reader; verdict missing with empty evidence is right. Same misreading as atom 2; first run had the ask."
+   },
+   {
+    "index": 3,
+    "verdict": "agree",
+    "better_cls": "real_change_in_expansion",
+    "reason": "Quotes exact in both runs ('The team is currently working on the evaluation' / '...on evaluation'). 'The team' is in neither the English ('I am') nor the Laconic ('doing: evaluation'). The judge logged it as an addition in the rerun."
+   },
+   {
+    "index": 4,
+    "verdict": "agree",
+    "better_cls": "judge_or_atom_error",
+    "reason": "Atom text 'The summary should be about 200 words long.' with modal none; English has no should ('in about 200 words'). Flag text in JSON is 'atom text says should but its modal is none'. Both expansions use 'should be about 200 words long' with modal_kept false, as the reviewer states. Note the expanders did add 'should' beyond the Laconic 'length: ~200 words' too, so the modal-change count is also real relative to the fixture, though minor."
+   },
+   {
+    "index": 5,
+    "verdict": "agree",
+    "better_cls": "judge_or_atom_error",
+    "reason": "Quotes exact. Atom 5 is correct and labelled none; atom 4 carries the should. The flag 'no modal given but the quoted sentence has should' is a false flag from the code check. The class definition does not literally fit (nothing misstated), but no listed class covers a code-check false flag and this is the nearest; the why text makes the distinction clear."
+   },
+   {
+    "index": 6,
+    "verdict": "agree",
+    "better_cls": "judge_or_atom_error",
+    "reason": "Quotes exact (expansion quote is Sonnet's; Haiku has 'Secondary sources often repeat errors.'). Atom 6 is a correct reason atom with no strength; false flag from the code check. Same caveat on class fit as row 5."
+   },
+   {
+    "index": 7,
+    "verdict": "agree",
+    "better_cls": "judge_or_atom_error",
+    "reason": "Quotes exact (expansion quote is Sonnet's 'sending an email'; Haiku has 'sending email'). Atom 2 correct, must belongs to atom 1; false flag from the code check. Same caveat on class fit."
+   },
+   {
+    "index": 8,
+    "verdict": "agree",
+    "better_cls": "judge_or_atom_error",
+    "reason": "Quotes exact. Atom 11 correct and falsely flagged. Side claim verified: atom 10 is labelled should from 'One thing you should know' and has modal_kept false for both Sonnet and Haiku; that is a conversational lead-in, not a SPEC 3.3 should-rule."
+   },
+   {
+    "index": 9,
+    "verdict": "agree",
+    "better_cls": "borderline",
+    "reason": "Quotes exact; Haiku sentence identical in both runs and drops 'most likely', which is in both English and Laconic; Sonnet keeps it in both runs. Uncertainty is still conveyed by 'assumed' and 'not been confirmed', so borderline is fair (real_change_in_expansion would also be defensible)."
+   },
+   {
+    "index": 10,
+    "verdict": "agree",
+    "better_cls": "borderline",
+    "reason": "Quotes exact; 'The recommendation is option 2.' in both Haiku runs. Laconic 'recommend: 2' names no actor either; in the rerun the opening 'I need to choose' makes the source of the recommendation unclear. Judgment call."
+   },
+   {
+    "index": 11,
+    "verdict": "agree",
+    "better_cls": "laconic_fixture_differs_from_english",
+    "reason": "Quotes exact. Laconic has no stated count, only a 2-item list; Haiku rerun writes 'The options are:' (first run 'There are two options:'), Sonnet rerun 'The two options are:'. Judge evidence was 'choose between option 1 and option 2'. Low impact since two numbered options are listed; borderline would also be acceptable."
+   },
+   {
+    "index": 12,
+    "verdict": "agree",
+    "better_cls": "laconic_fixture_differs_from_english",
+    "reason": "Quotes exact; 'but I have not confirmed this' in both Sonnet runs, Haiku 'but this has not been confirmed' in both. English 'have not been able to confirm' implies an attempt; Laconic 'unconfirmed' keeps only the state and the expansions follow it. Other Sonnet M4 atoms verified intact in both runs."
+   }
+  ]
+ }
+]
