@@ -32,7 +32,7 @@ writing to humans: complete sentences, plain English
 
 ## Measured result
 
-10 English and Laconic pairs covering system prompts, a tool description, and 5 kinds of agent message:
+10 English and Laconic pairs covering 2 human prompts, 2 system prompts, a tool description, and 5 kinds of agent message:
 
 | Tokenizer | English | Laconic | Saved |
 | --- | --- | --- | --- |
@@ -55,9 +55,9 @@ Requires Node.js 20 or later.
 
 ```
 npm ci
-npm run verify              # checksums, linter tests, token recount, fixture lint
-node tools/count.js         # per-pair token table
-node tools/count.js --words # whole words vs abbreviations
+npm run verify              # checksums, tool tests, token recount, fixture lint
+node tools/count.js         # per-pair token table, with subtotals by kind
+node tools/count.js --words # whole words vs abbreviations, and the writer card count
 ```
 
 ## Repo map
@@ -74,11 +74,12 @@ node tools/count.js --words # whole words vs abbreviations
 | `tools/count.js` | Token counter |
 | `tools/lint.js` | Linter for the rules a script can test |
 | `tools/sums.js` | Writes and checks fixture checksums |
+| `tools/lint.test.js`, `tools/tools.test.js` | Tests for the linter, the counter, and the checksum tool |
 | `evals/` | Evaluation protocol and results |
 
 ## Name
 
-Laconic comes from Laconia, the region around ancient Sparta, whose people were known for replies of 1 or 2 words. When Philip II of Macedon warned the Spartans what he would do if he invaded, they answered: "If."
+Laconic comes from Laconia, the region around ancient Sparta, whose people were known for very short replies. By tradition, when Philip II of Macedon warned the Spartans what he would do if he invaded, they answered: "If."
 
 ## License
 

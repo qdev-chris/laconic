@@ -82,7 +82,7 @@ A bare imperative such as `report both` is an ordinary instruction. Modal words 
 | G13 | Copy verbatim material exactly. | `error "permission denied: /var/app/releases"` |
 | G14 | When a line could be read 2 ways, write the English sentence. | |
 
-G9 and G10 do not save tokens: the numeral `3` costs 2 tokens on o200k_base where `three` costs 1, and an ISO timestamp costs about as much as the English phrase it replaces. Both stay because they remove ambiguity for readers and parsers.
+G9 and G10 do not save tokens: the numeral `3` costs 2 tokens on o200k_base where `three` costs 1 (each counted with a leading space, as inside a sentence), and an ISO timestamp costs about as much as the English phrase it replaces. Both stay because they remove ambiguity for readers and parsers.
 
 ### 3.5 Symbols
 
@@ -163,18 +163,20 @@ A conforming writer follows G1 to G14, A1 to A6, and SP1 to SP7. `tools/lint.js`
 
 | Linter ID | Severity | Checks |
 | --- | --- | --- |
-| L01 | error | Shouted modal or emphasis words (modal ladder) |
-| L02 | error | Shorthand outside the symbol allowlist (3.5) |
-| L03 | error | `e.g.`, `i.e.`, `etc.` (G7) |
+| L01 | error | Modal or emphasis words in capitals, such as `MUST`, `NEVER`, `MAY`, `CRITICAL` (modal ladder) |
+| L02 | error | The shorthand `w/`, `w/o`, `b/c`, and a standalone `&`, `+`, or `@` (3.5) |
+| L03 | error | `e.g.`, `i.e.`, `etc.`, with or without the final period (G7) |
 | L04 | warning | Articles (3.1) |
 | L05 | warning | Wrappers and politeness (3.1) |
 | L06 | warning | Filler hedges (G12) |
-| L07 | warning | Numbers written as words (G9) |
-| L08, L09 | warning | Dates and clock times not in ISO 8601 (G10) |
-| L10 | warning | Line starting with a pronoun (G8) |
-| L11 | warning | Line over 35 words (G1) |
+| L07 | warning | Numbers written as words, from zero to billion (G9) |
+| L08, L09 | warning | Dates with a month name, and clock times with AM or PM (G10) |
+| L10 | warning | Line starting with a pronoun, with or without a key before it (G8) |
+| L11 | warning | Line over 35 words, not counting verbatim material (G1) |
 
-The linter skips verbatim material: backtick spans, double-quoted spans, URLs, paths, and fenced code blocks. A clean lint result does not show that a text is lossless. Evaluation E1 tests that.
+The linter skips verbatim material: backtick spans, double-quoted spans, URLs, paths, and fenced code blocks. A quoted span must open and close on 1 line, and a path is any token that holds `/`.
+
+The linter checks less than the rules say. It does not flag symbols outside the allowlist other than those L02 names, numeric dates such as `12/22/2026`, or 24-hour times without a date and offset. A clean lint result does not show that a text follows every rule, and it does not show that a text is lossless. Evaluation E1 tests that.
 
 ## 7. Evaluation
 

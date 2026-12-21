@@ -61,10 +61,25 @@ The 3 preprints were read at abstract level. Their numbers are the authors' own.
 | All 10 fixtures were written by the spec's author, which biases them toward text Laconic handles well. | Real system prompts and message logs. |
 | Losslessness of the fixtures is author-checked only. | E1, run by a model and a human who did not write the pairs. |
 | 3 sources are preprints read at abstract level, and Mantel Group published no quality scores. | Reading the full papers before citing them publicly. |
+| GitHub's SHA-256 preview is confirmed only through secondary coverage. | Checking the new-repository screen on GitHub. |
+
+## Open questions in the 0.1.0 rules
+
+A review of the draft found 5 places where the fixtures and the rules disagree, or where a rule cannot be followed as written. The fixtures and rules are unchanged. Each one needs a decision from the spec owner, and a fixture change needs new token counts and checksums.
+
+| Question | Where it shows | Options |
+| --- | --- | --- |
+| The modal ladder has no plain negative. `never` is defined as a hard rule, but the fixtures use it for an ordinary "do not". | M5 `never: change subject line`, M1 `never estimate`, S1 `never contact anyone`. Only S1's "must never state a number" is a hard rule in the English. | Add a plain negative to the ladder and reword the fixtures, or state that every prohibition is a hard rule. |
+| G5 says `;` joins the parts of 1 instruction, but S2 joins them with commas. | S2 `must stop, ask human approval` and `stop working, report failure`. S1 and M4 use `;`. | Change the 2 commas in S2 to `;`, which leaves every token count as it is, or allow commas between short actions. |
+| G3 says a condition leads its line, but several lines end with one. | The G1 example `never state number unless opened its source page`; T1 `... when question about internal projects`; M5 `... once scheduled`. | Narrow G3 to `if` conditions written as `if X: Y`, or reword those lines. |
+| G8 says to repeat the exact noun, but the fixtures shorten names after first use. | S1 `planner agent`, then `planner`. M2 `AWS Braket`, then `Braket`; `Azure Quantum`, then `Azure`. | Allow a shorter form of the same name, or lengthen the fixtures. |
+| The writer card does not name the 5 message types or their field order, so an agent that carries only the card cannot follow A1. | `cards/writer-card.md` lists 14 keys. Section 4 of the spec uses 14 more, such as `result`, `status`, `ask`, `handoff`, `options`, and `recommend`. | Add the types to the card and recount it, or scope A1 to writers that have the spec. |
+
+2 smaller losses also show in the fixtures: S1 drops "always" from "should always prefer primary sources", and M2 opens with `result: done` without naming the task that finished.
 
 ## Name and repo choices
 
 - **Name.** Laconic, from Laconia, the region around ancient Sparta. The bare `laconic` is taken on npm and PyPI; `laconic-spec` and `laconic-lang` were free on both on 2026-12-20. The closest collision is [smhanov/laconic](https://github.com/smhanov/laconic), a Go agent research orchestrator. Domains and trademarks have not been checked.
 - **License.** Apache-2.0 for the whole repo, chosen by the owner. A common alternative for specs is Apache-2.0 for code with CC BY 4.0 for text.
-- **Git object format.** SHA-1, the GitHub default. SHA-256 repositories on GitHub were in public preview as of December 2026, and the choice cannot change after creation.
+- **Git object format.** SHA-1, the GitHub default. GitHub opened SHA-256 repositories as a public preview on 2026-12-03, according to [coverage of its changelog](https://daily.dev/posts/github-adds-sha-256-repositories-in-public-preview-r0z7e910a). This was not confirmed on GitHub itself. The choice cannot change after creation.
 - **Fixture checksums.** SHA-256 in `fixtures/SHA256SUMS`, because a token count is valid only for exact bytes.

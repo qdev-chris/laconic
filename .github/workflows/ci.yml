@@ -11,12 +11,16 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # The floor in package.json "engines", and the current LTS.
+        node-version: [20, 'lts/*']
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: lts/*
+          node-version: ${{ matrix.node-version }}
           cache: npm
       - run: npm ci
-      # Fixture checksums, linter tests, token recount, and lint of every Laconic fixture.
+      # Fixture checksums, tool tests, token recount, and lint of every Laconic fixture.
       - run: npm run verify
