@@ -235,13 +235,14 @@ function costOf(model, usage, prices = PRICES) {
 
 // Tracks spend and refuses a call whose worst case would pass the cap. The worst case charges every
 // input character as 1 token and the full max_tokens as output, so the cap holds even if a call runs long.
-function makeBudget(maxUsd, prices = PRICES) {
+// maxTokens is the output limit of each call. E1 leaves it at MAX_TOKENS; E2 passes its own limit.
+function makeBudget(maxUsd, prices = PRICES, maxTokens = MAX_TOKENS) {
   const state = { spent: 0, calls: 0, input_tokens: 0, output_tokens: 0 };
   return {
     state,
     reserve(model, inputChars) {
       const [inp, out] = priceOf(model, prices);
-      const worst = (inputChars * inp + MAX_TOKENS * out) / 1e6;
+      const worst = (inputChars * inp + maxTokens * out) / 1e6;
       if (!Number.isFinite(worst) || state.spent + worst > maxUsd) {
         throw new BudgetError(
           `stopped before a ${model} call: $${state.spent.toFixed(2)} spent, worst case of the next call ` +
@@ -1626,6 +1627,7 @@ module.exports = {
   worstCase,
   writeResults,
   safeName,
+  fixturesChecksum,
   makeBedrockClient,
   isBedrock,
   EvalError,

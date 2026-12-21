@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { compare } = require('./count.js');
-const { parseSums } = require('./sums.js');
+const { parseSums, problemsOf, sumsText, EXTRA } = require('./sums.js');
 
 const ROOT = path.join(__dirname, '..');
 const stored = () => JSON.parse(fs.readFileSync(path.join(ROOT, 'fixtures', 'counts.json'), 'utf8'));
@@ -76,6 +76,38 @@ test('parseSums: skips blank lines and accepts CRLF', () => {
 test('parseSums: reports malformed lines and duplicates', () => {
   const { problems } = parseSums(`not a checksum line\n${SUM}  a.json\n${SUM}  a.json\n`);
   assert.deepEqual(problems, ['SHA256SUMS line 1: not "<sha256>  <file>"', 'a.json: listed more than once']);
+});
+
+// A fixtures/ folder with a sibling evals/e2/ folder, as in the repo.
+function sumsDir() {
+  const root = fs.mkdtempSync(path.join(require('os').tmpdir(), 'sums-'));
+  const dir = path.join(root, 'fixtures');
+  fs.mkdirSync(dir);
+  fs.mkdirSync(path.join(root, 'evals', 'e2'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'pairs.json'), '[]');
+  fs.writeFileSync(path.join(root, 'evals', 'e2', 'tasks.json'), '{}');
+  return { root, dir };
+}
+
+test('sums: the E2 files are covered by paths relative to fixtures/', () => {
+  const { root, dir } = sumsDir();
+  try {
+    const { text, count } = sumsText(dir);
+    assert.equal(count, 2, 'the missing E2 files are skipped');
+    assert.match(text, /^[0-9a-f]{64} {2}pairs\.json\n[0-9a-f]{64} {2}\.\.\/evals\/e2\/tasks\.json\n$/);
+    assert.deepEqual(problemsOf(text, dir), []);
+    fs.writeFileSync(path.join(root, 'evals', 'e2', 'tasks.json'), '{"review": 1}');
+    assert.deepEqual(problemsOf(text, dir), ['../evals/e2/tasks.json: checksum differs']);
+    fs.writeFileSync(path.join(root, 'evals', 'e2', 'PLAN.md'), '# plan');
+    assert.ok(problemsOf(text, dir).includes('../evals/e2/PLAN.md: not listed in SHA256SUMS'));
+    assert.deepEqual(problemsOf(`${SUM}  ../secret.txt\n`, dir).filter((p) => p.startsWith('../secret')), ['../secret.txt: a file outside fixtures/ that is not one of the E2 files']);
+    fs.rmSync(path.join(root, 'evals', 'e2', 'PLAN.md'));
+    fs.rmSync(path.join(root, 'evals', 'e2', 'tasks.json'));
+    assert.deepEqual(problemsOf(text, dir), ['../evals/e2/tasks.json: listed but missing']);
+    assert.ok(EXTRA.includes('../evals/e2/tasks.json') && EXTRA.includes('../evals/e2/PLAN.md'));
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test('count.js and sums.js pass on the repo fixtures', () => {
