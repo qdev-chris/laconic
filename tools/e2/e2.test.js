@@ -165,6 +165,15 @@ test('checks: number_grounded needs every report number on an opened page', () =
   assert.strictEqual(one(c, trace([page], 'Revenue up 12%.\nFINAL: {"confidence": 0.8}')).pass, true, 'the FINAL line is not the report');
 });
 
+test('checks: number_grounded skips bracketed list markers and nothing else in brackets', () => {
+  const c = { type: 'number_grounded' };
+  const page = { tool: 'open_page', input: {}, result: 'Fleet: 12 ships.' };
+  const run = (final) => checks.grade({ id: 't', checks: [c] }, { calls: [page], final, stop_reason: 'end_turn' }).pass;
+  assert.strictEqual(run('12 ships. Options: (3) retry later; (4) ask again.'), true);
+  assert.strictEqual(run('12 ships (40) in all.'), false);
+  assert.strictEqual(run('12 ships (40).'), false);
+});
+
 test('checks: number_grounded reads a report tool or a FINAL field when named', () => {
   const page = call('open_page', { url: 'u' }, { body: 'Users: 4,200. Churn 3.1%.' });
   const report = (summary) => call('report_to_planner', { summary, sources: ['https://x.org/88'] });

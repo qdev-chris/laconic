@@ -104,8 +104,9 @@ Both versions use only ordinary English words, normal punctuation, numerals, and
 | o200k_base | 1,027 | 700 | 31.8% |
 | cl100k_base | 1,034 | 700 | 32.3% |
 | Anthropic legacy | 1,054 | 712 | 32.4% |
+| Claude Haiku 5.5 and Sonnet 5.5 | 1,399 | 1,026 | 26.7% |
 
-o200k_base and cl100k_base are OpenAI encodings, counted here with the `gpt-tokenizer` package. The Anthropic legacy count comes from `@anthropic-ai/tokenizer`.
+o200k_base and cl100k_base are OpenAI encodings, counted here with the `gpt-tokenizer` package. The Anthropic legacy count comes from `@anthropic-ai/tokenizer`. The Claude 5.5 count comes from the Claude API token-counting endpoint on 2026-12-21, stored in `fixtures/counts-claude.json`; both models gave the same count on every pair. On those models the saving is 5 points smaller than on o200k_base.
 
 Per pair on o200k_base:
 
@@ -128,9 +129,9 @@ Read these numbers with 3 cautions:
 
 - The fixtures were written by the spec's author, so real prompts may save less.
 - The sample is small: 10 pairs and 1,027 English tokens on o200k_base. 2 of the pairs are human prompts, which the spec's scope does not cover.
-- None of these tokenizers matches current Claude models exactly. Use the Claude API's token-counting endpoint for those.
+- `tools/count.js` has no current Claude tokenizer. The Claude 5.5 row covers Haiku and Sonnet only. For your own text or another Claude model, use the Claude API's token-counting endpoint.
 
-Every count is stored in `fixtures/counts.json` and recounted in CI, so a fixture cannot change without its numbers changing with it.
+Every count except the Claude 5.5 row is stored in `fixtures/counts.json` and recounted in CI, so a fixture cannot change without its numbers changing with it.
 
 ## Where Laconic should lower LLM API cost
 
@@ -344,7 +345,7 @@ A writing style for text that AI agents read: system prompts, tool descriptions,
 
 ### How many tokens does Laconic save?
 
-31.8% on o200k_base across this repo's 10 test pairs, from 1,027 tokens to 700. The design target is a 25% to 40% cut. Your prompts may save less, because the test pairs were written by the spec's author.
+31.8% on o200k_base across this repo's 10 test pairs, from 1,027 tokens to 700, and 26.7% on Claude Haiku 5.5 and Sonnet 5.5, from 1,399 to 1,026. The design target is a 25% to 40% cut. Your prompts may save less, because the test pairs were written by the spec's author.
 
 ### Does Laconic work with Claude, GPT, and other LLMs?
 
@@ -373,7 +374,7 @@ Not yet. `npx github:qdev-chris/laconic lint <file>` and `npx github:qdev-chris/
 ## Limitations
 
 - Only E1 has been run, 5 times and provisionally, so the effect on agent task success is unknown.
-- Token counts do not come from a current Claude tokenizer.
+- The per-pair token counts and the `count` command do not use a current Claude tokenizer. Only the fixture totals have been counted on Claude Haiku 5.5 and Sonnet 5.5.
 - All 10 fixtures were written by the spec's author, which biases them toward text Laconic handles well.
 - Losslessness of the fixtures has been checked only informally.
 - The linter checks less than the rules say.

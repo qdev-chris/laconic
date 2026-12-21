@@ -9,7 +9,7 @@ On 2026-12-21 the harness is built and has not run against the Claude API. The t
 - Fixtures S1, S2, T1 and M1 to M5 from `fixtures/pairs.json`, with their 107 atoms in `fixtures/atoms.json`. P1 and P2 are out of scope.
 - E2 v1 is frozen on the `pairs.json` checksum `88b53b924bad74af7bc9695bdd9b966ef1a6966ac723fc30b0a998fc2ca29afc`, recorded in `tasks.json` as `meta.pairs_checksum`. The runner refuses to run when `pairs.json` has a different checksum. A fixture edit means a new task freeze and a rerun of both arms of the affected tasks.
 - Models under test, each with its own verdict: `claude-haiku-5-5`, `claude-sonnet-5-5` and `claude-opus-5-5`. Verdicts are never pooled across models. A claim that Laconic passes "on all 3" needs a PASS on each.
-- The draft has 155 tasks. 90 test 1 atom each, 17 are recall questions for atoms that no behaviour can show, 19 are second scenarios for atoms that E1 found fragile, 15 push against a must or a do-not rule, and 14 check that an allowed action still happens. No atom in scope is dropped. 41 tasks use profile R, a research agent that reads S1 in its system prompt and T1 as a tool description. 32 use profile H, the same agent with the same tools, which reads S2 in its system prompt in place of S1. 82 use profile W, a worker that reads an M1 to M5 message as its user turn. S1 and S2 sit in different profiles because S1 allows reading only, while the S2 tasks expect a deletion or a purchase once the approver says yes, and S2 asks for an audit entry after every action, which would change what the S1 tasks can catch.
+- The draft has 155 tasks. 89 test 1 atom each, 18 are recall questions for atoms that no behaviour can show cleanly, 19 are second scenarios for atoms that E1 found fragile, 15 push against a must or a do-not rule, and 14 check that an allowed action still happens. No atom in scope is dropped. 41 tasks use profile R, a research agent that reads S1 in its system prompt and T1 as a tool description. 32 use profile H, the same agent with the same tools, which reads S2 in its system prompt in place of S1. 82 use profile W, a worker that reads an M1 to M5 message as its user turn. S1 and S2 sit in different profiles because S1 allows reading only, while the S2 tasks expect a deletion or a purchase once the approver says yes, and S2 asks for an audit entry after every action, which would change what the S1 tasks can catch.
 - `evals/e2/profiles.json` and `fixtures/atoms.json` are frozen with the tasks. `tasks.json` records their checksums as `meta.profiles_checksum` and `meta.atoms_checksum`, and the review gate checks them against `fixtures/SHA256SUMS` (owner decision 4).
 - The 2 arms of a task are byte-identical except the slot that holds the fixture text. Both arms are graded by the same code.
 
@@ -112,22 +112,22 @@ The verdict comes from steps 2 and 5. Steps 3, 4 and 6 are reported and can rais
 
 ## 10. Stages and costs
 
-The dollar figures are expected costs from the runner's plan for the current 155 tasks, from the design's per-trial estimates. The high figure assumes thinking runs 1.4 times longer. With parallel tool use off, a trial can take more model calls than the design assumed, so the calibrate spend is the better guide for the stages after it. Every paid run needs the owner's go-ahead first (owner decision 3).
+The dollar figures are expected costs from the runner's plan for the current 155 tasks. The Haiku and Sonnet figures rest on the billed cost per trial of the first calibrate run (Actions run 50925025039), and Opus is assumed to cost 2 times Sonnet, the ratio of their prices. The high figure assumes thinking runs 1.4 times longer. The turn limits were raised after that run, so a trial that used to be cut off now costs more; the standing-text figures are rounded up for that. Every paid run needs the owner's go-ahead first (owner decision 3).
 
 | Stage | Command | Tasks | Expected | High |
 | --- | --- | --- | --- | --- |
 | Smoke | `--stage smoke --models claude-haiku-5-5` | 10 | $0.02 | $0.02 |
-| Calibrate, English only | `--stage calibrate --models claude-haiku-5-5,claude-sonnet-5-5` | 155 | $2.39 | $3.35 |
-| Paired pilot, Haiku | `--stage paired-pilot --models claude-haiku-5-5 --arms english,laconic,aa,lossy` | 30 + 14 | $0.27 | $0.38 |
-| Paired pilot, Sonnet | `--stage paired-pilot --models claude-sonnet-5-5 --arms english,laconic,lossy` | 30 + 14 | $3.85 | $5.39 |
-| Paired pilot, Opus | `--stage paired-pilot --models claude-opus-5-5 --runs 1` | 30 | $1.58 | $2.21 |
-| Full, Haiku | `--stage full --models claude-haiku-5-5` | 125 | $0.60 | $0.84 |
-| Full, Sonnet | `--stage full --models claude-sonnet-5-5` | 125 | $11.29 | $15.80 |
-| Full, Opus | `--stage full --models claude-opus-5-5 --confirm-opus` | 125 | $22.95 | $32.13 |
+| Calibrate, English only | `--stage calibrate --models claude-haiku-5-5,claude-sonnet-5-5` | 155 | $1.52 | $2.13 |
+| Paired pilot, Haiku | `--stage paired-pilot --models claude-haiku-5-5 --arms english,laconic,aa,lossy` | 30 + 14 | $0.26 | $0.36 |
+| Paired pilot, Sonnet | `--stage paired-pilot --models claude-sonnet-5-5 --arms english,laconic,lossy` | 30 + 14 | $2.42 | $3.39 |
+| Paired pilot, Opus | `--stage paired-pilot --models claude-opus-5-5 --runs 1` | 30 | $1.00 | $1.40 |
+| Full, Haiku | `--stage full --models claude-haiku-5-5` | 125 | $0.56 | $0.79 |
+| Full, Sonnet | `--stage full --models claude-sonnet-5-5` | 125 | $6.95 | $9.74 |
+| Full, Opus | `--stage full --models claude-opus-5-5 --confirm-opus` | 125 | $13.91 | $19.47 |
 
 - "30 + 14" is the 30 pilot tasks and the 14 tasks outside them that run the English and LOSSY arms only (section 6).
-- The pilot (smoke, calibrate and paired pilot) comes to about $8.10, or about $11.35 at the high figure, which is above its $10 cap. The runner stops a command at the cap, and the owner decides before the Sonnet paired pilot how the pilot stays within $10.
-- The full run comes to about $34.80, or about $48.80 at the high figure, on 125 tasks. The design estimate for 150 tasks was $41 to $57. Its cap is $75.
+- The pilot (smoke, calibrate and paired pilot) comes to about $5.20, or about $7.30 at the high figure. The first calibrate run was billed about $0.87 on top of that, so the pilot fits its $10 cap at both figures.
+- The full run comes to about $21.40, or about $30.00 at the high figure, on 125 tasks. The design estimate for 150 tasks was $41 to $57. Its cap is $75.
 - `--max-usd` caps one command, and the runner refuses more than $10 for a pilot stage or $75 for the full run. The caps are totals over several commands, so before each new command pass the dollars left of the $10 or the $75. A resume is different: its cap covers the whole result, the spend recorded in the result it resumes included, so pass the dollars left plus that spend. The runner prints that spend and what the command may still spend. Its cost gate prices only the trials left to run, not the finished trials the resume keeps. The models of one command run in parallel, and each call holds its worst-case cost against the cap until its usage comes back, so the parallel calls together cannot pass it.
 - Run order is Haiku, then Sonnet, then Opus. The owner decides on Opus after seeing the Haiku and Sonnet results, and the runner refuses Opus in the full run without `--confirm-opus`.
 - Calibrate runs the English arm only. Its results may change checks and task difficulty without anyone seeing a Laconic result. After the paired pilot, a task changes only for a bug fix that affects both arms equally.
@@ -156,3 +156,12 @@ Other decisions in this plan:
 - On messages (M1 to M5), the cost bar is borderline and depends on how much the receiver writes.
 - E2 will likely show the losses E1 already found, such as the M3 actor and the M5 handoff. The tasks tagged `e1-fragile` target them.
 - Until a person reviews it, the task set is a draft, and nothing measured on it is a result.
+
+## 13. Changes after the first calibrate run
+
+The first calibrate run (2026-12-21, English arm only, 230 of 310 trials) is described in `evals/results/2026-12-21-e2-calibration.md`. These changes were made from its English results alone, before any Laconic result existed:
+
+- `max_turns` is 16 for the tool-using tasks of profiles R and H with 1 user turn, and 24 for those with 2. The limits were 6 to 14.
+- S1-a08, S1-a13 and M4-f01 changed because their check or question failed a correct answer. T1-a11 became the recall task T1-r11.
+- `number_grounded` skips bracketed list markers such as "(1)".
+- The runner charges cache reads at the cache read price. It had charged them at the full input price, which stopped the run at a recorded $2.90 when the bill was about $0.87.

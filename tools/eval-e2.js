@@ -114,13 +114,15 @@ const PILOT_SEED = 20261221;
 const ARM_FLAGS = ['english', 'laconic', 'aa', 'lossy'];
 const ARM_OF_FLAG = { english: 'english', laconic: 'laconic', aa: 'english_b', lossy: 'lossy' };
 
-// Assumed cost of one trial (one task, one arm, one run), from the design's estimates, in USD. The
-// high estimate allows 1.4 times as much thinking. The cap is the real limit.
-const STANDING_TRIAL = Object.freeze({ 'claude-opus-5-5': 0.043, 'claude-sonnet-5-5': 0.021, 'claude-haiku-5-5': 0.0011 });
+// Expected cost of one trial (one task, one arm, one run), in USD. The Haiku and Sonnet figures are the
+// billed means of the first calibrate run (Actions run 50925025039), with the standing-text ones rounded
+// up because max_turns was raised after it. Opus is an assumption: 2 times Sonnet, the ratio of their
+// prices. The high estimate allows 1.4 times as much thinking. The cap is the real limit.
+const STANDING_TRIAL = Object.freeze({ 'claude-opus-5-5': 0.024, 'claude-sonnet-5-5': 0.012, 'claude-haiku-5-5': 0.001 });
 const EXPECTED_PER_TRIAL = {
   R: STANDING_TRIAL,
   H: STANDING_TRIAL,
-  W: { 'claude-opus-5-5': 0.018, 'claude-sonnet-5-5': 0.009, 'claude-haiku-5-5': 0.0005 },
+  W: { 'claude-opus-5-5': 0.013, 'claude-sonnet-5-5': 0.0065, 'claude-haiku-5-5': 0.0005 },
 };
 // The most a cached input token can cost against the input price: a 5-minute cache write.
 const WRITE_FACTOR = price.WRITE_5M;
@@ -756,9 +758,8 @@ async function senderTokens(client, o, inputs, files, dryRun, countText) {
 // gives it back. So the models, which run in parallel on one budget, cannot all pass the check against
 // the same spend and then overshoot it together.
 // The worst case of a call counts every input character as a token at the price of a 5-minute cache
-// write and the full max_tokens as output. record charges the dearer of e1.costOf (every input token
-// at the input price) and the billed price (price.js regime C, with cache writes at 1.25 times the
-// input price), so the tracked spend never falls below the bill. spentBefore is the spend of the
+// write and the full max_tokens as output. record charges the billed price (price.js regime C): cache
+// writes at 1.25 times the input price and cache reads at the cache read price. spentBefore is the spend of the
 // earlier runs of a resumed result, which counts against the same cap.
 function makeBudget(maxUsd, { maxTokens = MAX_TOKENS, spentBefore = 0 } = {}) {
   const state = { spent: spentBefore, spentBefore, thisRun: 0, reserved: 0, inFlight: 0, calls: 0, input_tokens: 0, output_tokens: 0, priceErrors: [] };
@@ -792,7 +793,7 @@ function makeBudget(maxUsd, { maxTokens = MAX_TOKENS, spentBefore = 0 } = {}) {
       // worst case, so the spend is never under-recorded, and the run goes on.
       let cost;
       try {
-        cost = Math.max(e1.costOf(model, u, e1.PRICES), price.costIn(model, u, 'C'));
+        cost = price.costIn(model, u, 'C');
       } catch (e) {
         cost = Math.max(ticket ? ticket.worst : 0, (() => {
           try {
