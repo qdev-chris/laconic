@@ -388,8 +388,8 @@ function usage(print = console.error) {
       '                      task set; smoke takes at most 10 tasks. A paired-pilot or full result is -partial',
       '  --seed <n>          seed for task and arm order and the bootstrap (default 20261221)',
       '  --max-usd <n>       stop before spend passes this cap (default and highest allowed: $10 for',
-      '                      smoke, calibrate and paired-pilot, $75 for full). It covers this command and the',
-      '                      spend of a result it resumes',
+      '                      smoke, calibrate and paired-pilot, $75 for full). On a resume it covers the whole',
+      '                      result: the spend the resumed result records, plus this command',
       '  --confirm-opus      allow claude-opus-5-5 in --stage full (the owner decides after Haiku and Sonnet)',
       '  --resume <file>     keep the finished trials of an earlier result file and run the rest; the same',
       '                      stage, models, arms, runs, seed, --only, task set, profiles and fixtures',
@@ -634,12 +634,13 @@ function selectTasks(o, inputs, texts) {
 // The expected and the worst-case cost of the plan. The worst case charges every call its full output
 // limit and counts every input character as a token, with each call carrying the full output of every
 // earlier call of its trial, all at the price of a 5-minute cache write (1.25 times the input price),
-// the dearest an input token can be.
-function planCost(o, selection, inputs, texts) {
-  const out = { trials: 0, calls_worst: 0, expected: 0, high: 0, worst: 0, byModel: {} };
+// the dearest an input token can be. On a resume, kept holds the keys (trialKey) of the trials the
+// result has already finished, which are not run again, so the plan prices only the trials left.
+function planCost(o, selection, inputs, texts, kept = null) {
+  const out = { trials: 0, kept: 0, calls_worst: 0, expected: 0, high: 0, worst: 0, byModel: {} };
   for (const model of o.models) {
     const [inp, outp] = e1.PRICES[model];
-    const m = { trials: 0, expected: 0, worst: 0 };
+    const m = { trials: 0, kept: 0, expected: 0, worst: 0 };
     for (const task of selection.tasks) {
       const profile = inputs.profiles[task.profile];
       for (const arm of selection.arms(task)) {
@@ -647,14 +648,21 @@ function planCost(o, selection, inputs, texts) {
         const fixed = JSON.stringify(base.system).length + JSON.stringify(base.tools).length + base.turns.join('').length;
         let worst = 0;
         for (let k = 0; k < task.max_turns; k++) worst += ((fixed + k * (MAX_TOKENS + 2000)) * inp * WRITE_FACTOR + MAX_TOKENS * outp) / 1e6;
-        m.trials += o.runs;
-        m.expected += o.runs * EXPECTED_PER_TRIAL[task.profile][model];
-        m.worst += o.runs * worst;
-        out.calls_worst += o.runs * task.max_turns;
+        for (let run = 1; run <= o.runs; run++) {
+          if (kept && kept.has(trialKey({ model, task: task.id, arm, run }))) {
+            m.kept += 1;
+            continue;
+          }
+          m.trials += 1;
+          m.expected += EXPECTED_PER_TRIAL[task.profile][model];
+          m.worst += worst;
+          out.calls_worst += task.max_turns;
+        }
       }
     }
     out.byModel[model] = m;
     out.trials += m.trials;
+    out.kept += m.kept;
     out.expected += m.expected;
     out.worst += m.worst;
   }
@@ -753,7 +761,7 @@ async function senderTokens(client, o, inputs, files, dryRun, countText) {
 // input price), so the tracked spend never falls below the bill. spentBefore is the spend of the
 // earlier runs of a resumed result, which counts against the same cap.
 function makeBudget(maxUsd, { maxTokens = MAX_TOKENS, spentBefore = 0 } = {}) {
-  const state = { spent: spentBefore, spentBefore, thisRun: 0, reserved: 0, inFlight: 0, calls: 0, input_tokens: 0, output_tokens: 0 };
+  const state = { spent: spentBefore, spentBefore, thisRun: 0, reserved: 0, inFlight: 0, calls: 0, input_tokens: 0, output_tokens: 0, priceErrors: [] };
   const worstOf = (model, inputChars) => {
     const [inp, , out] = price.priceOf(model);
     return (inputChars * inp * WRITE_FACTOR + maxTokens * out) / 1e6;
@@ -779,9 +787,23 @@ function makeBudget(maxUsd, { maxTokens = MAX_TOKENS, spentBefore = 0 } = {}) {
       return { worst, done: false };
     },
     record(model, usage, ticket) {
-      give(ticket);
       const u = usage || {};
-      const cost = Math.max(e1.costOf(model, u, e1.PRICES), price.costIn(model, u, 'C'));
+      // A usage block that cannot be priced (cache_creation not adding up, say) is charged the call's
+      // worst case, so the spend is never under-recorded, and the run goes on.
+      let cost;
+      try {
+        cost = Math.max(e1.costOf(model, u, e1.PRICES), price.costIn(model, u, 'C'));
+      } catch (e) {
+        cost = Math.max(ticket ? ticket.worst : 0, (() => {
+          try {
+            return e1.costOf(model, u, e1.PRICES);
+          } catch {
+            return 0;
+          }
+        })());
+        state.priceErrors.push(`${model}: ${e.message}`);
+      }
+      give(ticket);
       state.spent += cost;
       state.thisRun += cost;
       state.calls += 1;
@@ -816,17 +838,28 @@ async function createWithRetry(client, params, { sleep, signal }) {
   }
 }
 
+// The usage block of one call as the trial keeps it. A count that is not a whole number of tokens
+// becomes 0. When the cache_creation split does not add up to cache_creation_input_tokens, the total is
+// kept as 5-minute writes, the only TTL the runner asks for, and usage_note says so, so the analysis
+// can still price the call.
 function usageOf(u = {}) {
+  const n = (v) => (Number.isFinite(v) && v >= 0 ? v : 0);
   const thinking = u.output_tokens_details && Number.isFinite(u.output_tokens_details.thinking_tokens) ? u.output_tokens_details.thinking_tokens : null;
+  const total = n(u.cache_creation_input_tokens);
+  let split = u.cache_creation ? { ephemeral_5m_input_tokens: n(u.cache_creation.ephemeral_5m_input_tokens), ephemeral_1h_input_tokens: n(u.cache_creation.ephemeral_1h_input_tokens) } : null;
+  let note = null;
+  if (split && split.ephemeral_5m_input_tokens + split.ephemeral_1h_input_tokens !== total) {
+    note = `cache_creation split ${split.ephemeral_5m_input_tokens} + ${split.ephemeral_1h_input_tokens} did not add up to ${total}; kept as ${total} 5-minute writes`;
+    split = { ephemeral_5m_input_tokens: total, ephemeral_1h_input_tokens: 0 };
+  }
   return {
-    input_tokens: u.input_tokens || 0,
-    cache_creation_input_tokens: u.cache_creation_input_tokens || 0,
-    cache_creation: u.cache_creation
-      ? { ephemeral_5m_input_tokens: u.cache_creation.ephemeral_5m_input_tokens || 0, ephemeral_1h_input_tokens: u.cache_creation.ephemeral_1h_input_tokens || 0 }
-      : null,
-    cache_read_input_tokens: u.cache_read_input_tokens || 0,
-    output_tokens: u.output_tokens || 0,
+    input_tokens: n(u.input_tokens),
+    cache_creation_input_tokens: total,
+    cache_creation: split,
+    cache_read_input_tokens: n(u.cache_read_input_tokens),
+    output_tokens: n(u.output_tokens),
     thinking_tokens: thinking,
+    ...(note ? { usage_note: note } : {}),
   };
 }
 
@@ -884,6 +917,11 @@ async function runTrial({ client, budget, model, task, profile, base, arm, run, 
       if (turnIndex + 1 < base.turns.length) {
         turnIndex += 1;
         sim.nextTurn();
+        // An empty reply (no text and no tool call, perhaps a thinking block only) cannot stay in the history: the API refuses an
+        // assistant message with no content anywhere but at the end. It is dropped, and the next
+        // scripted turn follows the last user message, which the API joins into one turn. The trial
+        // goes on and is graded, so an empty reply is never an error trial.
+        if (!(msg.content || []).some((b) => b && ((b.type === 'text' && b.text) || b.type === 'tool_use'))) messages.pop();
         messages.push({ role: 'user', content: base.turns[turnIndex] });
         continue;
       }
@@ -916,8 +954,11 @@ const trialKey = (t) => `${t.model}|${t.task}|${t.arm}|${t.run}`;
 
 // Runs the plan. Per model, tasks go in seeded random order, one at a time; for each task and run the
 // arms go back to back in seeded random order. The models run in parallel and share one budget.
+// The finished trials of a result being resumed, by trialKey. An error trial is not finished.
+const finishedTrials = (previous = []) => new Map(previous.filter((t) => !t.error && t.pass !== null).map((t) => [trialKey(t), t]));
+
 async function runE2({ client, plan, budget, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), signal, log = () => {}, previous = [] }) {
-  const kept = new Map(previous.filter((t) => !t.error && t.pass !== null).map((t) => [trialKey(t), t]));
+  const kept = finishedTrials(previous);
   const trials = [];
   let stopped = null;
   const order = {};
@@ -943,11 +984,11 @@ async function runE2({ client, plan, budget, sleep = (ms) => new Promise((r) => 
               trials.push(t);
               log(`${model} ${task.id} ${arm} run ${run}: ${t.error ? `error (${t.error})` : t.pass ? 'pass' : 'fail'}`);
             } catch (e) {
-              if (e instanceof e1.BudgetError) {
-                stopped = stopped || e.message;
-                return;
-              }
-              throw e;
+              // A budget stop, a cancel, or any other error ends the run early. The trials finished so
+              // far are kept and written, so --resume can finish the result.
+              stopped = stopped || (e instanceof e1.BudgetError ? e.message : `an error in ${model} ${task.id} ${arm} run ${run}: ${(e && e.message) || e}`);
+              if (!(e instanceof e1.BudgetError)) log(`${model} ${task.id} ${arm} run ${run}: stopped by an error (${(e && e.stack) || e})`);
+              return;
             }
           }
         }
@@ -1344,8 +1385,9 @@ function renderReport(result) {
   o.push(`- Tasks: ${meta.taskCount} of ${meta.totalTasks}${lossyOnly ? `, of which ${lossyOnly} outside the pilot set run the English and LOSSY arms only` : ''}. Task set: ${meta.taskSetStatus}${meta.review ? `, reviewed by ${meta.review.reviewer} on ${meta.review.date}` : ''}.`);
   o.push(`- Request settings: max_tokens ${MAX_TOKENS}, effort ${EFFORT}, thinking adaptive (not sent), tool_choice auto with parallel tool use off, strict tools, no sampling parameters, no fallback model.`);
   o.push(`- Fixtures: pairs.json ${meta.pairsChecksum.slice(0, 12)}, frozen checksum ${meta.pairsFrozen ? 'matches' : 'DOES NOT match'}. tasks.json ${meta.tasksChecksum.slice(0, 12)}, profiles.json ${String(meta.profilesChecksum).slice(0, 12)}, atoms.json ${String(meta.atomsChecksum).slice(0, 12)}.`);
-  o.push(`- Spend: ${usd(meta.spent)} of a $${meta.maxUsd} cap${meta.spentBefore ? ` (${usd(meta.spentThisRun)} in this command and ${usd(meta.spentBefore)} in the earlier runs of the resumed result)` : ''}. Plan expected ${usd(plan.expected)}, high ${usd(plan.high)}.`);
+  o.push(`- Spend: ${usd(meta.spent)} of a $${meta.maxUsd} cap${meta.spentBefore ? ` (${usd(meta.spentThisRun)} in this command and ${usd(meta.spentBefore)} in the earlier runs of the resumed result)` : ''}. Plan expected ${usd(plan.expected)}, high ${usd(plan.high)}${plan.kept ? `, for the ${plan.trials} trial(s) left when this command started (${plan.kept} kept from the resumed result)` : ''}.`);
   o.push(`- Prefix gate: ${gate.status}. Sender token counts: ${meta.senderSource}.`);
+  if (meta.priceErrors) o.push(`- Usage that could not be priced, charged at the worst case of the call: ${meta.priceErrors.length} call(s), first: ${meta.priceErrors[0]}.`);
   if (meta.partialReason) o.push(`- Partial result: ${meta.partialReason}.${paired ? ' A partial result gives no verdict.' : ''}`);
   if (!meta.confirmatory) o.push('- This run is not the confirmatory run, so its verdicts are not E2/E3 results.');
   o.push('');
@@ -1586,7 +1628,8 @@ async function main(argv = process.argv.slice(2), env = {}) {
     return 3;
   }
 
-  const cost = planCost(o, selection, inputs, texts);
+  // On a resume the plan prices only the trials left to run; the finished ones are kept.
+  const cost = planCost(o, selection, inputs, texts, o.resume ? new Set(finishedTrials(previous).keys()) : null);
   const lossyTasks = selection.tasks.filter((t) => selection.arms(t).includes('lossy')).length;
   print(`E2/E3 plan: stage ${o.stage}, ${selection.tasks.length} tasks, ${o.models.join(', ')}, arms ${o.arms.join(', ')}, ${o.runs} run(s), seed ${o.seed}.`);
   print(
@@ -1594,11 +1637,21 @@ async function main(argv = process.argv.slice(2), env = {}) {
       o.arms.includes('lossy') ? ` LOSSY runs on ${lossyTasks} task(s)${selection.lossyOnly.length ? `, ${selection.lossyOnly.length} of them outside the pilot set with the English and LOSSY arms only` : ''}.` : ''
     }`,
   );
-  if (spentBefore) print(`The resumed result has spent ${usd(spentBefore)}, which counts against the cap.`);
-  for (const [m, c] of Object.entries(cost.byModel)) print(`  ${m}: ${c.trials} trials, expected ${usd(c.expected)}, worst case ${usd(c.worst)}`);
+  if (o.resume) {
+    print(
+      `Resume: ${cost.kept} finished trial(s) are kept and ${cost.trials} are left to run. The resumed result has spent ${usd(spentBefore)}, ` +
+        `which counts against the cap, so this command may spend up to ${usd(Math.max(0, o.maxUsd - spentBefore))}.`,
+    );
+  }
+  for (const [m, c] of Object.entries(cost.byModel)) print(`  ${m}: ${c.trials} trials${o.resume ? ' left' : ''}, expected ${usd(c.expected)}, worst case ${usd(c.worst)}`);
   print(`Expected cost ${usd(cost.expected)} (high ${usd(cost.high)} if thinking runs 1.4 times longer). Worst case ${usd(cost.worst)} if every call used its full output limit. Cap $${o.maxUsd.toFixed(2)}, the hard limit.`);
   if (spentBefore + cost.expected > o.maxUsd) {
-    printErr(`Gate refused: the expected cost ${usd(cost.expected)} is above the cap $${o.maxUsd.toFixed(2)}, so the run would stop part way.`);
+    printErr(
+      spentBefore
+        ? `Gate refused: the expected cost of the ${cost.trials} trial(s) left, ${usd(cost.expected)}, plus the ${usd(spentBefore)} the resumed result has spent, is above the cap $${o.maxUsd.toFixed(2)}, so the run would stop part way. ` +
+            `On a resume, --max-usd is the cap of the whole result, its earlier spend included: pass the dollars left of the stage cap plus ${usd(spentBefore)}.`
+        : `Gate refused: the expected cost ${usd(cost.expected)} is above the cap $${o.maxUsd.toFixed(2)}, so the run would stop part way.`,
+    );
     return 3;
   }
   if (o.stage === 'full') print('Run order (owner decision 3): Haiku, then Sonnet, then Opus after the owner has seen the first two.');
@@ -1640,11 +1693,24 @@ async function main(argv = process.argv.slice(2), env = {}) {
   const armList = o.arms.map((a) => ARM_OF_FLAG[a]);
   const cacheFlags = cacheMisses(run.trials, run.order);
   const fullTasks = o.stage === 'paired-pilot' ? inputs.tasks.length - selection.pilot.length : null;
-  const analysis = analyze({ trials: run.trials, models: o.models, arms: armList, seed: o.seed, resamples: env.resamples, senderCounts: sender.counts, gateRows: gate.rows, fullTasks });
+  // A failed analysis must not lose the paid trials: the result is still written, with the error.
+  let analysis = null;
+  let analysisError = null;
+  try {
+    analysis = analyze({ trials: run.trials, models: o.models, arms: armList, seed: o.seed, resamples: env.resamples, senderCounts: sender.counts, gateRows: gate.rows, fullTasks });
+  } catch (e) {
+    analysisError = (e && e.message) || String(e);
+    printErr(`The analysis failed: ${(e && e.stack) || e}`);
+  }
   const now = (env.now ? env.now() : new Date()).toISOString();
   const date = now.slice(0, 10);
   const errorsLeft = run.trials.filter((t) => t.error).length;
-  const partialReason = [selection.partial, run.stopped && `The run stopped early: ${run.stopped}`, errorsLeft && `${errorsLeft} trial(s) ended in a transport error`]
+  const partialReason = [
+    selection.partial,
+    run.stopped && `The run stopped early: ${run.stopped}`,
+    errorsLeft && `${errorsLeft} trial(s) ended in a transport error`,
+    analysisError && `The analysis failed: ${analysisError}`,
+  ]
     .filter(Boolean)
     .join('. ');
   const stage = STAGES[o.stage];
@@ -1660,6 +1726,7 @@ async function main(argv = process.argv.slice(2), env = {}) {
     spent: budget.state.spent,
     spentThisRun: budget.state.thisRun,
     spentBefore,
+    priceErrors: budget.state.priceErrors.length ? budget.state.priceErrors : undefined,
     only: o.only,
     stopped: run.stopped || undefined,
     effort: EFFORT,
@@ -1685,17 +1752,21 @@ async function main(argv = process.argv.slice(2), env = {}) {
     pilotTaskIds: selection.pilot,
     senderSource: sender.source,
     partialReason: partialReason || undefined,
+    analysisError: analysisError || undefined,
     confirmatory: o.stage === 'full' && !partialReason,
     runBy: process.env.GITHUB_ACTIONS ? `GitHub Actions run ${process.env.GITHUB_RUN_ID} at commit ${String(process.env.GITHUB_SHA).slice(0, 7)}` : 'local run',
   };
   const lossy = Object.fromEntries(Object.entries(texts).filter(([id]) => selection.tasks.some((t) => t.fixture === id)).map(([id, t]) => [id, t.lossyInfo]));
   const result = { meta, plan: cost, gate: { status: gate.status, rows: gate.rows }, senderTokens: sender, lossy, order: run.order, cacheFlags, analysis, trials: run.trials };
-  const report = renderReport(result);
+  const report = analysisError
+    ? `# E2/E3 result: the analysis failed\n\n${analysisError}\n\nThe ${run.trials.length} trials are kept in the JSON file. Fix the cause, then run --resume on that file: it keeps every finished trial and runs the analysis again.\n`
+    : renderReport(result);
   const name = resultName(date, now.slice(11, 19).replace(/:/g, ''), o.models, suffix);
   const written = e1.writeResults(o.out, name, report, JSON.stringify(result, null, 2) + '\n');
   print(`\nWrote ${path.join(o.out, written)}.md and .json\n`);
   print(report);
   if (process.env.GITHUB_STEP_SUMMARY && !env.client) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, report);
+  if (analysisError) return EXIT.fail;
   return exitCodeOf({ stage: o.stage, stopped: run.stopped, partial: Boolean(partialReason), analysis, models: o.models });
 }
 

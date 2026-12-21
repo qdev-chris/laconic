@@ -26,7 +26,7 @@ on:
           - paired-pilot
           - full
       max_usd:
-        description: Stop before spend passes this many US dollars. At most 10, or 75 for full. The pilot stages share 10 in total and full has 75, so pass the dollars left. The cap also counts the spend of a result this run resumes
+        description: Stop before spend passes this many US dollars. At most 10, or 75 for full. The pilot stages share 10 in total and full has 75, so pass the dollars left. On a resume the cap covers the whole result, so pass the dollars left plus the spend of the result this run resumes
         required: true
         default: '1'
       runs:
@@ -38,7 +38,7 @@ on:
         required: false
         default: english,laconic
       only:
-        description: Run only these task ids or fixture ids, comma-separated (blank for all). The result is -partial
+        description: Run only these task ids or fixture ids, comma-separated (blank for all). A paired-pilot or full result is -partial
         required: false
         default: ''
       seed:
@@ -151,8 +151,9 @@ jobs:
           if [ -n "$SEED" ]; then args+=(--seed "$SEED"); fi
           if [ "$CONFIRM_OPUS" = 'true' ]; then args+=(--confirm-opus); fi
           if [ -n "$RESUME" ]; then args+=(--resume "$RESUME"); fi
-          # The job stops at 360 minutes. The harness gets a TERM signal at 330 minutes, writes the
-          # trials it has finished as a -partial result, and a later run can resume it.
+          # The job stops at 360 minutes. The harness gets a TERM signal at 330 minutes and writes the
+          # trials it has finished (a paired-pilot or full result is then -partial), and a later run can
+          # resume it.
           timeout --signal=TERM --kill-after=120 330m node tools/eval-e2.js "${args[@]}"
       # Keeps the counts with the results they were used for.
       - name: Copy the token counts to the results

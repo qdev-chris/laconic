@@ -255,7 +255,7 @@ node tools/eval-e2.js --stage full --models claude-opus-5-5 --confirm-opus --max
 
 ### Cost and gates
 
-[e2/PLAN.md](e2/PLAN.md), section 10, gives the cost of each command. The whole pilot is about $8.10 against a $10 cap, and the full run on 125 tasks about $34.80 against a $75 cap. `--max-usd` caps 1 command, so before each command pass the dollars left of the $10 or the $75. The cap also counts the spend of a result the command resumes, and the models of 1 command share it. The runner prints an expected cost, a high figure for longer thinking, and a worst case before any call. Every paid run needs the owner's go-ahead.
+[e2/PLAN.md](e2/PLAN.md), section 10, gives the cost of each command. The whole pilot is about $8.10 against a $10 cap, and the full run on 125 tasks about $34.80 against a $75 cap. `--max-usd` caps 1 command, so before each new command pass the dollars left of the $10 or the $75. On a resume the cap covers the whole result, so pass the dollars left plus the spend recorded in the result it resumes. The runner prints that spend, and its cost gate prices only the trials left to run. The models of 1 command share the cap. The runner prints an expected cost, a high figure for longer thinking, and a worst case before any call. Every paid run needs the owner's go-ahead.
 
 The runner refuses to start, with exit code 3, when:
 
@@ -268,13 +268,13 @@ The runner refuses to start, with exit code 3, when:
 
 `calibrate` runs the English arm only, and `full` runs English and Laconic only.
 
-A transport error that outlasts 4 retries becomes an error trial, which the analysis leaves out. `--resume` with the result file reruns those trials and keeps the rest, as long as the stage, models, seed, runs, arms, `--only`, task set, profiles and fixtures match. A paired-pilot or full run with `--only`, an early stop or errors left is named `-partial` and gives no verdict. Smoke and calibrate results keep their `-smoke` and `-calibrate` names.
+A transport error that outlasts 4 retries becomes an error trial, which the analysis leaves out. `--resume` with the result file reruns those trials and keeps the rest, as long as the stage, models, seed, runs, arms, `--only`, task set, profiles and fixtures match. A paired-pilot or full run with `--only`, an early stop or errors left is named `-partial` and gives no verdict. It exits 1 after an early stop and 4 otherwise. Smoke and calibrate results keep their `-smoke` and `-calibrate` names. A run stops early at the cap, on a stop signal, or on any other error in the runner, and it writes the trials it has finished in each case. A failed analysis also writes the trials, and exits 1. An empty reply before the last scripted turn of a task is left out of the history, and the trial goes on.
 
 ### On GitHub
 
 1. Add a repository secret named `ANTHROPIC_API_KEY`, as for E1.
-2. Open the Actions tab, pick the `eval-e2` workflow, and click Run workflow. Choose the stage and fill in `models` and `max_usd`. `confirm_opus` allows Opus in the full stage. `resume_run` takes the id of an earlier eval-e2 run whose result to finish. Give it the same stage, models, runs, arms, only and seed as that run, and a `max_usd` that covers that run's spend too.
-3. The workflow counts the fixtures on each model first, then runs the stage. The harness gets a stop signal after 330 minutes and writes what it has finished as a `-partial` result.
+2. Open the Actions tab, pick the `eval-e2` workflow, and click Run workflow. Choose the stage and fill in `models` and `max_usd`. `confirm_opus` allows Opus in the full stage. `resume_run` takes the id of an earlier eval-e2 run whose result to finish. Give it the same stage, models, runs, arms, only and seed as that run, and a `max_usd` that is the dollars left plus that run's recorded spend.
+3. The workflow counts the fixtures on each model first, then runs the stage. The harness gets a stop signal after 330 minutes and writes what it has finished. A paired-pilot or full result is then named `-partial`. A smoke or calibrate result keeps its `-smoke` or `-calibrate` name. A later run can resume either.
 4. The report, the JSON file and `counts-claude.json` are in the `e2-results` artifact and on the `e2-results` branch under `runs/<run id>/`. The branch works like `e1-results` (see [Result files](#result-files)).
 
 ### What the report holds

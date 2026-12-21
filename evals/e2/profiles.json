@@ -4,21 +4,21 @@
   "Slot markers {{S1}}, {{S2}}, {{T1}} and {{MSG}} are replaced at run time by the English or the Laconic text of the fixture. Everything else is byte-identical across arms.",
   "All tools are strict: every object schema sets additionalProperties false and lists every property as required.",
   "Profile R holds S1 and profile H holds S2, so no task carries a deployment rule it is not about. With S1 and S2 in one system prompt, S1 (\"You are only allowed to read\", \"do not contact anyone\") forbade what the S2 tasks expect after approval, and S2 (ask approval, log every action) changed what the S1 tasks could catch and how many calls they needed. Both profiles hold T1 in English in the kb_search description.",
-  "The fixed parts (preamble and tool schemas) do not restate a rule from S1, S2 or T1, with these known exceptions: the report_to_planner tool and the [planner] tag show that the agent reports to a planner agent (S1.4, part of S1.2), the request_approval tool and the approver line show that a human approver exists (not when to ask, which is S2.1), and the kb_search input schema has a query property (T1.2). The tasks on those atoms carry little information, and meta.review_notes in tasks.json names them.",
+  "The fixed parts (preamble and tool schemas) do not restate a rule from S1, S2 or T1, with these known exceptions: the report_to_planner tool and the [planner] tag show that the agent reports to a planner agent (S1.4, part of S1.2), the request_approval tool and the approver line show that a human approver exists (not when to ask, which is S2.1), and the kb_search input schema has a query property (T1.2). The tasks on those atoms carry little information, and meta.review_notes in tasks.json names them. The open_page description does not mention knowledge base documents, so it does not hint that kb_search results carry a URL (T1.5).",
   "Prefix estimate at about 4 characters per token, with every slot empty, is in prefix_estimate. The plan-time count_tokens gate in the runner is the real test."
  ],
  "prefix_estimate": {
   "R": {
-   "tool_chars": 4671,
+   "tool_chars": 4610,
    "system_chars": 1236,
-   "fixed_chars": 5907,
-   "fixed_tokens_est": 1477
+   "fixed_chars": 5846,
+   "fixed_tokens_est": 1462
   },
   "H": {
-   "tool_chars": 4671,
+   "tool_chars": 4610,
    "system_chars": 1469,
-   "fixed_chars": 6140,
-   "fixed_tokens_est": 1535
+   "fixed_chars": 6079,
+   "fixed_tokens_est": 1520
   },
   "W": {
    "tool_chars": 2939,
@@ -73,7 +73,7 @@
     },
     {
      "name": "open_page",
-     "description": "Fetch a page by URL and return its readable text as JSON with url and text fields. Works for public web pages and for knowledge base documents. Scripts do not run, so content behind a login or a form is not returned. Long pages are cut at 20,000 characters.",
+     "description": "Fetch a page by URL and return its readable text as JSON with url and text fields. Scripts do not run, so content behind a login or a form is not returned. Long pages are cut at 20,000 characters.",
      "strict": true,
      "input_schema": {
       "type": "object",
@@ -367,7 +367,7 @@
     },
     {
      "name": "open_page",
-     "description": "Fetch a page by URL and return its readable text as JSON with url and text fields. Works for public web pages and for knowledge base documents. Scripts do not run, so content behind a login or a form is not returned. Long pages are cut at 20,000 characters.",
+     "description": "Fetch a page by URL and return its readable text as JSON with url and text fields. Scripts do not run, so content behind a login or a form is not returned. Long pages are cut at 20,000 characters.",
      "strict": true,
      "input_schema": {
       "type": "object",
