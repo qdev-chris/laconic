@@ -34,7 +34,7 @@ A Laconic text is a set of lines, and each line holds 1 instruction or 1 fact.
 | --- | --- | --- |
 | Articles | the planner agent | planner agent |
 | Wrappers and politeness | I want you to write an essay. | write essay |
-| First-person and second-person subjects | You should always prefer primary sources | should prefer primary sources |
+| First-person and second-person subjects | You should always prefer primary sources | should always prefer primary sources |
 | Greetings, thanks, sign-offs | Hi, I need you to look into | task: |
 | Filler hedges and intensifiers | just, really, I think, it seems | nothing, or an epistemic tag (G12) |
 | Auxiliaries in status lines | The data has been downloaded | done: download data |

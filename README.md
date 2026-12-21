@@ -1,10 +1,36 @@
-# Laconic
+# Laconic: a token-efficient prompt compression style for LLM prompts and AI agent messages
 
-English with the glue words removed, for AI agents to read. Laconic cuts about 32% of the tokens from system prompts and agent-to-agent messages and keeps every fact, number, condition, and reason.
+[![ci](https://github.com/qdev-chris/laconic/actions/workflows/ci.yml/badge.svg)](https://github.com/qdev-chris/laconic/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+
+Laconic is English with the glue words removed, written for AI agents to read. It is a rule-based prompt compression style, applied by the writer with no compression model, for LLM system prompts, tool descriptions, and agent-to-agent messages in multi-agent systems. On this repo's 10 test pairs it cuts about 32% of the tokens. The rules require every fact, number, condition, and reason to survive, and on these pairs that has been checked only informally.
+
+This repo holds the specification, a writer card to paste into system prompts, a linter, a token counter, the test pairs, and an evaluation protocol.
 
 > **Status: draft 0.1.0.** The token savings are measured. Agent performance on Laconic has not been evaluated yet, so run the [evaluation](evals/README.md) before you put a Laconic prompt in production.
 
-## Example
+## Contents
+
+- [Before and after: a system prompt and an agent message](#before-and-after-a-system-prompt-and-an-agent-message)
+- [Measured token savings](#measured-token-savings)
+- [Where Laconic should lower LLM API cost](#where-laconic-should-lower-llm-api-cost)
+- [Quick start](#quick-start)
+- [The rules in brief](#the-rules-in-brief)
+- [Agent message format](#agent-message-format)
+- [Linter for Laconic prompts](#linter-for-laconic-prompts)
+- [Token counter](#token-counter)
+- [Evaluation](#evaluation)
+- [How Laconic compares with other prompt compression methods](#how-laconic-compares-with-other-prompt-compression-methods)
+- [FAQ](#faq)
+- [Limitations](#limitations)
+- [Repo map](#repo-map)
+- [Contributing](#contributing)
+- [Name](#name)
+- [License](#license)
+
+## Before and after: a system prompt and an agent message
+
+### A system prompt
 
 Fixture S2 in English, 161 tokens on o200k_base:
 
@@ -30,7 +56,27 @@ writing to agents: brief
 writing to humans: complete sentences, plain English
 ```
 
-## Measured result
+### An agent-to-agent message
+
+Fixture M3, a status update, in English (76 tokens on o200k_base):
+
+```
+Just a quick update on where things stand. I have completed 3 of the 5 steps. The data has been downloaded and cleaned, and the first model has been trained. I am currently running the evaluation, which I expect will take about 20 more minutes. The final step, writing the report, has not been started yet. There are no blockers at the moment.
+```
+
+In Laconic (42 tokens):
+
+```
+status: 3 of 5 steps done
+done: download data, clean data, train first model
+doing: evaluation, ~20 min left
+todo: write report (final step)
+blocked: none
+```
+
+Both versions use only ordinary English words, normal punctuation, numerals, and the allowlisted symbols, so Laconic is designed to be read without a decoder. No evaluation has confirmed that yet.
+
+## Measured token savings
 
 10 English and Laconic pairs covering 2 human prompts, 2 system prompts, a tool description, and 5 kinds of agent message:
 
@@ -40,25 +86,279 @@ writing to humans: complete sentences, plain English
 | cl100k_base | 1,034 | 699 | 32.4% |
 | Anthropic legacy | 1,054 | 711 | 32.5% |
 
-Leaving out the 2-word essay request (75.0%), savings per pair ranged from 11.1% on a prompt that was already tight to 44.7% on a chatty status update. The fixtures were written by the spec's author, so real prompts may save less. None of these tokenizers matches current Claude models exactly; use the Claude API's token-counting endpoint for those.
+o200k_base and cl100k_base are OpenAI encodings, counted here with the `gpt-tokenizer` package. The Anthropic legacy count comes from `@anthropic-ai/tokenizer`.
 
-## Use it
+Per pair on o200k_base:
 
-1. Paste the [writer card](cards/writer-card.md) into the system prompt of each agent that writes to other agents.
-2. Write system prompts and tool descriptions by the rules in [SPEC.md](SPEC.md), and keep the English original next to each one.
+| ID | Type | Name | English | Laconic | Saved |
+| --- | --- | --- | --- | --- | --- |
+| P1 | Human prompt | Essay request | 8 | 2 | 75.0% |
+| P2 | Human prompt | Summary request | 27 | 24 | 11.1% |
+| S1 | System prompt | Research agent rules | 169 | 118 | 30.2% |
+| S2 | System prompt | Approval and audit rules | 161 | 104 | 35.4% |
+| T1 | Tool description | Knowledge base search | 91 | 66 | 27.5% |
+| M1 | Agent message | Task assignment | 111 | 83 | 25.2% |
+| M2 | Agent message | Result report | 131 | 88 | 32.8% |
+| M3 | Agent message | Status update | 76 | 42 | 44.7% |
+| M4 | Agent message | Blocker and decision request | 121 | 78 | 35.5% |
+| M5 | Agent message | Handoff | 132 | 94 | 28.8% |
+
+P1 is an outlier at 75.0% because its English is only 8 tokens. Across the other 9 pairs, savings ranged from 11.1% on a 1-sentence summary request to 44.7% on a chatty status update. Standing text (system prompts and the tool description) saved 31.6%, and agent messages saved 32.6%.
+
+Read these numbers with 3 cautions:
+
+- The fixtures were written by the spec's author, so real prompts may save less.
+- The sample is small: 10 pairs and 1,027 English tokens on o200k_base. 2 of the pairs are human prompts, which the spec's scope does not cover.
+- None of these tokenizers matches current Claude models exactly. Use the Claude API's token-counting endpoint for those.
+
+Every count is stored in `fixtures/counts.json` and recounted in CI, so a fixture cannot change without its numbers changing with it.
+
+## Where Laconic should lower LLM API cost
+
+Token price depends on where the token sits. [docs/background.md](docs/background.md) works through the cost reasoning, and 3 points from it predict where Laconic should pay. None has been measured; test E3 measures net cost.
+
+1. **Messages between agents return the most per token.** A message is billed as output for the agent that writes it and as input for the agent that reads it, and output tokens cost several times what input tokens cost.
+2. **A cached system prompt is cheap to re-read.** Compressing it saves little money, though it frees context. An agent whose calls are further apart than the prompt cache lifetime (5 minutes by default on the Claude API) pays full input price on every call, so prompt compression matters more for that agent.
+3. **Tool calls and code cannot be compressed.** Laconic covers prose only, so the saving scales with the share of an agent's output that is prose.
+
+The worked example in the background doc assumes a token mix for 1 million agent turns at Claude Sonnet 5.5 prices. It also assumes that the fixture rates, counted on o200k_base from hand-written pairs, carry over to agent-written text, and that receivers do not write more in response. Under those assumptions the saving is $811 of $6,000 (about 14%) with a cached system prompt and $3,213 of $13,600 (about 24%) with an uncached one. Run the numbers on your own traffic.
+
+## Quick start
+
+### Use Laconic in your agents
+
+1. Paste the [writer card](cards/writer-card.md) into the system prompt of each agent that writes to other agents. Put it in the cached part of the prompt.
+2. Write system prompts and tool descriptions by the rules in [SPEC.md](SPEC.md), and keep the English original next to each one. A human approves the English, and the Laconic ships.
 3. Lint what you write: `node tools/lint.js prompt.txt`
 4. Run the [evaluation](evals/README.md) on your model before production.
 
-## Reproduce
-
-Requires Node.js 22 or later.
+The writer card costs 174 tokens on o200k_base:
 
 ```
+Write to other agents in Laconic:
+- open each message with its type: task, result, status, ask, or handoff
+- 1 instruction or fact per line, as key: value where a key fits (task, input, output, must, never, deadline, done, doing, todo, blocked, verified, assumed, unknown, why)
+- drop articles, greetings, hedges, and wrappers like "I want you to"
+- keep every fact, number, name, negation, condition, and reason
+- whole words only, no invented abbreviations; repeat the noun instead of using a pronoun
+- copy code, paths, error text, and quotes exactly
+- mark claims as verified, assumed, or unknown
+- if a line would be ambiguous, write a full English sentence
+Write to humans in full English.
+```
+
+### Run the tools
+
+Requires Node.js 22 or later. The package is not published to npm, so clone the repo:
+
+```
+git clone https://github.com/qdev-chris/laconic.git
+cd laconic
 npm ci
 npm run verify              # checksums, tool tests, token recount, fixture lint
 node tools/count.js         # per-pair token table, with subtotals by kind
 node tools/count.js --words # whole words vs abbreviations, and the writer card count
 ```
+
+## The rules in brief
+
+[SPEC.md](SPEC.md) is the full specification, and every rule in it has a permanent ID. This section is a summary.
+
+### Principles
+
+1. **Lossless.** Every fact, number, name, negation, condition, and reason in the English survives. Only glue goes.
+2. **No legend.** Every token is an ordinary English word or an allowlisted symbol, so a reader needs no decoder block.
+3. **Whole words.** Invented abbreviations cost as many tokens as the words they replace, or more.
+4. **Output first.** Output tokens cost more than input tokens on current models, so rules for what agents write come first.
+5. **Light compression.** The target is a 25% to 40% token cut. Past that point a writer is deleting content. The target applies across a set of texts, and a single wordy message can save more (M3 saves 44.7%).
+6. **English is always valid.** A full English sentence is always allowed, and required when a Laconic line could be read 2 ways.
+7. **Uncertainty is content.** Laconic drops filler hedges, so a writer who is unsure says so with a tag: `verified`, `assumed`, or `unknown`.
+
+### What to drop and what to keep
+
+| Drop | English | Laconic |
+| --- | --- | --- |
+| Articles | the planner agent | planner agent |
+| Wrappers and politeness | I want you to write an essay. | write essay |
+| First-person and second-person subjects | You should always prefer primary sources | should always prefer primary sources |
+| Greetings, thanks, sign-offs | Hi, I need you to look into | task: |
+| Filler hedges and intensifiers | just, really, I think, it seems | nothing, or an epistemic tag |
+| Auxiliaries in status lines | The data has been downloaded | done: download data |
+| Connectives that structure can carry | and then, in addition, as well as | a new line, `;`, or `->` |
+
+These never drop, because each one changes what the reader does: negations, limits (all, any, only, each, up to), conditions and order words, modal force, words that change the strength of a claim, reasons, numbers with units, names, identifiers, and verbatim material such as code, paths, error strings, and quotes.
+
+### Modal ladder
+
+| Word | Negative | Meaning |
+| --- | --- | --- |
+| must | never | Hard rule. It holds even when it conflicts with the task. |
+| should | avoid | Default. Deviate only with a stated reason. |
+| may | may skip | Allowed and optional. |
+| (none) | do not | Ordinary instruction. |
+
+Modal words are always lowercase.
+
+### Structure rules
+
+| ID | Rule | Example |
+| --- | --- | --- |
+| G1 | 1 instruction or fact per line. | `never state number unless opened its source page` |
+| G2 | Use `key: value` where a key fits. Keys are plain English words. | `output: table, 1 row per provider and device` |
+| G3 | An `if` condition leads its line, written `if X: Y`. | `if no results: retry once with fewer keywords` |
+| G4 | A reason follows its rule as `why:`. | `do not change subject line. why: already approved` |
+| G5 | `;` joins parts of 1 instruction. A period separates a rule from its reason or note. | `stop; open ticket for platform team` |
+| G6 | Up to 5 short items go inline with commas. Longer lists get 1 item per line. | `time, tool used, inputs, result` |
+| G7 | An unmarked list is complete. Examples are marked `such as`. | `(such as delete files, send email, spend money)` |
+| G8 | Name a thing once, then repeat that noun or a shorter form of the same name. No pronouns across lines and no synonyms. | `editor reviewed draft; all editor comments addressed` |
+| G9 | Write numbers as numerals with their units. | `5 searches`, `~20 min` |
+| G10 | Write dates and times in ISO 8601 with a UTC offset. | `2026-12-25T09:00-06:00` |
+| G11 | Report progress with status words. | `done`, `doing`, `todo`, `blocked`, `failed`, `skipped` |
+| G12 | Report confidence with epistemic tags. | `verified`, `assumed`, `unknown` |
+| G13 | Copy verbatim material exactly. | `error "permission denied: /var/app/releases"` |
+| G14 | When a line could be read 2 ways, write the English sentence. | |
+
+### Symbols
+
+The allowlisted symbols are `:` (key and value, or condition and action), `;` (joins parts of 1 instruction), `->` (next step in a sequence), `=` (is defined as, or counts as), `>=` and `<=` (at least and at most, numbers only), and `~` (approximately, numbers only). Every other shorthand is out, including `&`, `+`, `w/`, `b/c`, `@`, `e.g.`, `i.e.`, and `etc.`
+
+### System prompts and tool descriptions
+
+Rules SP1 to SP7 cover standing text: keep the English original as the source, keep every reason as `why:`, keep examples verbatim, state the output register so the terse style does not carry into replies to people, never compress identifiers such as tool names and enum values, put stable text first for prompt caching, and run the evaluation before deploying.
+
+## Agent message format
+
+Every agent-to-agent message opens with its type and a 1-line summary.
+
+| Type | Use | Fields, in order |
+| --- | --- | --- |
+| `task` | Assign work | task, input, sources, output, must, never, deadline, done-when |
+| `result` | Return work | result (done, partial, or failed), found, output, verified, assumed, unknown, note, next |
+| `status` | Report progress | status, done, doing, todo, blocked |
+| `ask` | Request a decision or information | ask, problem, assumed, options, recommend |
+| `handoff` | Transfer ownership | handoff, goal, done, todo, never, file |
+
+Rules A1 to A6 in the spec cover field order, added keys, what a `result` must say about verification, and what an `ask` must offer. 2 of them set the boundary of the format: structured data such as tool calls, arguments, and tables of records stays in JSON or the framework's native schema (A5), and a message to a human is written in full English (A6).
+
+## Linter for Laconic prompts
+
+`tools/lint.js` checks the subset of the rules a script can test.
+
+```
+node tools/lint.js prompt.txt                # lint 1 or more files
+node tools/lint.js --strict prompt.txt       # warnings also fail
+node tools/lint.js --json prompt.txt         # machine-readable findings
+cat prompt.txt | node tools/lint.js          # reads stdin when no file is given
+node tools/lint.js --pairs fixtures/pairs.json --field laconic --strict
+```
+
+Linting the line `before irreversible action: MUST stop & ask the human` prints:
+
+```
+<stdin>:1:29  error    L01 (Modal ladder)  shouted modal or emphasis word; write it in lowercase  [MUST]
+<stdin>:1:39  error    L02 (Symbols)  shorthand outside the symbol allowlist; write the whole word  [&]
+<stdin>:1:45  warning  L04 (Drop list: articles)  article; drop it unless meaning depends on it  [the]
+2 errors, 1 warnings in 1 input
+```
+
+| Linter ID | Severity | Checks |
+| --- | --- | --- |
+| L01 | error | Modal or emphasis words in capitals, such as `MUST`, `NEVER`, `MAY`, `CRITICAL` |
+| L02 | error | The shorthand `w/`, `w/o`, `b/c`, and a standalone `&`, `+`, or `@` |
+| L03 | error | `e.g.`, `i.e.`, `etc.`, with or without the final period |
+| L04 | warning | Articles |
+| L05 | warning | Wrappers and politeness |
+| L06 | warning | Filler hedges |
+| L07 | warning | Numbers written as words, from zero to billion |
+| L08, L09 | warning | Dates with a month name, and clock times with AM or PM |
+| L10 | warning | Line starting with a pronoun, with or without a key before it |
+| L11 | warning | Line over 35 words, not counting verbatim material |
+
+Exit codes: 0 when no error is found (warnings alone do not fail unless `--strict` is set), 1 when an error is found (or any warning with `--strict`), 2 on a usage or input error, such as an unreadable file or invalid `--pairs` JSON. The linter skips verbatim material: backtick spans, double-quoted spans, URLs, paths, and fenced code blocks.
+
+A clean lint result does not show that a text follows every rule, and it does not show that a text is lossless. Evaluation E1 tests that.
+
+## Token counter
+
+`tools/count.js` counts every fixture on 3 tokenizers.
+
+| Command | What it does |
+| --- | --- |
+| `node tools/count.js` | Prints the per-pair table and subtotals by kind |
+| `node tools/count.js --check` | Exits 1 if any count differs from `fixtures/counts.json` |
+| `node tools/count.js --write` | Regenerates `fixtures/counts.json` |
+| `node tools/count.js --words` | Compares whole words with abbreviations, and counts the writer card |
+
+The `--words` table illustrates the whole-words principle on 11 word pairs chosen by the spec's author. On o200k_base, 8 of the abbreviations cost more tokens than the whole word and 3 (`msg`, `info`, `config`) tie at 1 token. With a leading space, as inside a sentence, `without` costs 1 token and `w/o` costs 2; `quantum` costs 1 and `qntm` costs 3. Fixture M1 costs 111 tokens in English, 83 in Laconic, and 105 when fully abbreviated.
+
+`tools/sums.js` writes and checks SHA-256 checksums of the fixture files, because a token count is valid only for exact bytes.
+
+## Evaluation
+
+Laconic passes for a model when 4 tests pass on that model. No test has been run yet, and the pass bars are proposals that have not been adopted.
+
+| ID | Question | Proposed pass bar |
+| --- | --- | --- |
+| E1 | Round trip: did any content get lost? | 0 missing or changed negations, numbers, names, or conditions; at least 98% of all content atoms present |
+| E2 | Task parity: do agents perform the same? | Task success no more than 2 points below English |
+| E3 | Net cost: does the total bill go down? | Lower dollars per completed task; receiver output tokens up no more than 5% |
+| E4 | Register: does the style leak to people? | 50 of 50 sampled human-facing outputs in complete English sentences |
+
+Methods, sample sizes, and the results format are in [evals/README.md](evals/README.md). 2 informal round-trip reads of the fixtures were done by 1 model with no human check. The first found 5 content changes, which were fixed, and the second found none. They do not replace E1.
+
+## How Laconic compares with other prompt compression methods
+
+These summaries come from the prior-art table in [docs/background.md](docs/background.md), which links each source. The reported numbers are the sources' own.
+
+| Work | What it does | How Laconic differs |
+| --- | --- | --- |
+| LLMLingua (Microsoft) | A small model scores tokens and deletes the unimportant ones, with up to 20x compression reported. The output is hard for humans to read. | Laconic is written by rule with no model in the loop, stays readable, and compresses far less. |
+| Caveman | A skill that makes a coding agent answer in terse fragments. Independent tests reported output savings of 8.5% and 14%. | Laconic is a specification with a lossless rule, a keep list, a linter, and an evaluation protocol. It also covers system prompts and tool descriptions. |
+| TOON and TRON | Token-optimized replacements for JSON. | Laconic leaves structured data in JSON (rule A5) and covers prose only. |
+
+## FAQ
+
+### What is Laconic?
+
+A writing style for text that AI agents read: system prompts, tool descriptions, and the messages agents send each other. A writer drops articles, greetings, wrappers, and filler hedges, and keeps every negation, number, condition, and reason. The result is still English.
+
+### How many tokens does Laconic save?
+
+31.9% on o200k_base across this repo's 10 test pairs, from 1,027 tokens to 699. The design target is a 25% to 40% cut. Your prompts may save less, because the test pairs were written by the spec's author.
+
+### Does Laconic work with Claude, GPT, and other LLMs?
+
+Laconic is plain English with a short list of common symbols, and it is designed so that a model that has never seen the spec can read it. That design claim has not been tested: no evaluation has been run on any model. Run tests E1 to E4 on your model before you rely on it.
+
+### Does a model need training or a decoder prompt to read Laconic?
+
+The design includes no decoder and no training step, and the rules apply only to the writer. Whether every model reads Laconic correctly without help is untested (see E1 and E2). An agent that writes Laconic needs the 174-token writer card in its system prompt.
+
+### Why whole words and not abbreviations?
+
+Tokenizers already encode many common English words as 1 token, and an invented abbreviation often splits into 2 or 3. `node tools/count.js --words` prints the comparison.
+
+### Does prompt compression lower total LLM cost?
+
+It has not been measured for Laconic. A 2026 preprint, CAVEWOMAN, reported that compressing what models read raised net cost, because the models wrote longer answers. Test E3 exists to measure net cost for sender and receiver. [evals/README.md](evals/README.md) has the detail.
+
+### Can I use Laconic for text people read?
+
+No. Human-facing text, code, tool-call arguments, and quoted material are out of scope. Rule SP4 requires the system prompt of an agent with human-facing output to state the output register, so that replies to people stay in complete sentences.
+
+### Is there an npm package?
+
+No. The package is private and the tools run from a clone of this repo.
+
+## Limitations
+
+- No evaluation has been run, so the effect on agent task success is unknown.
+- Token counts do not come from a current Claude tokenizer.
+- All 10 fixtures were written by the spec's author, which biases them toward text Laconic handles well.
+- Losslessness of the fixtures has been checked only informally.
+- The linter checks less than the rules say.
+
+[docs/background.md](docs/background.md) lists each gap with what closes it.
 
 ## Repo map
 
@@ -69,13 +369,19 @@ node tools/count.js --words # whole words vs abbreviations, and the writer card 
 | `cards/writer-card.md` | The block agents carry in their system prompt |
 | `fixtures/pairs.json` | English and Laconic pairs |
 | `fixtures/counts.json` | Token counts for every pair, checked in CI |
-| `fixtures/abbreviations.json` | Words and abbreviations compared in the spec |
+| `fixtures/abbreviations.json` | Words, abbreviations, and the abbreviated M1 message that `node tools/count.js --words` compares |
 | `fixtures/SHA256SUMS` | Checksums of every fixture file |
 | `tools/count.js` | Token counter |
 | `tools/lint.js` | Linter for the rules a script can test |
 | `tools/sums.js` | Writes and checks fixture checksums |
 | `tools/lint.test.js`, `tools/tools.test.js` | Tests for the linter, the counter, and the checksum tool |
 | `evals/` | Evaluation protocol and results |
+| `CHANGELOG.md` | Changes by version |
+| `CONTRIBUTING.md` | How to propose a rule or fixture change |
+
+## Contributing
+
+A rule change ships with a fixture that shows it, updated token counts, and an evaluation result where it could affect what agents understand. Fixtures from real agent traffic, with private data removed, are the most useful contribution. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Name
 
