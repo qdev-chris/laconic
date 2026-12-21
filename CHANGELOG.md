@@ -32,4 +32,6 @@ Evaluation tooling:
 
 - `tools/eval-e1.js` runs evaluation E1 (round trip) against the Claude API: a model that is shown no part of the spec expands each Laconic fixture, a judge model lists the content atoms of the English original and marks each present, changed, or missing, and the script applies the proposed pass bar. It has a spending cap and a dry run.
 - `.github/workflows/eval-e1.yml` runs it by hand from the Actions tab, with the API key held as a repository secret.
-- 37 tests for the harness run against a stand-in client. No evaluation result is recorded yet.
+- 47 tests for the harness run against a stand-in client.
+- The first E1 run, of 2026-12-21, is in `evals/results/` with a second read of its judgments. Both models met the proposed bar by the judge's count. The second read found that the judge had not tested modal strength and had misstated 4 of 102 atoms. The human check is still open.
+- After that run the harness records each atom's strength and source quote, checks the atoms against the original by code, has the judge say whether each atom's strength was kept, and lists statements the expansion added. Modal changes and possible additions are reported and are not part of the proposed pass bar. The judge now marks a rule stated at another strength as present with a modal change, where the first run counted it as changed, and the report shows the result under both readings.
