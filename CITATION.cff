@@ -1,0 +1,28 @@
+# date-released is left out on purpose: version 0.1.0 has not been tagged or released yet.
+# Add it when the release is tagged.
+cff-version: 1.2.0
+message: "If you use Laconic, please cite it with the metadata in this file."
+title: "Laconic"
+type: software
+authors:
+  - name: "Q Dev, Inc."
+version: 0.1.0
+license: Apache-2.0
+repository-code: "https://github.com/qdev-chris/laconic"
+abstract: >-
+  Laconic is a rule-based prompt compression style for AI agents: English with the
+  glue words removed, for system prompts, tool descriptions, and agent-to-agent
+  messages. On the repo's 10 test pairs it cuts about 32% of the tokens, and the
+  evaluation of whether agents lose content or perform worse is in progress.
+keywords:
+  - agent-communication
+  - ai-agents
+  - llm
+  - multi-agent-systems
+  - prompt-compression
+  - prompt-engineering
+  - system-prompts
+  - linter
+  - llm-cost
+  - specification
+  - token-optimization

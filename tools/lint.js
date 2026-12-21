@@ -133,29 +133,29 @@ function finding(rule, lineIndex, col, match) {
   };
 }
 
-function usage(out = console.error) {
+function usage(out = console.error, prog = 'node tools/lint.js') {
   out([
-    'usage: node tools/lint.js [--json] [--strict] [file ...]',
-    '       node tools/lint.js --pairs fixtures/pairs.json [--field laconic] [--strict]',
+    `usage: ${prog} [--json] [--strict] [file ...]`,
+    `       ${prog} --pairs fixtures/pairs.json [--field laconic] [--strict]`,
     'Reads stdin when no file is given.',
   ].join('\n'));
 }
 
-function main() {
+// args: the command-line arguments after the program name. prog: the name usage lines show.
+function main(args = process.argv.slice(2), prog = undefined) {
   const opts = { json: false, strict: false, pairs: null, field: 'laconic', files: [] };
-  const args = process.argv.slice(2);
   for (let i = 0; i < args.length; i++) {
     const a = args[i];
     if (a === '--json') opts.json = true;
     else if (a === '--strict') opts.strict = true;
     else if (a === '--pairs') opts.pairs = args[++i];
     else if (a === '--field') opts.field = args[++i];
-    else if (a === '-h' || a === '--help') { usage(console.log); process.exit(0); }
-    else if (a.startsWith('-')) { usage(); process.exit(2); }
+    else if (a === '-h' || a === '--help') { usage(console.log, prog); process.exit(0); }
+    else if (a.startsWith('-')) { usage(undefined, prog); process.exit(2); }
     else opts.files.push(a);
   }
-  if (opts.pairs === undefined || opts.field === undefined) { usage(); process.exit(2); }
-  if (opts.pairs !== null && (opts.pairs === '' || opts.files.length)) { usage(); process.exit(2); }
+  if (opts.pairs === undefined || opts.field === undefined) { usage(undefined, prog); process.exit(2); }
+  if (opts.pairs !== null && (opts.pairs === '' || opts.files.length)) { usage(undefined, prog); process.exit(2); }
 
   const inputs = [];
   const read = (f) => {
@@ -197,6 +197,6 @@ function main() {
   process.exit(errors > 0 || (opts.strict && warnings > 0) ? 1 : 0);
 }
 
-module.exports = { lintText, RULES, LONG_LINE_WORDS };
+module.exports = { lintText, RULES, LONG_LINE_WORDS, main };
 
 if (require.main === module) main();

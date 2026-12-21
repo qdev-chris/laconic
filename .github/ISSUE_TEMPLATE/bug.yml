@@ -1,0 +1,54 @@
+name: Bug in a tool
+description: Report a bug in the linter, the token counter, the checksum tool, the E1 harness, or the command-line entry.
+title: "Bug: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: tool
+    attributes:
+      label: Tool
+      options:
+        - tools/lint.js (linter)
+        - tools/count.js (token counter)
+        - tools/sums.js (checksums)
+        - tools/eval-e1.js (E1 harness)
+        - tools/cli.js (npx github:qdev-chris/laconic)
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command
+      description: The exact command you ran, and the input if it is short. Remove anything private.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected
+      description: What you expected the tool to do, with the rule ID from SPEC.md if a rule says so.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual
+      description: What the tool did, with its full output and exit code.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: node
+    attributes:
+      label: Node.js version
+      description: The output of `node --version`. The tools need Node.js 22 or later.
+      placeholder: v22.12.0
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Laconic version or commit
+      description: The output of `npx github:qdev-chris/laconic version`, or `git rev-parse HEAD` in a clone.

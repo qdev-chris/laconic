@@ -1,0 +1,103 @@
+name: Evaluation result
+description: Report a run of evaluation E1, or of E2 to E4, on a model.
+title: "Eval: "
+labels: ["eval"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        [evals/README.md](https://github.com/qdev-chris/laconic/blob/main/evals/README.md) has the protocol and the steps for E1. A result is provisional until a person has done the human check. To add the result files to the repo, open a pull request as well.
+  - type: dropdown
+    id: evaluation
+    attributes:
+      label: Evaluation
+      options:
+        - E1 (round trip)
+        - E2 (task parity)
+        - E3 (net cost)
+        - E4 (register)
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model under test
+      description: The model ID as the harness took it, such as `bedrock:<model-id>` for a model on Amazon Bedrock.
+    validations:
+      required: true
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Provider
+      options:
+        - Claude API
+        - Amazon Bedrock
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: commit
+    attributes:
+      label: Harness commit
+      description: The commit of this repo that ran the evaluation (`git rev-parse HEAD`).
+    validations:
+      required: true
+  - type: input
+    id: runs
+    attributes:
+      label: Runs
+      description: Expansions per fixture, per model (`--runs`).
+      placeholder: "5"
+    validations:
+      required: true
+  - type: input
+    id: atoms
+    attributes:
+      label: Atoms file
+      description: The file given to `--atoms`, or "none" if the judge wrote the lists.
+      placeholder: fixtures/atoms.json
+    validations:
+      required: true
+  - type: input
+    id: judge
+    attributes:
+      label: Judge model
+    validations:
+      required: true
+  - type: input
+    id: cost
+    attributes:
+      label: Cost
+      description: The estimated spend in US dollars from the report, and any price you supplied with `--price`.
+    validations:
+      required: true
+  - type: input
+    id: run-link
+    attributes:
+      label: Run link
+      description: A link to the GitHub Actions run, if the workflow ran it.
+  - type: input
+    id: result-file
+    attributes:
+      label: Result file
+      description: The name of the report and JSON file, or their path on the e1-results branch.
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Result
+      description: Pass or fail by the proposed bar, the critical failures, and anything the report flagged.
+    validations:
+      required: true
+  - type: dropdown
+    id: human-check
+    attributes:
+      label: Human check
+      description: Has a person filled in the Human column of the report?
+      options:
+        - Not done
+        - Partly done
+        - Done
+    validations:
+      required: true

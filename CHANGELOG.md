@@ -69,3 +69,16 @@ Evaluation tooling:
   - The `eval-e1` workflow has `aws_region` and `prices` inputs. A first step decides whether a model is on Bedrock by the harness's rule, an id that starts with `bedrock:` in lower case after leading white space is dropped. When one is, the workflow checks for the `AWS_ROLE_ARN` repository variable and the region, then assumes that role through GitHub OIDC with `aws-actions/configure-aws-credentials@v6`. The credentials go to the harness step only, as step outputs, and the push step unsets every `AWS_` variable. The job has `id-token: write`.
   - `evals/README.md` has a section on models on Amazon Bedrock, with example IAM trust and permission policies.
   - None of this has been run against Bedrock yet. The tests use stand-in clients.
+
+Contributor setup and the `npx` command:
+
+- Issue forms in `.github/ISSUE_TEMPLATE/` for rule proposals, fixtures from real traffic, evaluation results, and bugs. They apply the labels `rule-proposal`, `fixture`, `eval`, and `bug`. Blank issues stay open, and the config has no contact links.
+- A pull request template with the checklist from `CONTRIBUTING.md`.
+- `CODE_OF_CONDUCT.md`: the Contributor Covenant 2.1, copied from `content/version/2/1/code_of_conduct.md` in the `EthicalSource/contributor_covenant` repository at commit `8d00b9180c88cc0ea63ee291c3a10b96d0f05c31` (source: https://raw.githubusercontent.com/EthicalSource/contributor_covenant/release/content/version/2/1/code_of_conduct.md). The site's front matter is left out. The only change to the text is the reporting contact, info@quantumdev.io.
+- `SECURITY.md`: report vulnerabilities by email to info@quantumdev.io, and not in a public issue.
+- `CITATION.cff` in CFF 1.2.0, with no release date until 0.1.0 is tagged.
+- `GOOD_FIRST_ISSUES.md`: 9 starter tasks, each with the file and line that names its gap. `README.md` and `CONTRIBUTING.md` link it, the forms, and the code of conduct.
+- `tools/cli.js` is installed as the command `laconic-spec`, with the subcommands `lint`, `count`, `help`, and `version`. `lint` and `count` pass their arguments to `tools/lint.js` and `tools/count.js` unchanged and keep their exit codes. `npx github:qdev-chris/laconic lint <file>` works now. `npx laconic-spec lint <file>` will work after the first npm release, which has not happened.
+- `tools/count.js` counts any file: `node tools/count.js <file> ...`, and `-` reads stdin. Its fixture modes exit 2 with a message when `fixtures/pairs.json` is missing, as in an installed package. `tools/lint.js` and `tools/count.js` export their `main`.
+- `package.json` has `bin` and a `files` allowlist, and is no longer private. The package has no `dependencies`, so `npx` installs only the package itself. The 2 tokenizer packages are optional peer dependencies (and devDependencies in a clone); `count` exits 2 with an install command when they are missing. The linter loads no package. `@anthropic-ai/sdk` and `@aws-sdk/client-bedrock-runtime` stay devDependencies.
+- `tools/cli.test.js` tests the command-line entry and the package fields that `npx` relies on.

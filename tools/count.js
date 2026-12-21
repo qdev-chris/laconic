@@ -7,22 +7,44 @@
 //   node tools/count.js --check    exit 1 if any count differs from fixtures/counts.json
 //   node tools/count.js --write    regenerate fixtures/counts.json
 //   node tools/count.js --words    print the whole-word vs abbreviation comparison and the writer card count
+//   node tools/count.js FILE ...   print the token count of each file on 3 tokenizers; - reads stdin
+//
+// Exit codes: 0 done, 1 counts differ (--check) or a fixture file is broken, 2 usage or input error.
+// The fixture modes need a clone of the repo. Counting a file works from an installed package too.
 //
 // None of these tokenizers is a current Claude tokenizer. For exact counts on a
 // Claude model, use the token-counting endpoint of the Claude API.
 
 const fs = require('fs');
 const path = require('path');
-const o200k = require('gpt-tokenizer/encoding/o200k_base');
-const cl100k = require('gpt-tokenizer/encoding/cl100k_base');
-const { countTokens: anthropicLegacy } = require('@anthropic-ai/tokenizer');
+// The tokenizer packages are optional peer dependencies, so `npx laconic-spec lint` installs
+// nothing extra. A clone gets them from devDependencies. Without them, count exits 2 with a hint.
+const TOKENIZER_PACKAGES = ['gpt-tokenizer@4.1.2', '@anthropic-ai/tokenizer@0.0.4'];
+let o200k;
+let cl100k;
+let anthropicLegacy;
+let missingTokenizers = false;
+try {
+  o200k = require('gpt-tokenizer/encoding/o200k_base');
+  cl100k = require('gpt-tokenizer/encoding/cl100k_base');
+  ({ countTokens: anthropicLegacy } = require('@anthropic-ai/tokenizer'));
+} catch (e) {
+  if (e.code !== 'MODULE_NOT_FOUND') throw e;
+  missingTokenizers = true;
+}
 
 const ROOT = path.join(__dirname, '..');
 const PAIRS = path.join(ROOT, 'fixtures', 'pairs.json');
 const COUNTS = path.join(ROOT, 'fixtures', 'counts.json');
 const WORDS = path.join(ROOT, 'fixtures', 'abbreviations.json');
 const CARD = path.join(ROOT, 'cards', 'writer-card.md');
-const USAGE = 'usage: node tools/count.js [--check | --write | --words]';
+const MODES = ['--check', '--write', '--words'];
+const usage = (prog = 'node tools/count.js') => [
+  `usage: ${prog} [--check | --write | --words]`,
+  `       ${prog} FILE ...`,
+  'With no argument, prints the token counts of the repo fixtures. With files, prints the token',
+  'count of each file. - reads stdin. None of the 3 tokenizers is a current Claude tokenizer.',
+].join('\n');
 
 const TOKENIZERS = {
   o200k_base: (s) => o200k.encode(s).length,
@@ -175,10 +197,52 @@ function words() {
   for (const n of names) console.log(`${n}: ${TOKENIZERS[n](block[1])}`);
 }
 
-function main() {
-  const arg = process.argv[2];
-  if (process.argv.length > 3 || (arg && !['--check', '--write', '--words'].includes(arg))) {
-    console.error(USAGE);
+// Prints the token count of each file on every tokenizer.
+function files(list) {
+  const names = Object.keys(TOKENIZERS);
+  const rows = list.map((f) => {
+    let text;
+    try { text = fs.readFileSync(f === '-' ? 0 : f, 'utf8'); } catch (e) {
+      console.error(`cannot read ${f}: ${e.code || e.message}`);
+      process.exit(2);
+    }
+    return [f === '-' ? '<stdin>' : f, ...names.map((n) => TOKENIZERS[n](text))];
+  });
+  console.log(`| File | ${names.join(' | ')} |`);
+  console.log(`| --- | ${names.map(() => '---').join(' | ')} |`);
+  for (const row of rows) console.log(`| ${row.join(' | ')} |`);
+}
+
+// args: the command-line arguments after the program name. prog: the name usage lines show.
+function main(args = process.argv.slice(2), prog = undefined) {
+  if (args.some((a) => a === '-h' || a === '--help')) {
+    console.log(usage(prog));
+    return;
+  }
+  const modes = args.filter((a) => MODES.includes(a));
+  const list = args.filter((a) => a === '-' || !a.startsWith('-'));
+  const unknown = args.filter((a) => a !== '-' && a.startsWith('-') && !MODES.includes(a));
+  if (unknown.length || modes.length > 1 || (modes.length && args.length > 1)) {
+    console.error(usage(prog));
+    process.exit(2);
+  }
+  if (missingTokenizers) {
+    const pkgs = TOKENIZER_PACKAGES.join(' ');
+    console.error(
+      [
+        'count needs 2 tokenizer packages, which are not installed.',
+        `In a project or a global install, add them: npm install ${pkgs}`,
+        'With npx, name them so npx installs them beside this package:',
+        `  npx -p laconic-spec ${TOKENIZER_PACKAGES.map((p) => `-p ${p}`).join(' ')} laconic-spec count FILE`,
+        '(before the first npm release, use -p github:qdev-chris/laconic for the first -p)',
+      ].join('\n'),
+    );
+    process.exit(2);
+  }
+  if (list.length) return files(list);
+  const arg = modes[0];
+  if (!fs.existsSync(PAIRS)) {
+    console.error('fixtures/pairs.json not found. The fixture modes run in a clone of the repo. To count a file, pass its path.');
     process.exit(2);
   }
   try {
@@ -197,6 +261,6 @@ function main() {
   }
 }
 
-module.exports = { compare };
+module.exports = { compare, main };
 
 if (require.main === module) main();
