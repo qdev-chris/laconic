@@ -54,6 +54,7 @@ Evaluation tooling:
 - Changes after the 5-expansion E1 runs of 2026-12-21, approved by the spec owner:
   - M3: the Laconic line `todo: write report (final step)` became `todo: write report (final step, not started)`, in the E1 set and in M3-0 and M3-a. The English says the report "has not been started yet", and the old line lost that negation. The "not started" atom stays.
   - P2: the Laconic line `must: include 3 main risks` became `include 3 main risks`. "make sure you include" is an ordinary instruction, so the atom stays at no strength and the fixture no longer adds a must.
+  - Modal ladder (SPEC.md section 3.3): emphasis such as make sure, be sure to, remember to, and don't forget becomes an ordinary instruction. `must` is kept for a rule that holds against the task or a later request.
   - S1: the atom "You are only allowed to read." changed from may to no strength. The sentence limits what the reader does and grants no optional permission. The fixture's `read only` already carries the limit.
   - The fixture total moved from 699 to 700 Laconic tokens on o200k_base (31.9% to 31.8%). `fixtures/atoms.json` records the new checksums of both fixture files and a note on these changes.
   - `fixtures/variants.json` holds M3-0 and M3-a only. M3-a is held as a candidate for a later retest. The M4 and M5 candidates were removed, because the losses they targeted did not occur in 15 expansions of either control.
