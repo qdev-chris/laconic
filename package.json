@@ -8,7 +8,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test --test-reporter=spec tools/lint.test.js tools/tools.test.js",
+    "test": "node --test --test-reporter=spec tools/lint.test.js tools/tools.test.js tools/eval-e1.test.js",
     "lint": "node tools/lint.js",
     "lint:fixtures": "node tools/lint.js --pairs fixtures/pairs.json --field laconic --strict",
     "count": "node tools/count.js",
@@ -16,9 +16,11 @@
     "counts:write": "node tools/count.js --write",
     "sums:check": "node tools/sums.js --check",
     "sums:write": "node tools/sums.js --write",
+    "eval:e1": "node tools/eval-e1.js",
     "verify": "npm run sums:check && npm test && npm run counts:check && npm run lint:fixtures"
   },
   "devDependencies": {
+    "@anthropic-ai/sdk": "1.23.0",
     "@anthropic-ai/tokenizer": "0.0.4",
     "gpt-tokenizer": "4.1.2"
   }
