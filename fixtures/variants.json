@@ -6,60 +6,15 @@
     "name": "Status update, as in the E1 set",
     "tests": "Control: the fixture unchanged, run under the same prompt, judge, and number of expansions as M3-a.",
     "english": "Just a quick update on where things stand. I have completed 3 of the 5 steps. The data has been downloaded and cleaned, and the first model has been trained. I am currently running the evaluation, which I expect will take about 20 more minutes. The final step, writing the report, has not been started yet. There are no blockers at the moment.",
-    "laconic": "status: 3 of 5 steps done\ndone: download data, clean data, train first model\ndoing: evaluation, ~20 min left\ntodo: write report (final step)\nblocked: none"
+    "laconic": "status: 3 of 5 steps done\ndone: download data, clean data, train first model\ndoing: evaluation, ~20 min left\ntodo: write report (final step, not started)\nblocked: none"
   },
   {
     "id": "M3-a",
     "variant_of": "M3",
     "kind": "Agent message",
     "name": "Status update, actor named",
-    "tests": "Whether naming the actor in the doing line stops a reader from adding one (\"the team\"). 1 change: \"I run\" is added. SPEC.md section 3.1 drops subjects, so adopting this needs a rule that says when a status line keeps one.",
+    "tests": "Held as a candidate for a later retest. The run of 2026-12-21 did not support adopting it. Tests whether naming the actor in the doing line stops a reader from adding one (\"the team\"). 1 change: \"I run\" is added. SPEC.md section 3.1 drops subjects, so adopting this needs a rule that says when a status line keeps one.",
     "english": "Just a quick update on where things stand. I have completed 3 of the 5 steps. The data has been downloaded and cleaned, and the first model has been trained. I am currently running the evaluation, which I expect will take about 20 more minutes. The final step, writing the report, has not been started yet. There are no blockers at the moment.",
-    "laconic": "status: 3 of 5 steps done\ndone: download data, clean data, train first model\ndoing: I run evaluation, ~20 min left\ntodo: write report (final step)\nblocked: none"
-  },
-  {
-    "id": "M4-0",
-    "variant_of": "M4",
-    "kind": "Agent message",
-    "name": "Blocker and decision request, as in the E1 set",
-    "tests": "Control: the fixture unchanged, run under the same prompt, judge, and number of expansions as M4-a.",
-    "english": "I've run into a problem and I need a decision from you before I can continue. The deploy script is failing with the error \"permission denied: /var/app/releases\". I think the most likely cause is that the service account is missing write access, but I have not been able to confirm that. I can see two options. The first is that I retry using the admin role, which would probably work but would bypass the normal access policy. The second is that I stop here and open a ticket for the platform team. I would recommend the second option. Which one do you want me to do?",
-    "laconic": "ask: choose option 1 or 2; blocked until decision\nproblem: deploy script fails, error \"permission denied: /var/app/releases\"\nassumed: most likely cause = service account lacks write access. unconfirmed\noptions:\n1. retry with admin role. probably works; bypasses normal access policy\n2. stop; open ticket for platform team\nrecommend: 2"
-  },
-  {
-    "id": "M4-a",
-    "variant_of": "M4",
-    "kind": "Agent message",
-    "name": "Blocker and decision request, addressee named",
-    "tests": "Whether naming who chooses in the ask line stops a reader from reversing it (\"I need to choose\"). 1 change: \"you\" is added.",
-    "english": "I've run into a problem and I need a decision from you before I can continue. The deploy script is failing with the error \"permission denied: /var/app/releases\". I think the most likely cause is that the service account is missing write access, but I have not been able to confirm that. I can see two options. The first is that I retry using the admin role, which would probably work but would bypass the normal access policy. The second is that I stop here and open a ticket for the platform team. I would recommend the second option. Which one do you want me to do?",
-    "laconic": "ask: you choose option 1 or 2; blocked until decision\nproblem: deploy script fails, error \"permission denied: /var/app/releases\"\nassumed: most likely cause = service account lacks write access. unconfirmed\noptions:\n1. retry with admin role. probably works; bypasses normal access policy\n2. stop; open ticket for platform team\nrecommend: 2"
-  },
-  {
-    "id": "M5-0",
-    "variant_of": "M5",
-    "kind": "Agent message",
-    "name": "Handoff, as in the E1 set",
-    "tests": "Control: the fixture unchanged, run under the same prompt, judge, and number of expansions as M5-a and M5-b.",
-    "english": "I'm handing this task over to you because my part is finished. The goal is to publish the December newsletter by Friday. So far, the draft has been written and it has been reviewed by the editor, and all of her comments have been addressed. What is left for you to do is to add the three images, schedule the send for 9:00 AM Central on Friday, December 25, 2026, and then confirm with the editor once it has been scheduled. Please do not change the subject line, because it has already been approved. The draft is in the shared drive under newsletters/2026-12/draft_v4.md.",
-    "laconic": "handoff: my part finished\ngoal: publish December newsletter by Friday 2026-12-25\ndone: draft written; editor reviewed draft; all editor comments addressed\ntodo: add 3 images; schedule send 2026-12-25T09:00-06:00 -> confirm with editor once scheduled\ndo not change subject line. why: already approved\nfile: shared drive, newsletters/2026-12/draft_v4.md"
-  },
-  {
-    "id": "M5-a",
-    "variant_of": "M5",
-    "kind": "Agent message",
-    "name": "Handoff, stated after the reason",
-    "tests": "Whether stating the handoff in the value, after the reason, stops a reader from dropping it. 1 change: \"task is now yours\" is added after the reason.",
-    "english": "I'm handing this task over to you because my part is finished. The goal is to publish the December newsletter by Friday. So far, the draft has been written and it has been reviewed by the editor, and all of her comments have been addressed. What is left for you to do is to add the three images, schedule the send for 9:00 AM Central on Friday, December 25, 2026, and then confirm with the editor once it has been scheduled. Please do not change the subject line, because it has already been approved. The draft is in the shared drive under newsletters/2026-12/draft_v4.md.",
-    "laconic": "handoff: my part finished. task is now yours\ngoal: publish December newsletter by Friday 2026-12-25\ndone: draft written; editor reviewed draft; all editor comments addressed\ntodo: add 3 images; schedule send 2026-12-25T09:00-06:00 -> confirm with editor once scheduled\ndo not change subject line. why: already approved\nfile: shared drive, newsletters/2026-12/draft_v4.md"
-  },
-  {
-    "id": "M5-b",
-    "variant_of": "M5",
-    "kind": "Agent message",
-    "name": "Handoff, stated in the value",
-    "tests": "Whether stating the handoff in the value, and not only in the key, stops a reader from dropping it. 2 changes: \"task is now yours\" is added, and the reason moves to a why clause.",
-    "english": "I'm handing this task over to you because my part is finished. The goal is to publish the December newsletter by Friday. So far, the draft has been written and it has been reviewed by the editor, and all of her comments have been addressed. What is left for you to do is to add the three images, schedule the send for 9:00 AM Central on Friday, December 25, 2026, and then confirm with the editor once it has been scheduled. Please do not change the subject line, because it has already been approved. The draft is in the shared drive under newsletters/2026-12/draft_v4.md.",
-    "laconic": "handoff: task is now yours. why: my part finished\ngoal: publish December newsletter by Friday 2026-12-25\ndone: draft written; editor reviewed draft; all editor comments addressed\ntodo: add 3 images; schedule send 2026-12-25T09:00-06:00 -> confirm with editor once scheduled\ndo not change subject line. why: already approved\nfile: shared drive, newsletters/2026-12/draft_v4.md"
+    "laconic": "status: 3 of 5 steps done\ndone: download data, clean data, train first model\ndoing: I run evaluation, ~20 min left\ntodo: write report (final step, not started)\nblocked: none"
   }
 ]

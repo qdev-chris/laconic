@@ -6,7 +6,7 @@
 - Agent message types and rules A1 to A6
 - System prompt and tool description rules SP1 to SP7
 - Evaluation protocol E1 to E4, with proposed pass bars
-- 10 English and Laconic fixture pairs: 31.9% fewer tokens on o200k_base
+- 10 English and Laconic fixture pairs: 31.8% fewer tokens on o200k_base
 - Token counter, linter (L01 to L11), checksum tool, and CI
 
 Fixes after a review of the first draft:
@@ -51,3 +51,11 @@ Evaluation tooling:
   - The Results note says that a stated change the judge kept, on words with no word of the strength, counts as supported by the checks. Its "Words agree" cell says "no; counted as a change".
   - A run on `fixtures/variants.json` with atom lists made for another pairs file is `-candidates-partial`. The banner names every reason a run is not a full run, so `--only` no longer hides foreign atom lists, and the Atom lists row says when the lists were not made for this pairs file.
   - None of this has been run against the API yet.
+- Changes after the 5-expansion E1 runs of 2026-12-21, approved by the spec owner:
+  - M3: the Laconic line `todo: write report (final step)` became `todo: write report (final step, not started)`, in the E1 set and in M3-0 and M3-a. The English says the report "has not been started yet", and the old line lost that negation. The "not started" atom stays.
+  - P2: the Laconic line `must: include 3 main risks` became `include 3 main risks`. "make sure you include" is an ordinary instruction, so the atom stays at no strength and the fixture no longer adds a must.
+  - S1: the atom "You are only allowed to read." changed from may to no strength. The sentence limits what the reader does and grants no optional permission. The fixture's `read only` already carries the limit.
+  - The fixture total moved from 699 to 700 Laconic tokens on o200k_base (31.9% to 31.8%). `fixtures/atoms.json` records the new checksums of both fixture files and a note on these changes.
+  - `fixtures/variants.json` holds M3-0 and M3-a only. M3-a is held as a candidate for a later retest. The M4 and M5 candidates were removed, because the losses they targeted did not occur in 15 expansions of either control.
+  - The note on the 5-expansion runs states that all 13 critical failures in M3 and its variants are on the "not started" atom, that M3-a lost it in 8 of 15 expansions against 4 of 15 for M3-0, and the decisions taken.
+  - The `eval-e1` workflow commits each run's result files to the `e1-results` branch under `runs/<run id>/`, from a clone of its own, with retries when another run pushed first. Only the E1 job has write access, and the push step does not get the API key. The artifact upload stays.

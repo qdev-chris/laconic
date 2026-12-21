@@ -6,7 +6,7 @@ Laconic is English with the glue words removed, written for AI agents to read. I
 
 ## Status
 
-The token counts in this repo are measured and reproducible: on 10 test pairs, Laconic cut tokens by 31.9% on o200k_base (1,027 to 699). Agent performance on Laconic has not been evaluated. Do not run a production agent on a Laconic prompt until the evaluation in [evals/README.md](evals/README.md) passes for that agent's model.
+The token counts in this repo are measured and reproducible: on 10 test pairs, Laconic cut tokens by 31.8% on o200k_base (1,027 to 700). Agent performance on Laconic has not been evaluated. Do not run a production agent on a Laconic prompt until the evaluation in [evals/README.md](evals/README.md) passes for that agent's model.
 
 ## 1. Scope
 

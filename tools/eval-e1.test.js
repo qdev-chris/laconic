@@ -16,7 +16,7 @@ const RESULTS = path.join(ROOT, 'evals', 'results');
 const HAIKU = 'claude-haiku-5-5';
 const SONNET = 'claude-sonnet-5-5';
 const OPUS = 'claude-opus-5-5';
-const VARIANT_IDS = ['M3-0', 'M3-a', 'M4-0', 'M4-a', 'M5-0', 'M5-a', 'M5-b'];
+const VARIANT_IDS = ['M3-0', 'M3-a'];
 
 const PAIRS = [
   { id: 'A', english: 'Never send email. Retry 3 times.', laconic: 'never send email\nretry 3 times' },
@@ -1069,7 +1069,7 @@ test('parseArgs reads --runs as a whole number from 1 to 20, and 1 when it is no
 test('loadPairs reads the fixtures, filters with --only, and rejects a repeated id', () => {
   assert.strictEqual(e1.loadPairs(FIXTURES).length, 10);
   assert.deepStrictEqual(e1.loadPairs(VARIANTS).map((p) => p.id), VARIANT_IDS);
-  assert.deepStrictEqual(e1.loadPairs(VARIANTS, ['M4-a', 'M3-0']).map((p) => p.id), ['M3-0', 'M4-a']);
+  assert.deepStrictEqual(e1.loadPairs(VARIANTS, ['M3-a', 'M3-0']).map((p) => p.id), ['M3-0', 'M3-a']);
   assert.deepStrictEqual(e1.loadPairs(FIXTURES, ['S2', 'M3']).map((p) => p.id), ['S2', 'M3']);
   assert.throws(() => e1.loadPairs(FIXTURES, ['ZZ']), /unknown pair ids: ZZ/);
   assert.throws(() => e1.loadPairs(path.join(__dirname, 'no-such.json')), e1.EvalError);
@@ -1510,7 +1510,7 @@ test('main: a run on fixtures/variants.json is reported as candidate fixtures an
   const json = JSON.parse(fs.readFileSync(path.join(r.dir, r.files[0]), 'utf8'));
   assert.deepStrictEqual(
     [json.meta.candidateSet, json.meta.fullSet, json.meta.checksumMatches, json.meta.pairsFile, json.meta.pairCount, json.meta.totalPairs],
-    [true, false, true, 'fixtures/variants.json', 7, 7],
+    [true, false, true, 'fixtures/variants.json', 2, 2],
   );
   assert.deepStrictEqual(json.meta.pairIds, VARIANT_IDS);
   // The checksum is the one of variants.json, checked against its own line in SHA256SUMS.
@@ -1521,7 +1521,7 @@ test('main: a run on fixtures/variants.json is reported as candidate fixtures an
   assert.strictEqual(r.summary, md);
   assert.match(md, /> \*\*Candidate fixtures\.\*\* The pairs come from `fixtures\/variants\.json`, which holds candidate fixtures and not the E1 set\. This is not an E1 result\./);
   assert.match(md, /\(matches `fixtures\/SHA256SUMS`\)/);
-  assert.match(md, /\| Pairs \| 7 \|/);
+  assert.match(md, /\| Pairs \| 2 \|/);
   // A candidate report never calls itself an E1 result, provisional or not.
   assert.doesNotMatch(md, /Only E1 was run|provisional/);
   assert.match(md, /^The E1 steps were run on these pairs\. The pass bars are proposals and have not been adopted\. A human has not yet checked the sample of judgments listed below\.$/m);
@@ -1532,7 +1532,7 @@ test('main: a run on fixtures/variants.json is reported as candidate fixtures an
   const failing = await runMain(['--models', `${HAIKU},${SONNET}`, '--pairs', VARIANTS], fixtureClient({ file: VARIANTS, verdict: (u) => (u.includes(SONNET) ? 'missing' : 'present') }));
   assert.strictEqual(failing.code, 1);
   assert.ok(failing.files.every((f) => /-candidates\.(md|json)$/.test(f)), failing.files.join());
-  assert.match(failing.summary, /\| `claude-sonnet-5-5` \|.*\| M3-0 \(1 of 1\), M3-a \(1 of 1\), M4-0 \(1 of 1\), M4-a \(1 of 1\), M5-0 \(1 of 1\), M5-a \(1 of 1\), M5-b \(1 of 1\) \|.*\| not a result; bar not met on these pairs \| n\/a \|/);
+  assert.match(failing.summary, /\| `claude-sonnet-5-5` \|.*\| M3-0 \(1 of 1\), M3-a \(1 of 1\) \|.*\| not a result; bar not met on these pairs \| n\/a \|/);
   assert.match(failing.summary, /\| `claude-haiku-5-5` \|.*\| not a result; bar met on these pairs \| n\/a \|/);
   assert.match(failing.summary, /Candidate fixtures/);
 });
@@ -1580,7 +1580,7 @@ test('CLI: --dry-run prints the plan and makes no API call, with no credentials 
   assert.ok(usd(five.stdout) > 3 * usd(r.stdout), five.stdout); // the atom lists are paid once, the rest 5 times
   const candidates = spawnSync(process.execPath, [SCRIPT, '--models', HAIKU, '--pairs', VARIANTS, '--runs', '3', '--dry-run'], { encoding: 'utf8', env });
   assert.strictEqual(candidates.status, 0, candidates.stderr);
-  assert.match(candidates.stdout, /E1 plan: 7 pairs, 1 model\(s\) under test, 3 expansion\(s\) per pair, judge claude-opus-5-5, 45 calls\./); // 3 atom lists for 7 pairs
+  assert.match(candidates.stdout, /E1 plan: 2 pairs, 1 model\(s\) under test, 3 expansion\(s\) per pair, judge claude-opus-5-5, 13 calls\./); // 1 atom list for 2 pairs
 });
 
 test('CLI: usage errors exit 2 and --help exits 0', () => {
@@ -2463,7 +2463,7 @@ const jsonOf = (r) => JSON.parse(fs.readFileSync(path.join(r.dir, r.files.find((
 
 test('main: a candidate file run with --only is named -candidates-partial and its reason names the pairs', async () => {
   const client = fixtureClient({ file: VARIANTS });
-  const r = await runMain(['--models', HAIKU, '--pairs', VARIANTS, '--only', 'M4-a,M4-0'], client);
+  const r = await runMain(['--models', HAIKU, '--pairs', VARIANTS, '--only', 'M3-a'], client);
   assert.strictEqual(r.code, 0, r.lines.join('\n'));
   assert.strictEqual(r.files.length, 2);
   assert.match(r.files[0], /^\d{4}-\d\d-\d\d-\d{6}Z-e1-claude-haiku-5-5-candidates-partial\.json$/);
@@ -2471,20 +2471,19 @@ test('main: a candidate file run with --only is named -candidates-partial and it
   const json = jsonOf(r);
   assert.deepStrictEqual(
     [json.meta.candidateSet, json.meta.fullSet, json.meta.checksumMatches, json.meta.pairCount, json.meta.totalPairs, json.meta.pairIds],
-    [true, false, true, 2, 7, ['M4-0', 'M4-a']],
+    [true, false, true, 1, 2, ['M3-a']],
   );
   assert.strictEqual(
     json.meta.partialReason,
-    'The pairs come from `fixtures/variants.json`, which holds candidate fixtures and not the E1 set. Only pairs M4-0, M4-a were run (2 of 7)',
+    'The pairs come from `fixtures/variants.json`, which holds candidate fixtures and not the E1 set. Only pairs M3-a were run (1 of 2)',
   );
-  assert.match(r.summary, /> \*\*Candidate fixtures\.\*\* The pairs come from `fixtures\/variants\.json`, which holds candidate fixtures and not the E1 set\. Only pairs M4-0, M4-a were run \(2 of 7\)\. This is not an E1 result\./);
-  assert.match(r.summary, /\| Pairs \| 2 of 7 \|/);
+  assert.match(r.summary, /> \*\*Candidate fixtures\.\*\* The pairs come from `fixtures\/variants\.json`, which holds candidate fixtures and not the E1 set\. Only pairs M3-a were run \(1 of 2\)\. This is not an E1 result\./);
+  assert.match(r.summary, /\| Pairs \| 1 of 2 \|/);
   assert.doesNotMatch(r.summary, /Partial run|Only E1 was run|provisional/);
   assert.match(r.summary, /\| not a result; bar met on these pairs \| n\/a \|/);
-  // The control and its candidate have the same English: 1 atoms call, and equal atom lists.
+  // 1 atoms call, 1 expansion, and 1 judgment.
   assert.strictEqual(client.calls.filter(isAtoms).length, 1);
-  assert.strictEqual(client.calls.length, 5);
-  assert.deepStrictEqual(json.atomsByPair['M4-a'], json.atomsByPair['M4-0']);
+  assert.strictEqual(client.calls.length, 3);
   // The whole candidate file is named -candidates, and --only on the E1 set is named -partial.
   const whole = await runMain(['--models', HAIKU, '--pairs', VARIANTS], fixtureClient({ file: VARIANTS }));
   assert.ok(whole.files.every((f) => /-e1-claude-haiku-5-5-candidates\.(md|json)$/.test(f)), whole.files.join());
@@ -2493,17 +2492,17 @@ test('main: a candidate file run with --only is named -candidates-partial and it
   assert.ok(only.files.every((f) => /-e1-claude-haiku-5-5-partial\.(md|json)$/.test(f)), only.files.join());
 });
 
-test('main: the 7 candidate pairs need 3 atom lists, and each candidate is judged on the atoms of its control', async () => {
+test('main: the 2 candidate pairs need 1 atom list, and the candidate is judged on the atoms of its control', async () => {
   const client = fixtureClient({ file: VARIANTS });
   const r = await runMain(['--models', HAIKU, '--pairs', VARIANTS, '--runs', '2'], client);
   assert.strictEqual(r.code, 0, r.lines.join('\n'));
-  assert.strictEqual(client.calls.filter(isAtoms).length, 3);
-  assert.strictEqual(client.calls.filter(isExpand).length, 14);
-  assert.strictEqual(client.calls.filter(isJudge).length, 14);
+  assert.strictEqual(client.calls.filter(isAtoms).length, 1);
+  assert.strictEqual(client.calls.filter(isExpand).length, 4);
+  assert.strictEqual(client.calls.filter(isJudge).length, 4);
   const json = jsonOf(r);
   assert.deepStrictEqual(Object.keys(json.atomsByPair), VARIANT_IDS);
-  for (const id of ['M3-a', 'M4-a', 'M5-a', 'M5-b']) assert.deepStrictEqual(json.atomsByPair[id], json.atomsByPair[`${id.slice(0, 2)}-0`], id);
-  assert.deepStrictEqual([json.summary[HAIKU].expansions_scored, json.summary[HAIKU].complete, json.atoms_given], [14, true, false]);
+  assert.deepStrictEqual(json.atomsByPair['M3-a'], json.atomsByPair['M3-0']);
+  assert.deepStrictEqual([json.summary[HAIKU].expansions_scored, json.summary[HAIKU].complete, json.atoms_given], [4, true, false]);
 });
 
 test('main: a path to fixtures/ through a symbolic link is read as the same file', async () => {
@@ -2514,7 +2513,7 @@ test('main: a path to fixtures/ through a symbolic link is read as the same file
   assert.strictEqual(candidates.code, 0, candidates.lines.join('\n'));
   assert.ok(candidates.files.length === 2 && candidates.files.every((f) => /-e1-claude-haiku-5-5-candidates\.(md|json)$/.test(f)), candidates.files.join());
   const meta = jsonOf(candidates).meta;
-  assert.deepStrictEqual([meta.candidateSet, meta.checksumMatches, meta.fullSet, meta.pairCount], [true, true, false, 7]);
+  assert.deepStrictEqual([meta.candidateSet, meta.checksumMatches, meta.fullSet, meta.pairCount], [true, true, false, 2]);
   assert.match(candidates.summary, /> \*\*Candidate fixtures\.\*\* The pairs come from `fixtures\/variants\.json`/);
   assert.match(candidates.summary, /\(matches `fixtures\/SHA256SUMS`\)/);
   assert.doesNotMatch(candidates.summary, /Partial run|does not match/);
@@ -2599,11 +2598,10 @@ test('main: an --atoms file that cannot be read, or that holds a malformed list,
     [{ S2: [{ kind: 'other', modal: 'none', text: 't', quote: 'q' }] }, 'S2', 'atom 1 is malformed: kind is not one of fact, number, name, negation, condition, reason'],
     [{ S2: [atomOf('name', 'none', 'the audit log', 'audit log')], M3: [] }, 'M3', 'the atoms file listed no atoms'],
     // A list under the id of the base fixture is checked for the candidate that uses it.
-    [{ M4: [atomOf('fact', 'none', 'choose', 'choose'), null] }, 'M4', 'atom 2 is malformed: it is not an object'],
+    [{ M3: [atomOf('fact', 'none', 'status', 'status'), null] }, 'M3', 'atom 2 is malformed: it is not an object', ['--pairs', VARIANTS, '--only', 'M3-a']],
   ];
-  for (const [data, id, problem] of malformed) {
+  for (const [data, id, problem, args = ['--only', 'S2,M3']] of malformed) {
     const file = write(`bad-${id}.json`, JSON.stringify(data));
-    const args = id === 'M4' ? ['--pairs', VARIANTS, '--only', 'M4-a'] : ['--only', 'S2,M3'];
     const r = await runMain(['--models', HAIKU, ...args, '--atoms', file], client);
     assert.strictEqual(r.code, 2, file);
     assert.ok(r.lines.includes(`${file}: the atom list for pair ${id} is not valid: ${problem}`), r.lines.join('\n'));
@@ -2625,7 +2623,7 @@ test('main: an --atoms file that cannot be read, or that holds a malformed list,
   assert.strictEqual(client.calls.length, 0);
 });
 
-test('the atom lists of the later result files pass as --atoms for the E1 set', async () => {
+test('the atom lists of the later result files pass as --atoms for the E1 set, in a partial run because they were made for an earlier pairs file', async () => {
   for (const stamp of ['2026-12-21-030104Z', '2026-12-21-031153Z']) {
     const stored = resultFile(stamp);
     const client = fixtureClient();
@@ -2633,7 +2631,9 @@ test('the atom lists of the later result files pass as --atoms for the E1 set', 
     assert.strictEqual(r.code, 0, `${stamp}: ${r.lines.join('\n')}`);
     assert.strictEqual(client.calls.filter(isAtoms).length, 0, stamp);
     const json = jsonOf(r);
-    assert.deepStrictEqual([json.meta.fullSet, json.atoms_given, json.meta.atomsFile], [true, true, stored.name], stamp);
+    assert.deepStrictEqual([json.meta.fullSet, json.atoms_given, json.meta.atomsFile], [false, true, stored.name], stamp);
+    assert.ok(r.files.every((f) => /-partial\.(md|json)$/.test(f)), `${stamp}: ${r.files.join()}`);
+    assert.strictEqual(json.meta.partialReason, `The atom lists came from \`${stored.name}\`, which does not record that it was written for this fixture file`, stamp);
     for (const [id, list] of Object.entries(stored.data.atomsByPair)) {
       // The atoms are the stored ones. The flags are those of the current atom check.
       assert.deepStrictEqual(json.atomsByPair[id].map(({ flags: _, ...a }) => a), list.map(({ flags: _, ...a }) => a), `${stamp} ${id}`);
@@ -2642,55 +2642,57 @@ test('the atom lists of the later result files pass as --atoms for the E1 set', 
   }
 });
 
-test('fixtures/variants.json holds 3 controls that equal the E1 fixtures and 4 candidates that each change 1 line', () => {
+test('fixtures/variants.json holds the M3 control, equal to the E1 fixture, and candidate M3-a, which changes 1 line', () => {
   const variants = JSON.parse(fs.readFileSync(VARIANTS, 'utf8'));
   const set = JSON.parse(fs.readFileSync(FIXTURES, 'utf8'));
   assert.deepStrictEqual(variants.map((p) => p.id), VARIANT_IDS);
-  assert.deepStrictEqual(e1.loadPairs(VARIANTS).length, 7);
+  assert.deepStrictEqual(e1.loadPairs(VARIANTS).length, 2);
+  // The candidates of M4 and M5 were removed after the run of 2026-12-21. M4 and M5 stay in the E1 set.
+  for (const id of ['M4-0', 'M4-a', 'M5-0', 'M5-a', 'M5-b']) assert.ok(!variants.some((p) => p.id === id), id);
+  for (const id of ['M4', 'M5']) assert.ok(set.some((p) => p.id === id), id);
   const lines = (s) => s.split('\n');
-  for (const id of ['M3-a', 'M4-a', 'M5-a', 'M5-b']) {
-    const base = id.slice(0, 2);
-    const original = set.find((p) => p.id === base);
-    const control = variants.find((p) => p.id === `${base}-0`);
-    const candidate = variants.find((p) => p.id === id);
-    assert.ok(original && control && candidate, base);
-    for (const p of [control, candidate]) {
-      assert.strictEqual(p.variant_of, base, p.id);
-      assert.strictEqual(p.kind, original.kind, p.id);
-      assert.ok(typeof p.tests === 'string' && p.tests.length > 20, p.id);
-      // No id of the candidate file is an id of the E1 set.
-      assert.ok(!set.some((x) => x.id === p.id), p.id);
-    }
-    // The control is the fixture of the E1 set, unchanged.
-    assert.strictEqual(control.english, original.english, base);
-    assert.strictEqual(control.laconic, original.laconic, base);
-    assert.match(control.tests, /^Control: the fixture unchanged/, base);
-    // The candidate has the English of its control, so the 2 share 1 atom list.
-    assert.strictEqual(candidate.english, control.english, base);
-    // It differs in the Laconic only, and in 1 line of it.
-    assert.notStrictEqual(candidate.laconic, control.laconic, base);
-    assert.strictEqual(lines(candidate.laconic).length, lines(control.laconic).length, base);
-    const changed = lines(candidate.laconic).filter((l, i) => l !== lines(control.laconic)[i]);
-    assert.strictEqual(changed.length, 1, `${id}: ${changed.join(' / ')}`);
-    assert.match(candidate.tests, /\d changes?: /, id);
-    assert.ok(candidate.name !== control.name, id);
-    // The control names every candidate it is compared with.
-    assert.ok(control.tests.includes(id), `${control.id}: ${control.tests}`);
+  const original = set.find((p) => p.id === 'M3');
+  const control = variants.find((p) => p.id === 'M3-0');
+  const candidate = variants.find((p) => p.id === 'M3-a');
+  for (const p of [control, candidate]) {
+    assert.strictEqual(p.variant_of, 'M3', p.id);
+    assert.strictEqual(p.kind, original.kind, p.id);
+    assert.ok(typeof p.tests === 'string' && p.tests.length > 20, p.id);
+    // No id of the candidate file is an id of the E1 set.
+    assert.ok(!set.some((x) => x.id === p.id), p.id);
   }
-  // The 3 changes, as the "tests" fields describe them.
-  const laconic = (id) => variants.find((p) => p.id === id).laconic;
-  assert.ok(laconic('M3-a').includes('doing: I run evaluation, ~20 min left') && laconic('M3-0').includes('doing: evaluation, ~20 min left'));
-  assert.ok(laconic('M4-a').startsWith('ask: you choose option 1 or 2; blocked until decision\n') && laconic('M4-0').startsWith('ask: choose option 1 or 2; blocked until decision\n'));
-  assert.ok(laconic('M5-a').startsWith('handoff: my part finished. task is now yours\n') && laconic('M5-0').startsWith('handoff: my part finished\n'));
-  assert.ok(laconic('M5-b').startsWith('handoff: task is now yours. why: my part finished\n'));
-  // The 2 candidates of M5 have different names, and each differs from its control in the first line only.
-  assert.notStrictEqual(variants.find((p) => p.id === 'M5-a').name, variants.find((p) => p.id === 'M5-b').name);
-  assert.strictEqual(laconic('M5-a').split('\n').slice(1).join('\n'), laconic('M5-0').split('\n').slice(1).join('\n'));
-  assert.strictEqual(laconic('M5-b').split('\n').slice(1).join('\n'), laconic('M5-0').split('\n').slice(1).join('\n'));
+  // The control is the fixture of the E1 set, unchanged.
+  assert.strictEqual(control.english, original.english);
+  assert.strictEqual(control.laconic, original.laconic);
+  assert.match(control.tests, /^Control: the fixture unchanged/);
+  assert.ok(control.tests.includes('M3-a'), control.tests);
+  // The candidate has the English of its control, so the 2 share 1 atom list.
+  assert.strictEqual(candidate.english, control.english);
+  // It differs in the Laconic only, and in 1 line of it.
+  assert.strictEqual(lines(candidate.laconic).length, lines(control.laconic).length);
+  const changed = lines(candidate.laconic).filter((l, i) => l !== lines(control.laconic)[i]);
+  assert.deepStrictEqual(changed, ['doing: I run evaluation, ~20 min left']);
+  assert.ok(control.laconic.includes('doing: evaluation, ~20 min left'));
+  assert.match(candidate.tests, /\d changes?: /);
+  assert.ok(candidate.name !== control.name);
   // The file has its own line in the checksum list, which is how main() knows it as a candidate set.
   const sums = fs.readFileSync(path.join(ROOT, 'fixtures', 'SHA256SUMS'), 'utf8');
   const sha = require('node:crypto').createHash('sha256').update(fs.readFileSync(VARIANTS)).digest('hex');
   assert.ok(sums.split('\n').includes(`${sha}  variants.json`));
+});
+
+test('M3 says the report is not started, in the E1 set and in both M3 variants', () => {
+  const set = JSON.parse(fs.readFileSync(FIXTURES, 'utf8'));
+  const variants = JSON.parse(fs.readFileSync(VARIANTS, 'utf8'));
+  const m3 = set.find((p) => p.id === 'M3');
+  assert.match(m3.english, /has not been started yet/);
+  for (const p of [m3, ...variants]) {
+    assert.ok(p.laconic.split('\n').includes('todo: write report (final step, not started)'), p.id);
+    assert.ok(!p.laconic.split('\n').includes('todo: write report (final step)'), p.id);
+  }
+  // The atom the old line lost stays in the curated list.
+  const atoms = JSON.parse(fs.readFileSync(path.join(ROOT, 'fixtures', 'atoms.json'), 'utf8')).atomsByPair.M3;
+  assert.ok(atoms.some((a) => a.kind === 'negation' && a.quote === 'has not been started yet'));
 });
 
 test('the workflow runs 1 expansion per fixture unless asked, as the command line does', () => {
@@ -2850,13 +2852,14 @@ test('worstCase counts 1 atoms call per distinct English that no given list cove
   assert.strictEqual(calls(PAIRS, { A: ATOMS.A }), 5);
   assert.strictEqual(calls(PAIRS, ATOMS), 4);
   assert.strictEqual(calls(PAIRS, { ZZ: ATOMS.A }), 6);
-  // 7 candidate pairs, 3 English texts. A list for a control, a candidate, or the base fixture covers every pair of that text.
+  // 2 candidate pairs, 1 English text. A list for the control, the candidate, or the base fixture covers both pairs.
   const variants = e1.loadPairs(VARIANTS);
-  assert.strictEqual(calls(variants, null), 3 + 14);
-  assert.strictEqual(calls(variants, { M3: [] }), 2 + 14);
-  assert.strictEqual(calls(variants, { 'M4-a': [] }), 2 + 14);
-  assert.strictEqual(calls(variants, { 'M5-b': [] }), 2 + 14);
-  assert.strictEqual(calls(variants, { 'M3-0': [], M4: [], 'M5-a': [] }), 14);
+  assert.strictEqual(calls(variants, null), 1 + 4);
+  assert.strictEqual(calls(variants, { M3: [] }), 4);
+  assert.strictEqual(calls(variants, { 'M3-a': [] }), 4);
+  assert.strictEqual(calls(variants, { 'M3-0': [] }), 4);
+  // A list for another fixture covers neither.
+  assert.strictEqual(calls(variants, { M4: [] }), 1 + 4);
   // The judge pays for the atoms of the texts that are not covered, and nothing for the others.
   const prices = { m: [0, 0], j: [0, 62.5] };
   assert.strictEqual(e1.worstCase(PAIRS, ['m'], 'j', prices, 1, null).usd, 4);
@@ -2884,10 +2887,13 @@ test('main: --atoms with no list for a pair of the run exits 2; on the full set 
   }
   assert.strictEqual(client.calls.length, 0);
 
+  // The committed result files were made for an earlier pairs file, so the test writes a copy of one
+  // that records the checksum of the current pairs file.
   const stored = resultFile('2026-12-21-031153Z');
   const sha = require('node:crypto').createHash('sha256').update(fs.readFileSync(FIXTURES)).digest('hex');
-  assert.strictEqual(stored.data.meta.checksum, sha);
-  const full = await runMain(['--models', HAIKU, '--atoms', path.join(RESULTS, stored.name)], fixtureClient());
+  assert.notStrictEqual(stored.data.meta.checksum, sha);
+  const same = write('same-checksum.json', { ...stored.data, meta: { ...stored.data.meta, checksum: sha } });
+  const full = await runMain(['--models', HAIKU, '--atoms', same], fixtureClient());
   assert.strictEqual(full.code, 0, full.lines.join('\n'));
   assert.ok(full.files.every((f) => /-e1-claude-haiku-5-5\.(md|json)$/.test(f)), full.files.join());
   assert.deepStrictEqual([jsonOf(full).meta.fullSet, jsonOf(full).meta.partialReason], [true, undefined]);
@@ -2946,16 +2952,12 @@ test('renderReport: the Atom lists row and the Notes say where the atom lists ca
   assert.ok(!fresh.includes(last));
 });
 
-test('the "tests" fields of the candidates: M3-a names SPEC.md section 3.1, M5-a counts 1 change, and M5-b counts 2', () => {
+test('the "tests" field of M3-a names SPEC.md section 3.1, counts 1 change, and says the candidate is held', () => {
   const variants = JSON.parse(fs.readFileSync(VARIANTS, 'utf8'));
-  const tests = (id) => variants.find((p) => p.id === id).tests;
-  assert.match(tests('M3-a'), /\bSPEC\.md section 3\.1\b/);
-  assert.match(tests('M3-a'), /\b1 change: "I run" is added\./);
-  assert.match(tests('M4-a'), /\b1 change: "you" is added\./);
-  assert.match(tests('M5-a'), /\b1 change: "task is now yours" is added after the reason\./);
-  assert.doesNotMatch(tests('M5-a'), /\b2 changes\b/);
-  assert.match(tests('M5-b'), /\b2 changes: "task is now yours" is added, and the reason moves to a why clause\./);
-  assert.doesNotMatch(tests('M5-b'), /\b1 change\b/);
+  const tests = variants.find((p) => p.id === 'M3-a').tests;
+  assert.match(tests, /\bSPEC\.md section 3\.1\b/);
+  assert.match(tests, /\b1 change: "I run" is added\./);
+  assert.match(tests, /^Held as a candidate for a later retest\. The run of 2026-12-21 did not support adopting it\./);
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -3110,7 +3112,7 @@ test('main: every result file records atomsMadeFor, and lists from a foreign fil
   // The judge writes the lists: made for this pairs file.
   const fresh = await runMain(['--models', HAIKU], fixtureClient());
   assert.deepStrictEqual([jsonOf(fresh).meta.fullSet, jsonOf(fresh).meta.atomsMadeFor], [true, pairsSha]);
-  const candidates = await runMain(['--models', HAIKU, '--pairs', VARIANTS, '--only', 'M5-a,M5-b'], fixtureClient({ file: VARIANTS }));
+  const candidates = await runMain(['--models', HAIKU, '--pairs', VARIANTS, '--only', 'M3-a'], fixtureClient({ file: VARIANTS }));
   assert.strictEqual(jsonOf(candidates).meta.atomsMadeFor, variantsSha);
 
   // Lists from a file that names no pairs file: a partial run, and its result says the lists were made for none.
@@ -3243,6 +3245,133 @@ test('the workflow writes each run to a directory of its own and uploads only th
   assert.doesNotMatch(yml, /evals\/results\/\*-e1-\*/);
 });
 
+// The steps of the eval-e1 job, each as its block of lines, and the script of a step's run key.
+const WORKFLOW = path.join(ROOT, '.github', 'workflows', 'eval-e1.yml');
+function workflowSteps(yml) {
+  const lines = yml.split('\n');
+  const start = lines.indexOf('    steps:');
+  const steps = [];
+  for (const line of lines.slice(start + 1)) {
+    if (/^ {6}#/.test(line)) continue; // a comment between steps
+    if (/^ {6}- /.test(line)) steps.push([line]);
+    else if (steps.length && (line === '' || /^ {8}/.test(line))) steps[steps.length - 1].push(line);
+    else if (steps.length) break;
+  }
+  return steps.map((s) => s.join('\n').replace(/\n+$/, ''));
+}
+const runScript = (step) => {
+  const lines = step.split('\n');
+  const i = lines.indexOf('        run: |');
+  return lines.slice(i + 1).map((l) => l.replace(/^ {10}/, '')).join('\n') + '\n';
+};
+const SAVE_STEP = '      - name: Save results to the e1-results branch';
+
+test('the workflow gives write access to the E1 job only, and keeps the token out of the checkout', () => {
+  const yml = fs.readFileSync(WORKFLOW, 'utf8');
+  assert.match(yml, /^permissions:\n {2}contents: read\n\n/m);
+  assert.match(yml, /^ {2}e1:\n(?: {4}.*\n)*? {4}permissions:\n {6}contents: write\n {4}steps:\n/m);
+  assert.strictEqual((yml.match(/contents: write/g) || []).length, 1);
+  const steps = workflowSteps(yml);
+  assert.match(steps[0], /^ {6}- uses: actions\/checkout@v\d+\n {8}with:\n {10}persist-credentials: false$/);
+});
+
+test('the workflow saves the run directory to the e1-results branch after the harness, without the API key', () => {
+  const yml = fs.readFileSync(WORKFLOW, 'utf8');
+  const steps = workflowSteps(yml);
+  const harness = steps.findIndex((s) => s.startsWith('      - name: Run E1'));
+  const upload = steps.findIndex((s) => s.includes('uses: actions/upload-artifact@'));
+  const save = steps.findIndex((s) => s.startsWith(SAVE_STEP));
+  assert.ok(harness >= 0 && upload > harness && save > harness, `harness ${harness}, upload ${upload}, save ${save}`);
+  // The artifact stays.
+  assert.match(steps[upload], /^ {8}if: always\(\)$/m);
+  assert.match(steps[upload], /^ {10}name: e1-results$/m);
+  const step = steps[save];
+  // It runs when the harness passed or failed, as long as the run directory has files.
+  assert.match(step, /^ {8}if: always\(\) && hashFiles\(format\('evals\/results\/run-\{0\}\/\*', github\.run_id\)\) != ''$/m);
+  // The API key is in the harness step only, and this step gets the GitHub token and no secret.
+  assert.strictEqual(yml.split('\n').filter((l) => l.includes('${{ secrets.')).length, 1);
+  assert.match(steps[harness], /^ {10}ANTHROPIC_API_KEY: \$\{\{ secrets\.ANTHROPIC_API_KEY \}\}$/m);
+  assert.doesNotMatch(step, /ANTHROPIC|\$\{\{ secrets\./);
+  const env = /^ {8}env:\n((?: {10}.*\n)+)/m.exec(`${step}\n`)[1].trim().split('\n').map((l) => l.trim().split(':')[0]);
+  assert.deepStrictEqual(env, ['GH_TOKEN', 'REPO', 'SERVER', 'RUN_ID', 'BRANCH']);
+  assert.match(step, /^ {10}GH_TOKEN: \$\{\{ github\.token \}\}$/m);
+  assert.match(step, /^ {10}BRANCH: e1-results$/m);
+  // Values reach the script only through the environment.
+  const script = runScript(step);
+  assert.doesNotMatch(script, /\$\{\{/);
+  // A clone of its own under RUNNER_TEMP, a branch with no history the first time, and 1 directory per run.
+  assert.match(script, /^work="\$RUNNER_TEMP\/e1-results"$/m);
+  assert.match(script, /^ +git checkout -q --orphan "\$BRANCH"$/m);
+  assert.match(script, /^mkdir -p "runs\/\$RUN_ID"$/m);
+  assert.doesNotMatch(script, /GITHUB_WORKSPACE"?\s*&&\s*git|cd "\$GITHUB_WORKSPACE"/);
+  // The push is tried 5 times, with a fetch and a rebase between tries.
+  assert.match(script, /^for try in 1 2 3 4 5; do$/m);
+  assert.match(script, /git fetch -q origin "\$BRANCH"\n +git rebase -q FETCH_HEAD\ndone\n/);
+});
+
+test('the save step creates the e1-results branch, adds 1 directory per run, and rebases onto a run that pushed first', (t) => {
+  if (spawnSync('git', ['--version']).status !== 0 || spawnSync('bash', ['--version']).status !== 0) {
+    t.skip('git or bash is not installed');
+    return;
+  }
+  const script = runScript(workflowSteps(fs.readFileSync(WORKFLOW, 'utf8')).find((s) => s.startsWith(SAVE_STEP)));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'e1-branch-'));
+  const scriptFile = path.join(dir, 'save.sh');
+  fs.writeFileSync(scriptFile, script);
+  const remote = path.join(dir, 'remote.git');
+  const git = (args, cwd = dir, extra = {}) => spawnSync('git', args, { cwd, encoding: 'utf8', env: { ...baseEnv, ...extra } });
+  const gitConfig = path.join(dir, 'gitconfig');
+  fs.writeFileSync(gitConfig, '');
+  const baseEnv = { PATH: process.env.PATH, HOME: dir, GIT_CONFIG_GLOBAL: gitConfig, GIT_CONFIG_NOSYSTEM: '1' };
+  assert.strictEqual(git(['init', '-q', '--bare', remote]).status, 0);
+  const save = (runId, extra = {}) => {
+    const ws = path.join(dir, `ws-${runId}`);
+    fs.mkdirSync(path.join(ws, 'evals', 'results', `run-${runId}`), { recursive: true });
+    fs.writeFileSync(path.join(ws, 'evals', 'results', `run-${runId}`, 'report.md'), `run ${runId}\n`);
+    const temp = path.join(dir, `temp-${runId}`);
+    fs.mkdirSync(temp);
+    const env = { ...baseEnv, GITHUB_WORKSPACE: ws, RUNNER_TEMP: temp, GH_TOKEN: 'not-a-token', REPO: 'remote', SERVER: `file://${dir}`, RUN_ID: String(runId), BRANCH: 'e1-results', ...extra };
+    return spawnSync('bash', [scriptFile], { cwd: dir, encoding: 'utf8', env });
+  };
+  const files = () => git(['--git-dir', remote, 'ls-tree', '-r', '--name-only', 'e1-results']).stdout.trim().split('\n');
+  const roots = () => git(['--git-dir', remote, 'rev-list', '--max-parents=0', 'e1-results']).stdout.trim().split('\n').length;
+  // The first run creates the branch with 1 root commit.
+  const first = save(101);
+  assert.strictEqual(first.status, 0, first.stderr);
+  assert.deepStrictEqual(files(), ['runs/101/report.md']);
+  // A later run adds its directory.
+  const second = save(102);
+  assert.strictEqual(second.status, 0, second.stderr);
+  assert.deepStrictEqual(files(), ['runs/101/report.md', 'runs/102/report.md']);
+  // Another run pushes between this run's commit and its push: the first push fails, and the retry
+  // fetches, rebases, and keeps both directories.
+  const hooks = path.join(dir, 'hooks');
+  fs.mkdirSync(hooks);
+  const other = path.join(dir, 'other');
+  fs.writeFileSync(
+    path.join(hooks, 'pre-push'),
+    [
+      '#!/bin/bash',
+      `if [ ! -e "${dir}/raced" ]; then`,
+      `  touch "${dir}/raced"`,
+      `  git clone -q -b e1-results "${remote}" "${other}"`,
+      `  cd "${other}" && mkdir -p runs/999 && echo x > runs/999/f && git add runs`,
+      '  git -c user.name=a -c user.email=a@example.com commit -q -m other && git -c core.hooksPath=/dev/null push -q origin e1-results',
+      'fi',
+      '',
+    ].join('\n'),
+    { mode: 0o755 },
+  );
+  fs.writeFileSync(gitConfig, `[core]\n\thooksPath = ${hooks}\n`);
+  const third = save(103);
+  assert.strictEqual(third.status, 0, third.stderr);
+  assert.match(third.stdout, /Push 1 failed; fetching e1-results and rebasing/);
+  assert.deepStrictEqual(files(), ['runs/101/report.md', 'runs/102/report.md', 'runs/103/report.md', 'runs/999/f']);
+  assert.strictEqual(roots(), 1);
+  // The step never touches the workspace checkout: it has no .git directory.
+  assert.ok(!fs.existsSync(path.join(dir, 'ws-103', '.git')));
+});
+
 test('the header of the harness says the atoms are listed once per distinct English text', () => {
   const head = fs.readFileSync(SCRIPT, 'utf8').split('\n').slice(0, 25).join('\n');
   assert.match(head, /Done once per\n\/\/ +distinct English text\./);
@@ -3274,7 +3403,7 @@ test('fixtures/atoms.json loads, is made for both fixture files, and gives every
   }
 });
 
-test('fixtures/atoms.json holds the atoms the candidates of M3, M4, and M5 test', () => {
+test('fixtures/atoms.json holds the M3 actor atom, the M4 decision atom, and the M5 handoff atoms', () => {
   const { lists } = e1.loadAtoms(ATOMS_FILE);
   const has = (id, quote, text) => {
     const hits = lists[id].filter((a) => a.quote === quote);
@@ -3305,6 +3434,29 @@ test('main: a run with --atoms fixtures/atoms.json makes no atoms call and is a 
   assert.strictEqual(onVariants.calls.filter(isAtoms).length, 0);
   assert.deepStrictEqual(jsonOf(v).atoms_from_file, VARIANT_IDS);
   assert.doesNotMatch(v.summary, /Partial run|does not record/);
+});
+
+// The labels decided on 2026-12-21 by ATOMS_SYSTEM and the modal ladder (SPEC.md section 3.3).
+test('fixtures/atoms.json: S1 "only allowed to read" has no strength, and P2 "make sure you include" has none and no must in its fixture', async () => {
+  const { lists } = e1.loadAtoms(ATOMS_FILE);
+  const pairs = JSON.parse(fs.readFileSync(FIXTURES, 'utf8'));
+  const laconic = (id) => pairs.find((p) => p.id === id).laconic;
+  // S1: the sentence limits what the reader does. It grants no optional permission, so "allowed" is
+  // used in another sense, and the limit is carried by "only", as "read only" in the fixture.
+  const readOnly = lists.S1.find((a) => a.quote === 'You are only allowed to read.');
+  assert.deepStrictEqual([readOnly.kind, readOnly.modal], ['negation', 'none']);
+  assert.ok(laconic('S1').split('\n').some((l) => /\bread only$/.test(l)));
+  // P2: "make sure" is in no strength list of ATOMS_SYSTEM. The request is an ordinary instruction,
+  // so the fixture states it as a bare imperative with no must.
+  const risks = lists.P2.find((a) => a.quote === 'make sure you include the three main risks');
+  assert.strictEqual(risks.modal, 'none');
+  assert.ok(laconic('P2').split('\n').includes('include 3 main risks'));
+  assert.doesNotMatch(laconic('P2'), /\bmust\b/);
+  // On the E1 set, every atom labelled with a strength has a word of that strength in its fixture.
+  const r = await runMain(['--models', HAIKU, '--atoms', ATOMS_FILE], fixtureClient());
+  const judged = Object.entries(jsonOf(r).results[HAIKU].pairs).flatMap(([id, p]) => p.runs[0].judged.map((a) => ({ id, ...a })));
+  assert.ok(judged.length > 0);
+  for (const a of judged) assert.notStrictEqual(a.fixture_has_strength, false, `${a.id}: ${a.text}`);
 });
 
 test('the workflow passes fixtures/atoms.json by default, and no --atoms when the input is blank', () => {
