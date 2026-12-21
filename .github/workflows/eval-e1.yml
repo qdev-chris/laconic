@@ -2,6 +2,9 @@ name: eval-e1
 
 # Runs evaluation E1 (round trip) against the Claude API. Started by hand from the Actions tab.
 # Needs a repository secret named ANTHROPIC_API_KEY. Every run spends API credits, up to max_usd.
+# A model under test written as bedrock:<model-id> runs on Amazon Bedrock. That needs a repository
+# variable named AWS_ROLE_ARN, the aws_region input, and a price for the model in the prices input
+# (evals/README.md, "Models on Amazon Bedrock"). The judge stays a Claude model.
 # Each run's result files are uploaded as the e1-results artifact and committed to the e1-results
 # branch under runs/<run id>/.
 
@@ -9,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       models:
-        description: Models under test, comma-separated
+        description: Models under test, comma-separated. Write a model on Amazon Bedrock as bedrock:<model-id>
         required: true
         default: claude-sonnet-5-5,claude-haiku-5-5
       judge:
@@ -40,6 +43,14 @@ on:
         description: File of reviewed atom lists the judge scores against. Blank to let the judge write a list for each pair
         required: false
         default: fixtures/atoms.json
+      aws_region:
+        description: AWS Region of the models on Amazon Bedrock, such as us-east-1. Blank when no model is on Bedrock
+        required: false
+        default: ''
+      prices:
+        description: Prices for models the harness has no price for, each <model>=<input>,<output> in US dollars per million tokens, separated by spaces
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -52,14 +63,49 @@ jobs:
   e1:
     runs-on: ubuntu-latest
     timeout-minutes: 180
-    # Write access is for the step that pushes the result files to the e1-results branch.
+    # Write access is for the step that pushes the result files to the e1-results branch. id-token
+    # is for the step that trades a GitHub OIDC token for AWS credentials when a model is on Bedrock.
     permissions:
       contents: write
+      id-token: write
     steps:
       # The token is not stored in the checkout, so the steps that run the harness cannot push with it.
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      # Decides once whether a model is on Amazon Bedrock, by the harness's own rule. The models input
+      # is split at commas, leading white space is dropped from each id, and an id is on Bedrock when
+      # it starts with bedrock: in lower case. The steps that need AWS read this step's output.
+      - name: Find the models on Amazon Bedrock
+        id: models
+        env:
+          MODELS: ${{ inputs.models }}
+        run: |
+          bedrock=false
+          rest="$MODELS,"
+          while [ -n "$rest" ]; do
+            id="${rest%%,*}"
+            rest="${rest#*,}"
+            id="${id#"${id%%[![:space:]]*}"}"
+            if [[ "$id" == bedrock:* ]]; then bedrock=true; fi
+          done
+          echo "bedrock=$bedrock" >> "$GITHUB_OUTPUT"
+      # A model on Amazon Bedrock needs the role to assume and a region. Stop before anything is
+      # installed when either is missing.
+      - name: Check the Amazon Bedrock settings
+        if: steps.models.outputs.bedrock == 'true'
+        env:
+          ROLE: ${{ vars.AWS_ROLE_ARN }}
+          REGION: ${{ inputs.aws_region }}
+        run: |
+          if [ -z "$ROLE" ]; then
+            echo "::error::A model is on Amazon Bedrock. Add a repository variable named AWS_ROLE_ARN that holds the ARN of the IAM role to assume (Settings, Secrets and variables, Actions, Variables)."
+            exit 2
+          fi
+          if [ -z "$REGION" ]; then
+            echo "::error::A model is on Amazon Bedrock. Fill in the aws_region input with the AWS Region of the model, such as us-east-1."
+            exit 2
+          fi
       - uses: actions/setup-node@v7
         with:
           node-version: 'lts/*'
@@ -67,6 +113,17 @@ jobs:
       - run: npm ci
       # The fixtures must be the checksummed ones, or the result does not describe this commit.
       - run: npm run sums:check
+      # The credentials come back as step outputs and are not exported to the job environment, so
+      # only the harness step, which names them, gets them.
+      - name: Configure AWS credentials for Amazon Bedrock
+        id: aws
+        if: steps.models.outputs.bedrock == 'true'
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ inputs.aws_region }}
+          output-credentials: true
+          output-env-credentials: false
       # Inputs reach the script as environment variables, never as text pasted into the command.
       - name: Run E1
         env:
@@ -78,6 +135,12 @@ jobs:
           RUNS: ${{ inputs.runs }}
           PAIRS: ${{ inputs.pairs }}
           ATOMS: ${{ inputs.atoms }}
+          PRICES: ${{ inputs.prices }}
+          AWS_REGION: ${{ inputs.aws_region }}
+          # Empty unless a model is on Amazon Bedrock.
+          AWS_ACCESS_KEY_ID: ${{ steps.aws.outputs.aws-access-key-id }}
+          AWS_SECRET_ACCESS_KEY: ${{ steps.aws.outputs.aws-secret-access-key }}
+          AWS_SESSION_TOKEN: ${{ steps.aws.outputs.aws-session-token }}
           # Each run writes to a directory of its own, so the artifact holds this run's files and none
           # of the result files already committed under evals/results.
           OUT: evals/results/run-${{ github.run_id }}
@@ -89,6 +152,11 @@ jobs:
           args=(--models "$MODELS" --judge "$JUDGE" --max-usd "$MAX_USD" --runs "$RUNS" --pairs "$PAIRS" --out "$OUT")
           if [ -n "$ONLY" ]; then args+=(--only "$ONLY"); fi
           if [ -n "$ATOMS" ]; then args+=(--atoms "$ATOMS"); fi
+          if [ -n "$AWS_REGION" ]; then args+=(--aws-region "$AWS_REGION"); fi
+          # Each word of the prices input becomes 1 --price value. read splits on spaces and expands
+          # nothing, so the input cannot run a command.
+          read -r -a prices <<< "$PRICES"
+          for price in "${prices[@]}"; do args+=(--price "$price"); done
           node tools/eval-e1.js "${args[@]}"
       # A failed or incomplete evaluation still has results worth keeping.
       - uses: actions/upload-artifact@v7
@@ -100,7 +168,8 @@ jobs:
       # Commits this run's result files to the e1-results branch, in a clone of its own under
       # RUNNER_TEMP, so the checkout above is not touched. The first run creates the branch with no
       # history from main. Later runs add a directory each. This step gets the GitHub token and none
-      # of the harness's secrets.
+      # of the harness's secrets. It also unsets every AWS_ variable and the OIDC request variables, in
+      # case a step exported AWS credentials to the job environment.
       - name: Save results to the e1-results branch
         if: always() && hashFiles(format('evals/results/run-{0}/*', github.run_id)) != ''
         env:
@@ -111,6 +180,7 @@ jobs:
           BRANCH: e1-results
         run: |
           set -euo pipefail
+          unset $(compgen -e | grep -E '^(AWS_|ACTIONS_ID_TOKEN_REQUEST_)' || true)
           src="$GITHUB_WORKSPACE/evals/results/run-$RUN_ID"
           work="$RUNNER_TEMP/e1-results"
           git init -q "$work"

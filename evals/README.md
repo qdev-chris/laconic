@@ -11,7 +11,7 @@ Laconic passes for a model when tests E1 to E4 all pass on that model. E1 has be
 
 ## Running E1
 
-`tools/eval-e1.js` runs E1 against the Claude API. It makes 3 kinds of call:
+`tools/eval-e1.js` runs E1 against the Claude API. A model under test can also run on Amazon Bedrock (see [Models on Amazon Bedrock](#models-on-amazon-bedrock)). It makes 3 kinds of call:
 
 1. **Expand.** The model under test gets 1 Laconic fixture and a short instruction to rewrite it as plain English. The instruction contains no rule from the spec. An expansion that copies the fixture is an error and is never judged.
 2. **List atoms.** A judge model lists the content atoms of the English original, each tagged as a fact, number, name, negation, condition, or reason. For each atom it also gives the exact words of the original and the strength the original gives it: must, should, may, or none. This runs once per distinct English text, so a candidate fixture and its control share 1 list.
@@ -92,9 +92,78 @@ To run it on your machine, set `ANTHROPIC_API_KEY` in your shell first. To run i
 
 A fork needs its own secret: GitHub does not share secrets with forks.
 
+### Models on Amazon Bedrock
+
+The harness can run a model hosted on Amazon Bedrock as a model under test. The first such model is Amazon Ergo, an open-weight model. The judge stays a Claude model on the Claude API, and a `bedrock:` id given to `--judge` exits 2.
+
+**Naming.** Write a model on Bedrock as `bedrock:<model-id>`. The owner of the run takes the model ID from the model catalog of the Bedrock console, in the region the run uses. This page does not give the ID of Amazon Ergo. The harness splits the name at the first colon only, so an ID with colons of its own, such as `amazon.example-v1:0`, stays whole. An inference profile ID or ARN works the same way. Every id without the prefix goes to the Claude API. The report and the JSON file keep the full `bedrock:<model-id>`. In file names, each character other than a letter, a digit, `.`, `+`, `-`, or `_` becomes `_`, so `bedrock:amazon.example-v1:0` is written as `bedrock_amazon.example-v1_0`. A models part longer than 120 characters is shortened (see [Result files](#result-files)).
+
+**Price.** The cap needs a price for every model, and the price table in the script holds Claude models only. Pass `--price bedrock:<model-id>=<input>,<output>`, in US dollars per million input and output tokens, from the Amazon Bedrock pricing page. `<input>:<output>` also works. Repeat `--price` for each model. It can also change the price of a Claude model for 1 run. A `bedrock:` model with no price exits 2 before any call, with a message that names the model. The plan and the worst-case estimate use the prices given. The first table of the report lists each one, marked as supplied by the person who ran it. The JSON file holds the price of every model of the run in `meta.prices`, and the models priced with `--price` in `meta.pricesSupplied`.
+
+**Region and credentials.** `--aws-region`, or else the `AWS_REGION` variable, names the region. A run with a `bedrock:` model and no region exits 2, except a dry run. Credentials come from the default AWS SDK chain, which reads environment variables, a shared profile, or a role. The harness loads `@aws-sdk/client-bedrock-runtime` only when a `bedrock:` model is in the run.
+
+**The call.** The harness calls the Converse API. The model gets the same instruction as a Claude model, as the system prompt, and the fixture as the user message, with the same output limit of 16,000 tokens. The expansion is the text of the reply's text blocks, and reasoning blocks are left out. A stop other than `end_turn`, such as `max_tokens`, `guardrail_intervened`, or `content_filtered`, is an error for that pair. Usage counts against the cap the same way as on the Claude API. A failed Bedrock call (missing credentials, no access, throttling that outlasts the SDK's retries, or an outage) ends that model and leaves it incomplete. The other models run on. The cap and a cancel end the whole run, as before.
+
+```
+node tools/eval-e1.js --models claude-sonnet-5-5,bedrock:<model-id> \
+  --price bedrock:<model-id>=<input>,<output> --aws-region <region> --dry-run
+```
+
+**On GitHub.** The workflow trades a GitHub OIDC token for short-term AWS credentials. The owner of the repository sets this up once:
+
+1. In IAM, add an OpenID Connect identity provider with the URL `https://token.actions.githubusercontent.com` and the audience `sts.amazonaws.com`, if the account has none.
+2. Create an IAM role whose trust policy lets only workflows of `qdev-chris/laconic` assume it:
+
+   ```json
+   {
+     "Version": "2012-10-17",
+     "Statement": [
+       {
+         "Effect": "Allow",
+         "Principal": {
+           "Federated": "arn:aws:iam::<account-id>:oidc-provider/token.actions.githubusercontent.com"
+         },
+         "Action": "sts:AssumeRoleWithWebIdentity",
+         "Condition": {
+           "StringEquals": {
+             "token.actions.githubusercontent.com:aud": "sts.amazonaws.com"
+           },
+           "StringLike": {
+             "token.actions.githubusercontent.com:sub": "repo:qdev-chris/laconic:*"
+           }
+         }
+       }
+     ]
+   }
+   ```
+
+   To allow runs from `main` only, use `StringEquals` with `repo:qdev-chris/laconic:ref:refs/heads/main`.
+3. Give the role permission to call the model, and nothing else:
+
+   ```json
+   {
+     "Version": "2012-10-17",
+     "Statement": [
+       {
+         "Effect": "Allow",
+         "Action": "bedrock:InvokeModel",
+         "Resource": "arn:aws:bedrock:<region>::foundation-model/<model-id>"
+       }
+     ]
+   }
+   ```
+
+   The Converse API is authorized by `bedrock:InvokeModel`. A model reached through an inference profile also needs the profile's ARN, and the foundation model ARN in each region the profile routes to. The account also needs access to the model in the Bedrock console.
+4. Save the role's ARN as a repository variable named `AWS_ROLE_ARN` under Settings, Secrets and variables, Actions, Variables. The ARN is not a secret.
+5. Run the `eval-e1` workflow with `bedrock:<model-id>` in `models`, the region in `aws_region`, and `bedrock:<model-id>=<input>,<output>` in `prices`. Separate several prices with spaces.
+
+The workflow decides whether a model is on Bedrock by the harness's rule. An id in `models` is on Bedrock when, after the white space before it is dropped, it starts with `bedrock:` in lower case. An id such as `Bedrock:amazon.example-v1:0`, or one with `bedrock:` in the middle, is not on Bedrock, and the harness stops on it because it has no price for a Claude model of that name. When a model is on Bedrock, a step checks that `AWS_ROLE_ARN` and `aws_region` are filled in and stops the run with a message if either is blank. Then `aws-actions/configure-aws-credentials` assumes the role. Its credentials come back as step outputs and are passed to the harness step only. The step that pushes to the `e1-results` branch unsets every `AWS_` variable before it runs. A run with Claude models only skips both steps and needs none of this.
+
+**Reading the results.** A Claude model judges the expansions of a model from another family. A judge can read writing in the style of its own family more kindly, so a gap between a Claude model and a Bedrock model may come partly from the judge. Run the Claude models in the same run, under the same judge and atom lists, and treat the comparison as provisional until a person has done the human check.
+
 ### Result files
 
-Each run writes a report and a JSON file with every expansion and judgment. Both are named `YYYY-MM-DD-HHMMSSZ-e1-<models>`, with the model ids joined by `+`, and a suffix:
+Each run writes a report and a JSON file with every expansion and judgment. Both are named `YYYY-MM-DD-HHMMSSZ-e1-<models>`, with the model ids joined by `+`, and a suffix. In `<models>`, each character other than a letter, a digit, `.`, `+`, `-`, or `_` becomes `_`. When that part is longer than 120 characters, as it can be with a long Bedrock ARN, the harness keeps its first 107 characters and adds `-` and the first 12 hex characters of the sha256 of the ids joined by `+`. The report and the JSON file keep the full ids. The suffixes:
 
 - No suffix: a run on `fixtures/pairs.json`, or on a byte-identical copy of it, with no `--only`, whose checksum matches its line in `fixtures/SHA256SUMS`, and whose atom lists, if loaded with `--atoms`, were made for that file. Only this counts as an E1 result.
 - `-partial`: a run with `--only`, a run on a pairs file that does not match its line in `fixtures/SHA256SUMS`, or a run on `fixtures/pairs.json` with atom lists made for another pairs file. The report has a banner that says it is not an E1 result.

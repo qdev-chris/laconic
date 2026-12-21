@@ -1393,7 +1393,7 @@ test('renderReport heads a candidate run "Candidate fixtures" and a partial run 
 });
 
 // main() run in-process with the stand-in client, with console output and the step summary captured.
-async function runMain(args, client) {
+async function runMain(args, client, extra = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'e1-'));
   const summary = path.join(dir, 'summary.md');
   const saved = { log: console.log, error: console.error, env: process.env.GITHUB_STEP_SUMMARY };
@@ -1402,7 +1402,7 @@ async function runMain(args, client) {
   console.error = (m) => lines.push(String(m));
   process.env.GITHUB_STEP_SUMMARY = summary;
   try {
-    const code = await e1.main([...args, '--out', dir], { client });
+    const code = await e1.main([...args, '--out', dir], { client, ...extra });
     const files = fs.readdirSync(dir).filter((f) => f !== 'summary.md' && !f.endsWith('pairs.json')).sort();
     return { code, dir, files, lines, summary: fs.existsSync(summary) ? fs.readFileSync(summary, 'utf8') : null };
   } finally {
@@ -3269,7 +3269,7 @@ const SAVE_STEP = '      - name: Save results to the e1-results branch';
 test('the workflow gives write access to the E1 job only, and keeps the token out of the checkout', () => {
   const yml = fs.readFileSync(WORKFLOW, 'utf8');
   assert.match(yml, /^permissions:\n {2}contents: read\n\n/m);
-  assert.match(yml, /^ {2}e1:\n(?: {4}.*\n)*? {4}permissions:\n {6}contents: write\n {4}steps:\n/m);
+  assert.match(yml, /^ {2}e1:\n(?: {4}.*\n)*? {4}permissions:\n {6}contents: write\n {6}id-token: write\n {4}steps:\n/m);
   assert.strictEqual((yml.match(/contents: write/g) || []).length, 1);
   const steps = workflowSteps(yml);
   assert.match(steps[0], /^ {6}- uses: actions\/checkout@v\d+\n {8}with:\n {10}persist-credentials: false$/);
@@ -3552,4 +3552,544 @@ test('main: atom lists not made for fixtures/variants.json make a candidate run 
   const ok = await runMain(['--models', HAIKU, '--pairs', VARIANTS, '--atoms', write('both.json', [pairsSha, variantsSha])], fixtureClient({ file: VARIANTS }));
   assert.ok(ok.files.every((f) => /-e1-claude-haiku-5-5-candidates\.(md|json)$/.test(f)), ok.files.join());
   assert.doesNotMatch(ok.summary, /does not record/);
+});
+
+// ---------------------------------------------------------------------------------------------
+// Tests for models under test on Amazon Bedrock: the bedrock: prefix, the Converse call, stop
+// reasons, usage, prices given with --price, the judge, file names, the lazy load of the AWS SDK,
+// and the workflow.
+// ---------------------------------------------------------------------------------------------
+
+// A Bedrock model id with colons of its own, as Bedrock ids have. It is a placeholder, not a real id.
+const BR = 'bedrock:amazon.example-v1:0';
+const BR_PRICES = { ...e1.PRICES, [BR]: [1, 2] };
+
+// A stand-in for the Bedrock client that main() and runE1 take: converse(input, options) returns a
+// Converse response. It records every input and every options object. textFor gives the text of the
+// reply, and by default writes the marker of the pair, which holds a must word. The reply starts with
+// a reasoning block, which the harness must leave out.
+function fakeBedrock({ textFor, stopReason = 'end_turn', usage = { inputTokens: 100, outputTokens: 50, totalTokens: 150 }, onCall } = {}) {
+  const calls = [];
+  const options = [];
+  return {
+    calls,
+    options,
+    async converse(input, opts) {
+      calls.push(input);
+      options.push(opts);
+      if (onCall) {
+        const r = onCall(input, calls.length);
+        if (r) return r;
+      }
+      const user = input.messages[0].content[0].text;
+      const text = textFor ? textFor(user) : marker(`bedrock:${input.modelId}`, pairOfText(user));
+      return {
+        output: {
+          message: {
+            role: 'assistant',
+            content: [{ reasoningContent: { reasoningText: { text: 'The text is short. Never mind.' } } }, { text }],
+          },
+        },
+        stopReason,
+        usage,
+      };
+    },
+  };
+}
+const runBoth = (client, bedrock, over = {}) =>
+  e1.runE1({ client, bedrock, pairs: PAIRS, models: [HAIKU, BR], judge: OPUS, maxUsd: 20, prices: BR_PRICES, ...over });
+
+test('a bedrock: model is expanded through Converse, with the request shape and the text blocks only', async () => {
+  const client = fakeClient();
+  const bedrock = fakeBedrock();
+  const ac = new AbortController();
+  const r = await runBoth(client, bedrock, { signal: ac.signal });
+  // The Claude API gets the Claude model and the judge, and never the Bedrock model.
+  assert.ok(client.calls.every((c) => c.model !== BR));
+  assert.deepStrictEqual(client.calls.filter(isExpand).map((c) => c.model), [HAIKU, HAIKU]);
+  assert.strictEqual(bedrock.calls.length, 2);
+  for (const [i, input] of bedrock.calls.entries()) {
+    // Only the first colon is the prefix: the colon of the Bedrock id stays.
+    assert.deepStrictEqual(input, {
+      modelId: 'amazon.example-v1:0',
+      system: [{ text: e1.EXPAND_SYSTEM }],
+      messages: [{ role: 'user', content: [{ text: wrapped(PAIRS[i]) }] }],
+      inferenceConfig: { maxTokens: 16000 },
+    });
+    assert.strictEqual(bedrock.options[i].abortSignal, ac.signal);
+  }
+  // The expansion is the text block, and the reasoning block is left out.
+  for (const p of PAIRS) assert.strictEqual(r.results[BR].pairs[p.id].runs[0].expansion, marker(BR, p));
+  assert.doesNotMatch(JSON.stringify(r.results[BR]), /Never mind/);
+  // The judge, a Claude model, reads the Bedrock expansions.
+  assert.strictEqual(client.calls.filter((c) => isJudge(c) && c.messages[0].content.includes(`Rewrite by ${BR}`)).length, 2);
+  assert.deepStrictEqual([r.summary[BR].pass, r.summary[HAIKU].pass, r.stopped], [true, true, null]);
+  // Several text blocks are joined, and a reply with no text block is an empty expansion.
+  const joined = fakeBedrock({
+    onCall: () => ({ output: { message: { content: [{ text: 'Rewrite by x, which must hold, ' }, { reasoningContent: {} }, { text: 'of the text.' }] } }, stopReason: 'end_turn', usage: {} }),
+  });
+  const j = await runBoth(fakeClient(), joined, { models: [BR] });
+  assert.strictEqual(j.results[BR].pairs.A.runs[0].expansion, 'Rewrite by x, which must hold, of the text.');
+  const empty = fakeBedrock({ onCall: () => ({ output: { message: { content: [{ reasoningContent: {} }] } }, stopReason: 'end_turn', usage: {} }) });
+  const e = await runBoth(fakeClient(), empty, { models: [BR] });
+  assert.deepStrictEqual(e.results[BR].errors.map((x) => [x.pair, x.step, x.message]), [['A', 'expand', `${BR} returned an empty expansion`], ['B', 'expand', `${BR} returned an empty expansion`]]);
+});
+
+test('a Bedrock stop other than end_turn is an error for that pair, as on the Claude API', async () => {
+  // A reply with no stopReason at all is an error too.
+  const noStop = () => ({ output: { message: { content: [{ text: 'Rewrite by x.' }] } }, usage: {} });
+  for (const stop of ['max_tokens', 'guardrail_intervened', 'content_filtered', 'tool_use', 'stop_sequence', undefined]) {
+    const client = fakeClient();
+    const r = await runBoth(client, stop === undefined ? fakeBedrock({ onCall: noStop }) : fakeBedrock({ stopReason: stop }));
+    assert.deepStrictEqual(
+      r.results[BR].errors.map((x) => [x.pair, x.run, x.step, x.message]),
+      PAIRS.map((p) => [p.id, 1, 'expand', `${BR} stopped with ${stop}`]),
+      String(stop),
+    );
+    // No judgment for a failed expansion, the Claude model is still scored, and the run goes on.
+    assert.strictEqual(client.calls.filter((c) => isJudge(c) && c.messages[0].content.includes(BR)).length, 0);
+    assert.deepStrictEqual([r.summary[BR].complete, r.summary[BR].pass, r.summary[HAIKU].pass, r.stopped], [false, false, true, null], String(stop));
+  }
+  // The Claude path gives the same message for the same stop.
+  const claude = await run(fakeClient({ onCall: (p, reply) => (isExpand(p) ? reply('x', { stop_reason: 'max_tokens' }) : null) }));
+  assert.strictEqual(claude.results[HAIKU].errors[0].message, `${HAIKU} stopped with max_tokens`);
+});
+
+test('Bedrock usage is counted against the budget as Claude usage is, and the cap holds for a Bedrock call', async () => {
+  const bedrock = fakeBedrock({ usage: { inputTokens: 1e6, outputTokens: 1e6, totalTokens: 2e6 } });
+  const r = await runBoth(fakeClient({ usage: { input_tokens: 0, output_tokens: 0 } }), bedrock, { models: [BR], maxUsd: 100 });
+  // 2 expansions at $1 per million input tokens and $2 per million output tokens; the judge calls cost nothing.
+  assert.strictEqual(r.spend.spent, 6);
+  assert.deepStrictEqual([r.spend.calls, r.spend.input_tokens, r.spend.output_tokens], [6, 2e6, 2e6]);
+  // Cached input is charged as input, as on the Claude path.
+  const cached = await runBoth(fakeClient({ usage: { input_tokens: 0, output_tokens: 0 } }), fakeBedrock({ usage: { inputTokens: 0, outputTokens: 0, cacheReadInputTokens: 1e6, cacheWriteInputTokens: 1e6 } }), { models: [BR] });
+  assert.strictEqual(cached.spend.spent, 4);
+  // The worst case of a Bedrock call is reserved before it is sent: 16,000 output tokens at $62.50 per million is $1.
+  const tight = fakeBedrock();
+  const stopped = await runBoth(fakeClient({ usage: { input_tokens: 0, output_tokens: 0 } }), tight, { models: [BR], prices: { ...BR_PRICES, [BR]: [0, 62.5], [OPUS]: [0, 0] }, maxUsd: 0.99 });
+  assert.strictEqual(tight.calls.length, 0);
+  assert.match(stopped.stopped, new RegExp(`stopped before a ${BR} call`));
+  assert.strictEqual(stopped.summary[BR].pass, false);
+});
+
+test('a failed Bedrock call ends that model only, and a cancel still ends the run', async () => {
+  const fail = (err) => fakeBedrock({ onCall: () => { throw err; } });
+  const denied = Object.assign(new Error('You do not have access to the model.'), { name: 'AccessDeniedException', $metadata: { httpStatusCode: 403 } });
+  const noCreds = Object.assign(new Error('Could not load credentials from any providers'), { name: 'CredentialsProviderError' });
+  for (const [err, message] of [
+    [denied, 'Amazon Bedrock error (status 403): AccessDeniedException: You do not have access to the model.'],
+    [noCreds, 'Amazon Bedrock error: CredentialsProviderError: Could not load credentials from any providers'],
+  ]) {
+    const bedrock = fail(err);
+    const r = await runBoth(fakeClient(), bedrock, { models: [BR, HAIKU] });
+    assert.strictEqual(bedrock.calls.length, 1, err.name); // the model ends at its first failure
+    assert.deepStrictEqual(r.results[BR].errors, [{ pair: 'A', run: 1, step: 'expand', message }]);
+    assert.deepStrictEqual([r.stopped, r.summary[BR].complete, r.summary[HAIKU].pass], [null, false, true], err.name);
+  }
+  // A cancel during a Bedrock call stops the whole run.
+  const ac = new AbortController();
+  const aborting = fakeBedrock({ onCall: () => { ac.abort(); throw Object.assign(new Error('Request aborted'), { name: 'AbortError' }); } });
+  const r = await runBoth(fakeClient(), aborting, { models: [BR, HAIKU], signal: ac.signal });
+  assert.strictEqual(r.stopped, 'stopped by a cancel or timeout signal');
+  assert.strictEqual(r.summary[HAIKU].pass, false);
+});
+
+test('the judge must be a Claude model, and runE1 needs a Bedrock client for a bedrock: model', async () => {
+  await assert.rejects(runBoth(fakeClient(), fakeBedrock(), { judge: BR }), /the judge must be a Claude model on the Claude API/);
+  await assert.rejects(runBoth(fakeClient(), null), /no Amazon Bedrock client was given/);
+  assert.throws(() => e1.parseArgs(['--models', HAIKU, '--judge', BR, '--price', `${BR}=1,2`]), /--judge must be a Claude model on the Claude API; bedrock:amazon\.example-v1:0 is on Amazon Bedrock/);
+  const client = fakeClient();
+  const bedrock = fakeBedrock();
+  const m = await runMain(['--models', HAIKU, '--judge', BR, '--price', `${BR}=1,2`, '--aws-region', 'us-east-1'], client, { bedrock });
+  assert.strictEqual(m.code, 2);
+  assert.match(m.lines.join('\n'), /--judge must be a Claude model/);
+  assert.strictEqual(client.calls.length + bedrock.calls.length, 0);
+});
+
+test('a bedrock: model with no price, no region, or a malformed id exits 2 before any call', async () => {
+  const client = fakeClient();
+  const bedrock = fakeBedrock();
+  const noPrice = await runMain(['--models', `${HAIKU},${BR}`, '--aws-region', 'us-east-1'], client, { bedrock });
+  assert.strictEqual(noPrice.code, 2);
+  assert.match(noPrice.lines[0], /^no price known for bedrock:amazon\.example-v1:0: a model on Amazon Bedrock has no built-in price\. Pass --price bedrock:amazon\.example-v1:0=<input>,<output> in US dollars per million tokens/);
+  const noRegion = await runMain(['--models', BR, '--price', `${BR}=1,2`], client, { bedrock });
+  assert.strictEqual(noRegion.code, 2);
+  assert.match(noRegion.lines[0], /needs an AWS Region: pass --aws-region or set AWS_REGION/);
+  for (const bad of ['bedrock:', 'bedrock:a|b', 'bedrock:a b']) {
+    assert.throws(() => e1.parseArgs(['--models', bad, '--aws-region', 'us-east-1']), /write a model on Amazon Bedrock as bedrock:<model-id>/, bad);
+  }
+  assert.throws(() => e1.parseArgs(['--models', HAIKU, '--aws-region', 'us east']), /--aws-region must be an AWS Region name/);
+  assert.strictEqual(client.calls.length + bedrock.calls.length, 0);
+  // The region comes from --aws-region, or else from AWS_REGION. A dry run needs none.
+  assert.strictEqual(e1.parseArgs(['--models', BR, '--price', `${BR}=1,2`], { AWS_REGION: 'eu-west-1' }).awsRegion, 'eu-west-1');
+  assert.strictEqual(e1.parseArgs(['--models', BR, '--price', `${BR}=1,2`, '--aws-region', 'us-west-2'], { AWS_REGION: 'eu-west-1' }).awsRegion, 'us-west-2');
+  assert.strictEqual(e1.parseArgs(['--models', BR, '--price', `${BR}=1,2`, '--dry-run'], {}).awsRegion, null);
+  assert.throws(() => e1.parseArgs(['--models', BR, '--price', `${BR}=1,2`], {}), /needs an AWS Region/);
+});
+
+test('--price takes <input>,<output> or <input>:<output>, keeps the colons of a Bedrock id, overrides the table, and counts in the plan', () => {
+  const o = e1.parseArgs(['--models', `${HAIKU},${BR}`, '--price', `${BR}=0.25,1.5`, '--price', `${HAIKU}=1:4`, '--price', `${BR}=0.5,2`, '--dry-run'], {});
+  assert.deepStrictEqual(o.prices[BR], [0.5, 2]); // the last value wins
+  assert.deepStrictEqual(o.prices[HAIKU], [1, 4]);
+  assert.deepStrictEqual(o.prices[OPUS], e1.PRICES[OPUS]);
+  assert.deepStrictEqual(o.pricesSupplied, [BR, HAIKU]);
+  assert.deepStrictEqual(e1.parseArgs(['--models', HAIKU]).pricesSupplied, []);
+  assert.deepStrictEqual(e1.PRICES[HAIKU], [0.1, 0.5]); // the table itself is unchanged
+  for (const bad of [`${BR}=1`, `${BR}=1,2,3`, `${BR}=-1,2`, `${BR}=1;2`, '=1,2', `${BR} =1,2`]) {
+    assert.throws(() => e1.parseArgs(['--models', HAIKU, '--price', bad]), /--price must look like <model>=<input>,<output>/, bad);
+  }
+  // The worst case uses the supplied price.
+  const cheap = e1.worstCase(PAIRS, [BR], OPUS, { ...e1.PRICES, [BR]: [0, 0] }).usd;
+  const dear = e1.worstCase(PAIRS, [BR], OPUS, { ...e1.PRICES, [BR]: [0, 62.5] }).usd;
+  assert.ok(Math.abs(dear - cheap - 2) < 1e-9, `${dear} - ${cheap}`); // 2 expansions at $1 each
+  const cli = spawnSync(process.execPath, [SCRIPT, '--models', `${HAIKU},${BR}`, '--price', `${BR}=0.5,2`, '--dry-run'], { encoding: 'utf8' });
+  assert.strictEqual(cli.status, 0, cli.stderr);
+  assert.match(cli.stdout, /E1 plan: 10 pairs, 2 model\(s\) under test, 1 expansion\(s\) per pair, judge claude-opus-5-5, 50 calls\./);
+  assert.match(cli.stdout, /^Prices supplied with --price, in US dollars per million input and output tokens: bedrock:amazon\.example-v1:0 0\.5 and 2\.$/m);
+  const help = spawnSync(process.execPath, [SCRIPT, '--help'], { encoding: 'utf8' }).stdout;
+  assert.match(help, /--price <id>=<in>,<out> +US dollars per million input and output tokens/);
+  assert.match(help, /--aws-region <r> +AWS Region for bedrock: models \(default: the AWS_REGION variable\)/);
+  assert.match(help, /bedrock:<model-id> calls a\n +model on Amazon Bedrock/);
+});
+
+test('safeName replaces the characters that are not safe in a file name, and shortens a long name with a hash', () => {
+  assert.strictEqual(e1.safeName(`${HAIKU}+${BR}`), 'claude-haiku-5-5+bedrock_amazon.example-v1_0');
+  assert.strictEqual(e1.safeName('bedrock:arn:aws:bedrock:us-east-1:123456789012:inference-profile/us.example-v1:0'), 'bedrock_arn_aws_bedrock_us-east-1_123456789012_inference-profile_us.example-v1_0');
+  assert.strictEqual(e1.safeName('a\\b c*?"<>|'), 'a_b_c______');
+  const long = `bedrock:${'x'.repeat(300)}`;
+  const short = e1.safeName(long);
+  assert.strictEqual(short.length, 120);
+  assert.match(short, /^bedrock_x+-[0-9a-f]{12}$/);
+  assert.notStrictEqual(short, e1.safeName(`${long}y`));
+  for (const s of [short, e1.safeName(`${HAIKU}+${BR}`)]) assert.match(s, /^[\w.+-]+$/);
+});
+
+test('safeName keeps 107 characters of a long models part and adds the first 12 hex characters of its sha256, as evals/README.md says', () => {
+  const models = [HAIKU, `bedrock:arn:aws:bedrock:us-east-1:123456789012:inference-profile/${'x'.repeat(120)}`].join('+');
+  const safe = models.replace(/[^\w.+-]/g, '_');
+  const hash = require('node:crypto').createHash('sha256').update(models).digest('hex').slice(0, 12);
+  assert.strictEqual(e1.safeName(models), `${safe.slice(0, 107)}-${hash}`);
+  assert.strictEqual(e1.safeName(safe.slice(0, 120)), safe.slice(0, 120));
+  assert.strictEqual(e1.safeName('x'.repeat(300)).length, 120);
+  const readme = fs.readFileSync(path.join(ROOT, 'evals', 'README.md'), 'utf8');
+  const section = (title) => {
+    const start = readme.indexOf(title);
+    assert.ok(start >= 0, title);
+    const end = readme.indexOf('\n#', start + title.length);
+    return readme.slice(start, end < 0 ? undefined : end);
+  };
+  const results = section('### Result files');
+  assert.match(results, /longer than 120 characters/);
+  assert.match(results, /first 107 characters/);
+  assert.match(results, /first 12 hex characters of the sha256/);
+  assert.match(section('**Naming.**'), /longer than 120 characters is shortened \(see \[Result files\]\(#result-files\)\)/);
+});
+
+test('main: 1 Claude model and 1 model on Bedrock, with stand-in clients, write the full ids, the prices, and the region', async () => {
+  const pairs = JSON.parse(fs.readFileSync(FIXTURES, 'utf8'));
+  const bedrock = fakeBedrock({ textFor: () => `An English rewrite by ${BR}.` });
+  const client = fixtureClient();
+  const r = await runMain(['--models', `${HAIKU},${BR}`, '--price', `${BR}=0.5,2`, '--aws-region', 'us-east-1', '--atoms', ATOMS_FILE], client, {
+    bedrock,
+    loadBedrock: () => {
+      throw new Error('the AWS SDK must not be loaded when a Bedrock client is given');
+    },
+  });
+  assert.strictEqual(r.code, 0, r.lines.join('\n'));
+  assert.strictEqual(bedrock.calls.length, pairs.length);
+  assert.ok(client.calls.every((c) => c.model !== BR));
+  // The file names are safe, and the files keep the full id.
+  assert.strictEqual(r.files.length, 2);
+  for (const f of r.files) assert.match(f, /^\d{4}-\d\d-\d\d-\d{6}Z-e1-claude-haiku-5-5\+bedrock_amazon\.example-v1_0\.(md|json)$/);
+  const json = jsonOf(r);
+  assert.deepStrictEqual(json.models, [HAIKU, BR]);
+  assert.deepStrictEqual(Object.keys(json.results), [HAIKU, BR]);
+  assert.deepStrictEqual(Object.keys(json.summary), [HAIKU, BR]);
+  assert.strictEqual(json.summary[BR].pass, true);
+  assert.deepStrictEqual(json.meta.prices, { [HAIKU]: e1.PRICES[HAIKU], [BR]: [0.5, 2], [OPUS]: e1.PRICES[OPUS] });
+  assert.deepStrictEqual(json.meta.pricesSupplied, [BR]);
+  assert.strictEqual(json.meta.awsRegion, 'us-east-1');
+  // The report names the Bedrock model, its region, and the price the person running it supplied.
+  const md = r.summary;
+  assert.match(md, /^\| Models under test \| `claude-haiku-5-5`, `bedrock:amazon\.example-v1:0` \|$/m);
+  assert.match(md, /^\| Amazon Bedrock \| `bedrock:amazon\.example-v1:0` called through the Converse API in region `us-east-1` \|$/m);
+  assert.match(md, /^\| Price of `bedrock:amazon\.example-v1:0` \| \$0\.5 input, \$2 output per million tokens, supplied with `--price` by the person who ran it \|$/m);
+  assert.doesNotMatch(md, /Price of `claude/);
+  assert.match(section(md, '## Results'), /^\| `bedrock:amazon\.example-v1:0` \| /m);
+  const notes = section(md, '## Notes');
+  assert.match(notes, /- `bedrock:amazon\.example-v1:0` was called through Amazon Bedrock and judged by `claude-opus-5-5`, a Claude model\./);
+  assert.match(notes, /the prices supplied with `--price` that are listed above\./);
+  assertTables(md, 'bedrock run');
+  // A run with Claude models only has none of these rows and no region in its meta.
+  const plain = await runMain(['--models', HAIKU, '--atoms', ATOMS_FILE], fixtureClient());
+  assert.doesNotMatch(plain.summary, /Amazon Bedrock|Price of|supplied with/);
+  assert.deepStrictEqual([jsonOf(plain).meta.pricesSupplied, jsonOf(plain).meta.awsRegion], [[], undefined]);
+});
+
+test('the AWS SDK is loaded only for a run with a model on Bedrock', async () => {
+  // Loading the harness loads no AWS package.
+  const loaded = spawnSync(process.execPath, ['-e', `require(${JSON.stringify(SCRIPT)}); console.log(Object.keys(require.cache).filter((f) => f.includes('@aws-sdk')).length);`], { encoding: 'utf8' });
+  assert.strictEqual(loaded.stdout.trim(), '0', loaded.stderr);
+  // A full run with Claude models only, in a process where any AWS package throws on load.
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'e1-lazy-'));
+  const child = path.join(dir, 'child.js');
+  fs.writeFileSync(
+    child,
+    [
+      "const Module = require('node:module');",
+      'const load = Module._load;',
+      "Module._load = function (request, ...rest) { if (request.startsWith('@aws-sdk/')) throw new Error(`loaded ${request}`); return load.call(this, request, ...rest); };",
+      `const e1 = require(${JSON.stringify(SCRIPT)});`,
+      'const reply = (text) => ({ content: [{ type: "text", text }], stop_reason: "end_turn", usage: { input_tokens: 1, output_tokens: 1 } });',
+      'const client = { messages: { async create(p) {',
+      '  const user = p.messages[0].content;',
+      '  if (p.system.startsWith("You check whether")) {',
+      '    const ids = [...user.matchAll(/^(\\d+)\\. \\[/gm)].map((m) => Number(m[1]));',
+      '    return reply(JSON.stringify({ verdicts: ids.map((id) => ({ id, verdict: "present", strength: "none", evidence: "An English rewrite" })), additions: [] }));',
+      '  }',
+      '  return reply("An English rewrite.");',
+      '} } };',
+      `e1.main(['--models', '${HAIKU}', '--only', 'S1', '--atoms', ${JSON.stringify(ATOMS_FILE)}, '--out', ${JSON.stringify(dir)}], { client }).then((code) => {`,
+      "  console.log(`exit ${code} aws ${Object.keys(require.cache).filter((f) => f.includes('@aws-sdk')).length}`);",
+      '});',
+    ].join('\n'),
+  );
+  const r = spawnSync(process.execPath, [child], { encoding: 'utf8', env: { ...process.env, GITHUB_STEP_SUMMARY: '' } });
+  assert.strictEqual(r.status, 0, r.stderr);
+  assert.match(r.stdout, /^exit 0 aws 0$/m, r.stdout + r.stderr);
+  // In process: a run with Claude models only never calls the loader, and a run with a Bedrock model
+  // and no client given calls it once, with the region.
+  let loads = 0;
+  const throwing = () => {
+    loads += 1;
+    throw new Error('not here');
+  };
+  assert.strictEqual((await runMain(['--models', HAIKU, '--atoms', ATOMS_FILE], fixtureClient(), { loadBedrock: throwing })).code, 0);
+  assert.strictEqual(loads, 0);
+  const sent = [];
+  const fakeSdk = {
+    BedrockRuntimeClient: class {
+      constructor(config) {
+        this.config = config;
+        sent.push(['client', config]);
+      }
+      async send(command, options) {
+        sent.push(['send', command.input, options]);
+        return { output: { message: { content: [{ text: 'An English rewrite by the Bedrock model.' }] } }, stopReason: 'end_turn', usage: { inputTokens: 1, outputTokens: 1 } };
+      }
+    },
+    ConverseCommand: class {
+      constructor(input) {
+        this.input = input;
+      }
+    },
+  };
+  const viaSdk = await runMain(['--models', BR, '--only', 'S1', '--price', `${BR}=1,2`, '--aws-region', 'ap-south-1', '--atoms', ATOMS_FILE], fixtureClient(), {
+    loadBedrock: () => {
+      loads += 1;
+      return fakeSdk;
+    },
+  });
+  assert.strictEqual(viaSdk.code, 0, viaSdk.lines.join('\n'));
+  assert.strictEqual(loads, 1);
+  assert.deepStrictEqual(sent[0], ['client', { region: 'ap-south-1' }]);
+  assert.strictEqual(sent[1][0], 'send');
+  assert.strictEqual(sent[1][1].modelId, 'amazon.example-v1:0');
+  assert.ok(sent[1][2].abortSignal instanceof AbortSignal);
+  // A loader that fails exits 2 with a message that names the package.
+  const failed = await runMain(['--models', BR, '--price', `${BR}=1,2`, '--aws-region', 'us-east-1'], fixtureClient(), { loadBedrock: throwing });
+  assert.strictEqual(failed.code, 2);
+  assert.match(failed.lines.join('\n'), /cannot load @aws-sdk\/client-bedrock-runtime/);
+  // The real package builds a client without a network call or credentials.
+  const real = e1.makeBedrockClient('us-east-1');
+  assert.deepStrictEqual([real.region, typeof real.converse], ['us-east-1', 'function']);
+  const { ConverseCommand } = require('@aws-sdk/client-bedrock-runtime');
+  assert.deepStrictEqual(new ConverseCommand(bedrockInput()).input, bedrockInput());
+});
+const bedrockInput = () => ({ modelId: 'amazon.example-v1:0', system: [{ text: 's' }], messages: [{ role: 'user', content: [{ text: 'u' }] }], inferenceConfig: { maxTokens: 16000 } });
+
+const stepNamed = (yml, start) => workflowSteps(yml).find((s) => s.startsWith(start));
+const CHECK_STEP = '      - name: Check the Amazon Bedrock settings';
+const AWS_STEP = '      - name: Configure AWS credentials for Amazon Bedrock';
+const FIND_STEP = '      - name: Find the models on Amazon Bedrock';
+
+test('the workflow takes aws_region and prices, checks the Bedrock settings early, and assumes the role only for a bedrock: model', () => {
+  const yml = fs.readFileSync(WORKFLOW, 'utf8');
+  const input = (name) => new RegExp(`^      ${name}:\\n((?:        .*\\n)+)`, 'm').exec(yml)[1];
+  for (const name of ['aws_region', 'prices']) {
+    assert.match(input(name), /^ {8}required: false$/m, name);
+    assert.match(input(name), /^ {8}default: ''$/m, name);
+  }
+  const steps = workflowSteps(yml);
+  const at = (start) => steps.findIndex((s) => s.startsWith(start));
+  const install = steps.findIndex((s) => s.includes('run: npm ci'));
+  const check = at(CHECK_STEP);
+  const aws = at(AWS_STEP);
+  const harness = at('      - name: Run E1');
+  assert.ok(check > 0 && check < install && aws > install && aws < harness, `check ${check}, npm ci ${install}, aws ${aws}, harness ${harness}`);
+  // Both steps run only when the step that applies the harness's rule found a model on Bedrock.
+  const find = at(FIND_STEP);
+  assert.ok(find > 0 && find < check, `find ${find}, check ${check}`);
+  assert.match(steps[find], /^ {8}id: models$/m);
+  for (const i of [check, aws]) assert.match(steps[i], /^ {8}if: steps\.models\.outputs\.bedrock == 'true'$/m);
+  assert.doesNotMatch(yml, /contains\(inputs\.models/);
+  // The check names what to set, and reads the variable and the input through the environment.
+  assert.match(steps[check], /^ {10}ROLE: \$\{\{ vars\.AWS_ROLE_ARN \}\}$/m);
+  assert.match(steps[check], /^ {10}REGION: \$\{\{ inputs\.aws_region \}\}$/m);
+  const checkScript = runScript(steps[check]);
+  assert.doesNotMatch(checkScript, /\$\{\{/);
+  assert.match(checkScript, /::error::.*repository variable named AWS_ROLE_ARN/);
+  assert.match(checkScript, /::error::.*aws_region input/);
+  // The action is pinned to its major tag, assumes the role from the variable, and keeps the
+  // credentials out of the job environment.
+  assert.match(steps[aws], /^ {8}id: aws$/m);
+  assert.match(steps[aws], /^ {8}uses: aws-actions\/configure-aws-credentials@v6$/m);
+  assert.match(steps[aws], /^ {10}role-to-assume: \$\{\{ vars\.AWS_ROLE_ARN \}\}$/m);
+  assert.match(steps[aws], /^ {10}aws-region: \$\{\{ inputs\.aws_region \}\}$/m);
+  assert.match(steps[aws], /^ {10}output-credentials: true$/m);
+  assert.match(steps[aws], /^ {10}output-env-credentials: false$/m);
+  // The credentials reach the harness step only.
+  for (const key of ['aws-access-key-id', 'aws-secret-access-key', 'aws-session-token']) {
+    const lines = yml.split('\n').filter((l) => l.includes(`steps.aws.outputs.${key}`));
+    assert.strictEqual(lines.length, 1, key);
+    assert.ok(steps[harness].includes(lines[0]), key);
+  }
+  assert.match(steps[harness], /^ {10}AWS_SECRET_ACCESS_KEY: \$\{\{ steps\.aws\.outputs\.aws-secret-access-key \}\}$/m);
+  assert.match(steps[harness], /^ {10}PRICES: \$\{\{ inputs\.prices \}\}$/m);
+  assert.strictEqual(yml.split('\n').filter((l) => l.includes('inputs.prices')).length, 1);
+  assert.strictEqual((yml.match(/id-token: write/g) || []).length, 1);
+});
+
+test('the workflow finds a model on Bedrock by the same rule as the harness', (t) => {
+  if (spawnSync('bash', ['--version']).status !== 0) {
+    t.skip('bash is not installed');
+    return;
+  }
+  const step = stepNamed(fs.readFileSync(WORKFLOW, 'utf8'), FIND_STEP);
+  assert.match(step, /^ {10}MODELS: \$\{\{ inputs\.models \}\}$/m);
+  const script = runScript(step);
+  assert.doesNotMatch(script, /\$\{\{/);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'e1-find-'));
+  const scriptFile = path.join(dir, 'find.sh');
+  fs.writeFileSync(scriptFile, script);
+  const found = (models) => {
+    const out = path.join(dir, 'output');
+    fs.writeFileSync(out, '');
+    const r = spawnSync('bash', [scriptFile], { cwd: dir, encoding: 'utf8', env: { PATH: process.env.PATH, MODELS: models, GITHUB_OUTPUT: out } });
+    assert.strictEqual(r.status, 0, r.stderr);
+    const lines = fs.readFileSync(out, 'utf8').split('\n').filter(Boolean);
+    assert.strictEqual(lines.length, 1, models);
+    return /^bedrock=(true|false)$/.exec(lines[0])[1] === 'true';
+  };
+  // The harness's rule: split at commas, trim each id, and an id is on Bedrock when it starts with bedrock:.
+  const harness = (models) => models.split(',').map((x) => x.trim()).filter(Boolean).some(e1.isBedrock);
+  const cases = [
+    [HAIKU, false],
+    [BR, true],
+    [`${HAIKU},${BR}`, true],
+    [`${HAIKU}, ${BR}`, true],
+    [`${HAIKU},\t${BR}`, true],
+    [`${HAIKU},\n${BR}`, true],
+    [`${BR},${HAIKU}`, true],
+    ['Bedrock:amazon.example-v1:0', false],
+    ['BEDROCK:amazon.example-v1:0', false],
+    [`${HAIKU},Bedrock:amazon.example-v1:0`, false],
+    ['claude-bedrock:x', false],
+    [`${HAIKU}-bedrock:x`, false],
+    [`x bedrock:y`, false],
+    ['', false],
+    [',,', false],
+    [`${HAIKU},`, false],
+  ];
+  for (const [models, expected] of cases) {
+    assert.strictEqual(harness(models), expected, `harness: ${JSON.stringify(models)}`);
+    assert.strictEqual(found(models), expected, `workflow: ${JSON.stringify(models)}`);
+  }
+  // The input reaches the script as data, so command text in it is not run.
+  assert.strictEqual(found('$(touch pwned),`touch pwned`'), false);
+  assert.ok(!fs.existsSync(path.join(dir, 'pwned')));
+});
+
+test('the harness step passes each word of the prices input as 1 --price value and runs nothing in it', (t) => {
+  if (spawnSync('bash', ['--version']).status !== 0) {
+    t.skip('bash is not installed');
+    return;
+  }
+  const script = runScript(stepNamed(fs.readFileSync(WORKFLOW, 'utf8'), '      - name: Run E1'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'e1-args-'));
+  const bin = path.join(dir, 'bin');
+  fs.mkdirSync(bin);
+  // A stand-in node that writes each argument on its own line.
+  fs.writeFileSync(path.join(bin, 'node'), '#!/bin/bash\nprintf \'%s\\n\' "$@"\n', { mode: 0o755 });
+  const scriptFile = path.join(dir, 'harness.sh');
+  fs.writeFileSync(scriptFile, script);
+  const args = (extra) => {
+    const env = {
+      PATH: `${bin}:${process.env.PATH}`,
+      ANTHROPIC_API_KEY: 'not-a-key',
+      MODELS: `${HAIKU},${BR}`,
+      JUDGE: OPUS,
+      MAX_USD: '20',
+      RUNS: '1',
+      PAIRS: 'fixtures/pairs.json',
+      OUT: 'out',
+      ONLY: '',
+      ATOMS: '',
+      PRICES: '',
+      AWS_REGION: '',
+      ...extra,
+    };
+    const r = spawnSync('bash', ['-e', scriptFile], { cwd: dir, encoding: 'utf8', env });
+    assert.strictEqual(r.status, 0, r.stderr);
+    return r.stdout.trim().split('\n');
+  };
+  const base = ['tools/eval-e1.js', '--models', `${HAIKU},${BR}`, '--judge', OPUS, '--max-usd', '20', '--runs', '1', '--pairs', 'fixtures/pairs.json', '--out', 'out'];
+  assert.deepStrictEqual(args({}), base);
+  const marker = path.join(dir, 'ran');
+  assert.deepStrictEqual(args({ PRICES: `  ${BR}=0.5,2   x=1:2 $(touch ${marker}) * `, AWS_REGION: 'us-east-1' }), [
+    ...base,
+    '--aws-region',
+    'us-east-1',
+    '--price',
+    `${BR}=0.5,2`,
+    '--price',
+    'x=1:2',
+    '--price',
+    '$(touch',
+    '--price',
+    `${marker})`,
+    '--price',
+    '*',
+  ]);
+  assert.ok(!fs.existsSync(marker), 'a command in the prices input ran');
+});
+
+test('the save step unsets every AWS_ variable and the OIDC request variables before it does anything else', (t) => {
+  if (spawnSync('bash', ['--version']).status !== 0) {
+    t.skip('bash is not installed');
+    return;
+  }
+  const script = runScript(stepNamed(fs.readFileSync(WORKFLOW, 'utf8'), SAVE_STEP));
+  const lines = script.split('\n');
+  assert.strictEqual(lines[0], 'set -euo pipefail');
+  assert.strictEqual(lines[1], "unset $(compgen -e | grep -E '^(AWS_|ACTIONS_ID_TOKEN_REQUEST_)' || true)");
+  const env = {
+    PATH: process.env.PATH,
+    AWS_ACCESS_KEY_ID: 'a',
+    AWS_SECRET_ACCESS_KEY: 'b',
+    AWS_SESSION_TOKEN: 'c',
+    AWS_REGION: 'us-east-1',
+    AWS_DEFAULT_REGION: 'us-east-1',
+    AWS_PROFILE: 'p',
+    ACTIONS_ID_TOKEN_REQUEST_TOKEN: 'd',
+    ACTIONS_ID_TOKEN_REQUEST_URL: 'https://example.invalid',
+    GH_TOKEN: 'kept',
+  };
+  const r = spawnSync('bash', ['-c', `${lines.slice(0, 2).join('\n')}\nenv`], { encoding: 'utf8', env });
+  assert.strictEqual(r.status, 0, r.stderr);
+  assert.doesNotMatch(r.stdout, /^(AWS_|ACTIONS_ID_TOKEN_REQUEST_)/m);
+  assert.match(r.stdout, /^GH_TOKEN=kept$/m);
+  // With no such variable set, the line does nothing and does not fail.
+  const none = spawnSync('bash', ['-c', `${lines.slice(0, 2).join('\n')}\necho ok`], { encoding: 'utf8', env: { PATH: process.env.PATH } });
+  assert.deepStrictEqual([none.status, none.stdout.trim()], [0, 'ok']);
 });

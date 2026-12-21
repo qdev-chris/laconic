@@ -5,6 +5,7 @@
 //
 //   node tools/eval-e1.js --models claude-sonnet-5-5,claude-haiku-5-5
 //   node tools/eval-e1.js --models claude-sonnet-5-5 --dry-run
+//   node tools/eval-e1.js --models bedrock:<model-id> --price bedrock:<model-id>=<input>,<output> --aws-region <region>
 //
 // For each fixture pair and each model under test:
 //   1. Expand. The model, which is shown no part of the spec, rewrites the Laconic text as English.
@@ -16,8 +17,10 @@
 // Then code applies the pass bar: 0 missing or changed critical atoms
 // (negation, number, name, condition) in any expansion, and at least 98% of all atoms present.
 //
-// Needs Claude API credentials in the environment (ANTHROPIC_API_KEY). Every run spends money;
-// --max-usd stops the run before the estimated spend passes the cap.
+// Needs Claude API credentials in the environment (ANTHROPIC_API_KEY). A model under test written as
+// bedrock:<model-id> is called through Amazon Bedrock, with AWS credentials from the default AWS SDK
+// chain. The judge is always a Claude model on the Claude API. Every run spends money; --max-usd stops
+// the run before the estimated spend passes the cap.
 //
 // Exit codes: 0 every model met the pass bar on the pairs that were run, 1 a model did not or the run
 // was incomplete, 2 usage or input error.
@@ -36,6 +39,16 @@ const PRICES = {
   'claude-sonnet-5-5': [2, 10],
   'claude-haiku-5-5': [0.1, 0.5],
 };
+
+// A model under test written as bedrock:<model-id> is called through the Amazon Bedrock Converse API.
+// Only the first colon separates the prefix, because Bedrock ids hold colons of their own
+// (amazon.example-v1:0). Every other id goes to the Claude API.
+const BEDROCK = 'bedrock:';
+const isBedrock = (model) => typeof model === 'string' && model.startsWith(BEDROCK);
+const bedrockId = (model) => model.slice(BEDROCK.length);
+// Bedrock model ids, inference profile ids, and ARNs use these characters only. Anything else is
+// refused, so a model id cannot break a table of the report or a file name.
+const BEDROCK_ID = /^[\w.:/-]+$/;
 
 const KINDS = ['fact', 'number', 'name', 'negation', 'condition', 'reason'];
 const CRITICAL = new Set(['negation', 'number', 'name', 'condition']);
@@ -202,7 +215,14 @@ class EvalError extends Error {}
 
 function priceOf(model, prices = PRICES) {
   const p = prices[model];
-  if (!p) throw new EvalError(`no price known for model ${model}; pass --price ${model}=<input>:<output>`);
+  if (!p) {
+    throw new EvalError(
+      isBedrock(model)
+        ? `no price known for ${model}: a model on Amazon Bedrock has no built-in price. Pass --price ${model}=<input>,<output> ` +
+            'in US dollars per million tokens, from the Amazon Bedrock pricing page'
+        : `no price known for model ${model}; pass --price ${model}=<input>,<output> in US dollars per million tokens`,
+    );
+  }
   return p;
 }
 
@@ -245,9 +265,65 @@ function textOf(message) {
     .join('');
 }
 
-// 1 Messages API call. No server-side fallback is requested: a reply from another model would be
-// scored as if the model under test wrote it. A refusal or a cut-off reply is an error for that pair.
-async function call(client, budget, { model, system, user, schema, effort, signal }) {
+// The text blocks of a Converse reply. Reasoning blocks and any other kind are left out.
+function bedrockText(response) {
+  const content = (response && response.output && response.output.message && response.output.message.content) || [];
+  return content
+    .filter((b) => b && typeof b.text === 'string')
+    .map((b) => b.text)
+    .join('');
+}
+
+// 1 Converse call to a model on Amazon Bedrock. The usage goes to the budget under the same fields as
+// a Claude reply, and any stop other than end_turn (max_tokens, guardrail_intervened,
+// content_filtered, and the rest) is an error for that pair, as on the Claude API.
+async function callBedrock(bedrock, budget, { model, system, user, signal }) {
+  if (!bedrock) throw new EvalError(`no Amazon Bedrock client for ${model}`);
+  budget.reserve(model, system.length + user.length);
+  const response = await bedrock.converse(
+    {
+      modelId: bedrockId(model),
+      system: [{ text: system }],
+      messages: [{ role: 'user', content: [{ text: user }] }],
+      inferenceConfig: { maxTokens: MAX_TOKENS },
+    },
+    { abortSignal: signal },
+  );
+  const u = (response && response.usage) || {};
+  budget.record(model, {
+    input_tokens: u.inputTokens || 0,
+    output_tokens: u.outputTokens || 0,
+    cache_read_input_tokens: u.cacheReadInputTokens || 0,
+    cache_creation_input_tokens: u.cacheWriteInputTokens || 0,
+  });
+  if (response.stopReason !== 'end_turn') throw new EvalError(`${model} stopped with ${response.stopReason}`);
+  return bedrockText(response).trim();
+}
+
+// The client for models on Amazon Bedrock: a wrapper that sends 1 ConverseCommand. The AWS SDK is
+// loaded here and nowhere else, so a run with Claude models only never loads it. The region is given;
+// credentials come from the default AWS SDK chain.
+function makeBedrockClient(region, load = () => require('@aws-sdk/client-bedrock-runtime')) {
+  let sdk;
+  try {
+    sdk = load();
+  } catch (e) {
+    throw new EvalError(`cannot load @aws-sdk/client-bedrock-runtime, which models on Amazon Bedrock need (run npm ci): ${e.message}`);
+  }
+  const runtime = new sdk.BedrockRuntimeClient({ region });
+  return { region, converse: (input, options) => runtime.send(new sdk.ConverseCommand(input), options) };
+}
+
+// 1 Messages API call, or 1 Converse call for a model named bedrock:<model-id>. No server-side
+// fallback is requested: a reply from another model would be scored as if the model under test wrote
+// it. A refusal or a cut-off reply is an error for that pair.
+async function call(clients, budget, { model, system, user, schema, effort, signal }) {
+  if (isBedrock(model)) {
+    // Only expansions go to Bedrock. The judge, which uses a schema and an effort, is a Claude model.
+    if (schema || effort) throw new EvalError(`${model} is on Amazon Bedrock and cannot be the judge`);
+    return callBedrock(clients.bedrock, budget, { model, system, user, signal });
+  }
+  const client = clients.anthropic;
   budget.reserve(model, system.length + user.length + (schema ? JSON.stringify(schema).length : 0));
   const params = { model, max_tokens: MAX_TOKENS, system, messages: [{ role: 'user', content: user }] };
   const outputConfig = {};
@@ -580,7 +656,13 @@ function fixturesChecksum(root = ROOT, name = 'pairs.json') {
   }
 }
 
-async function runE1({ client, pairs, models, judge, maxUsd, runs = 1, atoms: given = null, prices = PRICES, log = () => {}, signal }) {
+// The HTTP status of an error from the Claude SDK (status) or the AWS SDK ($metadata.httpStatusCode).
+const statusOf = (e) => (e && (e.status || (e.$metadata && e.$metadata.httpStatusCode))) || undefined;
+
+async function runE1({ client, bedrock = null, pairs, models, judge, maxUsd, runs = 1, atoms: given = null, prices = PRICES, log = () => {}, signal }) {
+  if (isBedrock(judge)) throw new EvalError(`the judge must be a Claude model on the Claude API, and ${judge} is on Amazon Bedrock`);
+  if (models.some(isBedrock) && !bedrock) throw new EvalError('a model under test is on Amazon Bedrock and no Amazon Bedrock client was given');
+  const clients = { anthropic: client, bedrock };
   const budget = makeBudget(maxUsd, prices);
   const atomsByPair = {};
   const atomsFromFile = [];
@@ -606,7 +688,7 @@ async function runE1({ client, pairs, models, judge, maxUsd, runs = 1, atoms: gi
           atomsByPair[pair.id] = byEnglish.get(pair.english).map((a) => ({ ...a, flags: [...a.flags] }));
         } else {
           atomsByPair[pair.id] = checkAtoms(
-            await call(client, budget, {
+            await call(clients, budget, {
               model: judge,
               system: ATOMS_SYSTEM,
               user: `Text:\n${pair.english}`,
@@ -647,11 +729,11 @@ async function runE1({ client, pairs, models, judge, maxUsd, runs = 1, atoms: gi
           const tag = runs > 1 ? `${pair.id} expansion ${k} of ${runs}` : pair.id;
           let step = 'expand';
           try {
-            const expansion = await call(client, budget, { model, system: EXPAND_SYSTEM, user: noteOf(pair.laconic), signal });
+            const expansion = await call(clients, budget, { model, system: EXPAND_SYSTEM, user: noteOf(pair.laconic), signal });
             if (!expansion) throw new EvalError(`${model} returned an empty expansion`);
             if (isCopy(pair.laconic, expansion)) throw new EvalError(`${model} copied the text instead of rewriting it`);
             step = 'judge';
-            const reply = await call(client, budget, {
+            const reply = await call(clients, budget, {
               model: judge,
               system: JUDGE_SYSTEM,
               user: `Atoms from the original:\n${list}\n\nRewritten text:\n${expansion}`,
@@ -680,10 +762,23 @@ async function runE1({ client, pairs, models, judge, maxUsd, runs = 1, atoms: gi
             );
           } catch (e) {
             // A request the API rejects for this model alone (no access, unknown id, unsupported
-            // parameter) ends this model and lets the others run. It leaves the model incomplete.
-            const modelOnly = step === 'expand' && [400, 403, 404].includes(e.status) && !(signal && signal.aborted);
+            // parameter) ends this model and lets the others run. It leaves the model incomplete. Any
+            // failure of an Amazon Bedrock call (credentials, access, throttling after the SDK's
+            // retries, an outage) also ends that model only, because the Claude models and the judge
+            // do not depend on Bedrock. The spending cap and a cancel still end the run.
+            const status = statusOf(e);
+            const modelOnly =
+              step === 'expand' &&
+              !(e instanceof EvalError) &&
+              !(e instanceof BudgetError) &&
+              !(signal && signal.aborted) &&
+              (isBedrock(model) || [400, 403, 404].includes(status));
             if (!(e instanceof EvalError) && !modelOnly) throw e;
-            const message = modelOnly ? `API status ${e.status}: ${e.message}` : e.message;
+            const message = !modelOnly
+              ? e.message
+              : isBedrock(model)
+                ? `Amazon Bedrock error${status ? ` (status ${status})` : ''}: ${e.name && e.name !== 'Error' ? `${e.name}: ` : ''}${e.message}`
+                : `API status ${status}: ${e.message}`;
             results[model].errors.push({ pair: pair.id, run: k, step, message });
             log(`${model} ${tag}: ${step} failed: ${message}`);
             if (modelOnly) break eachPair;
@@ -697,7 +792,7 @@ async function runE1({ client, pairs, models, judge, maxUsd, runs = 1, atoms: gi
     // so far is still reported.
     if (e instanceof BudgetError) stopped = e.message;
     else if (signal && signal.aborted) stopped = 'stopped by a cancel or timeout signal';
-    else stopped = `stopped by an error${e.status ? ` (API status ${e.status})` : ''}: ${e.message}`;
+    else stopped = `stopped by an error${statusOf(e) ? ` (API status ${statusOf(e)})` : ''}: ${e.message}`;
     log(stopped);
   }
 
@@ -751,6 +846,19 @@ function renderReport(run, meta) {
   out.push('| Field | Value |', '| --- | --- |');
   out.push(`| Models under test | ${run.models.map((m) => `\`${m}\``).join(', ')} |`);
   out.push(`| Judge model | \`${run.judge}\` |`);
+  const onBedrock = run.models.filter(isBedrock);
+  if (onBedrock.length) {
+    out.push(
+      `| Amazon Bedrock | ${onBedrock.map((m) => `\`${m}\``).join(', ')} called through the Converse API` +
+        `${meta.awsRegion ? ` in region \`${cell(meta.awsRegion)}\`` : ''} |`,
+    );
+  }
+  // A price given with --price comes from the person who ran the harness, and the row says so.
+  for (const m of meta.pricesSupplied || []) {
+    const p = meta.prices && meta.prices[m];
+    if (!Array.isArray(p)) continue;
+    out.push(`| Price of \`${m}\` | $${p[0]} input, $${p[1]} output per million tokens, supplied with \`--price\` by the person who ran it |`);
+  }
   out.push(`| Spec version | ${meta.specVersion} |`);
   out.push(
     `| SHA-256 of the pairs file that was run | \`${meta.checksum}\`` +
@@ -1087,7 +1195,18 @@ function renderReport(run, meta) {
   if (run.models.includes(run.judge)) {
     out.push(`- \`${run.judge}\` judged its own expansions. A different judge model would be a stronger check.`);
   }
-  out.push('- The dollar figure is an estimate from token usage and the price table in `tools/eval-e1.js`.');
+  if (onBedrock.length) {
+    out.push(
+      `- ${onBedrock.map((m) => `\`${m}\``).join(', ')} ${onBedrock.length === 1 ? 'was' : 'were'} called through Amazon Bedrock and judged by ` +
+        `\`${run.judge}\`, a Claude model. A judge can read the writing of its own model family more kindly than another's, ` +
+        'so the human check matters more for these rows.',
+    );
+  }
+  out.push(
+    (meta.pricesSupplied || []).length
+      ? '- The dollar figure is an estimate from token usage, the price table in `tools/eval-e1.js`, and the prices supplied with `--price` that are listed above.'
+      : '- The dollar figure is an estimate from token usage and the price table in `tools/eval-e1.js`.',
+  );
   out.push(`- Model output varies between calls. Each fixture was expanded ${runs} time${runs === 1 ? '' : 's'} per model.`);
   out.push('');
   return out.join('\n');
@@ -1097,8 +1216,9 @@ function usage(print = console.error) {
   print(
     [
       'usage: node tools/eval-e1.js --models <id>[,<id>...] [options]',
-      '  --models <ids>      models under test, comma-separated (required)',
-      '  --judge <id>        judge model (default claude-opus-5-5)',
+      '  --models <ids>      models under test, comma-separated (required). bedrock:<model-id> calls a',
+      '                      model on Amazon Bedrock; every other id calls the Claude API',
+      '  --judge <id>        judge model, a Claude model (default claude-opus-5-5)',
       '  --pairs <file>      fixture pairs (default fixtures/pairs.json); any other file is reported as',
       '                      candidate fixtures or a partial run, never as an E1 result',
       '  --atoms <file>      use the atom lists of an earlier result JSON file, of a JSON object with',
@@ -1111,7 +1231,10 @@ function usage(print = console.error) {
       '                      is -partial, or -candidates-partial on fixtures/variants.json',
       '  --runs <n>          expansions per fixture, per model, 1 to 20 (default 1)',
       '  --max-usd <n>       stop before estimated spend passes this cap (default 20)',
-      '  --price <id>=<in>:<out>  USD per million tokens for a model not in the price table',
+      '  --price <id>=<in>,<out>  US dollars per million input and output tokens for 1 model; adds to or',
+      '                      overrides the price table for this run. Repeat it for more models.',
+      '                      <in>:<out> is also read. Every bedrock: model needs one',
+      '  --aws-region <r>    AWS Region for bedrock: models (default: the AWS_REGION variable)',
       '  --out <dir>         where to write results (default evals/results)',
       '  --dry-run           print the plan and an estimated upper cost; make no API call',
       '  -h, --help          print this text',
@@ -1119,7 +1242,7 @@ function usage(print = console.error) {
   );
 }
 
-function parseArgs(argv) {
+function parseArgs(argv, env = process.env) {
   const o = {
     models: null,
     judge: 'claude-opus-5-5',
@@ -1131,6 +1254,9 @@ function parseArgs(argv) {
     out: path.join(ROOT, 'evals', 'results'),
     dryRun: false,
     prices: { ...PRICES },
+    // The models priced with --price, in the order given, each once.
+    pricesSupplied: [],
+    awsRegion: null,
   };
   const list = (s) => s.split(',').map((x) => x.trim()).filter(Boolean);
   for (let i = 0; i < argv.length; i++) {
@@ -1156,12 +1282,17 @@ function parseArgs(argv) {
       o.maxUsd = Number(next());
       if (!Number.isFinite(o.maxUsd) || o.maxUsd <= 0) throw new EvalError('--max-usd must be a positive number');
     } else if (a === '--price') {
-      const m = /^([^=]+)=(\d+(?:\.\d+)?):(\d+(?:\.\d+)?)$/.exec(next());
+      // The model id ends at the "=", so the colons of a Bedrock id stay in it.
+      const m = /^([^=\s]+)=(\d+(?:\.\d+)?)[,:](\d+(?:\.\d+)?)$/.exec(next());
       const price = m ? [Number(m[2]), Number(m[3])] : [];
       if (!m || !price.every((n) => Number.isFinite(n) && n >= 0)) {
-        throw new EvalError('--price must look like <model>=<input>:<output>, in USD per million tokens');
+        throw new EvalError('--price must look like <model>=<input>,<output>, in US dollars per million tokens');
       }
       o.prices[m[1]] = price;
+      if (!o.pricesSupplied.includes(m[1])) o.pricesSupplied.push(m[1]);
+    } else if (a === '--aws-region') {
+      o.awsRegion = next();
+      if (!/^[a-z0-9-]+$/.test(o.awsRegion)) throw new EvalError('--aws-region must be an AWS Region name, such as us-east-1');
     } else if (a === '-h' || a === '--help') {
       o.help = true;
     } else throw new EvalError(`unknown argument ${a}`);
@@ -1169,7 +1300,19 @@ function parseArgs(argv) {
   if (!o.help) {
     if (!o.models || !o.models.length) throw new EvalError('--models is required');
     if (new Set(o.models).size !== o.models.length) throw new EvalError('--models lists a model twice');
+    if (isBedrock(o.judge)) {
+      throw new EvalError(`--judge must be a Claude model on the Claude API; ${o.judge} is on Amazon Bedrock. Models on Bedrock can only be models under test`);
+    }
+    for (const m of o.models.filter(isBedrock)) {
+      if (!BEDROCK_ID.test(bedrockId(m))) {
+        throw new EvalError(`${m}: write a model on Amazon Bedrock as bedrock:<model-id>, with the model id from the Bedrock console`);
+      }
+    }
     for (const m of [...o.models, o.judge]) priceOf(m, o.prices);
+    if (!o.awsRegion && env.AWS_REGION) o.awsRegion = env.AWS_REGION;
+    if (o.models.some(isBedrock) && !o.awsRegion && !o.dryRun) {
+      throw new EvalError('a model on Amazon Bedrock needs an AWS Region: pass --aws-region or set AWS_REGION');
+    }
   }
   return o;
 }
@@ -1251,6 +1394,15 @@ function worstCase(pairs, models, judge, prices, runs = 1, given = null) {
   return { calls, usd };
 }
 
+// A file name part made from model ids. Characters other than letters, digits, ".", "+", "-", and "_"
+// become "_", so the ":" and "/" of a Bedrock id cannot reach the file system. A very long part keeps
+// its start and gets a short hash of the whole, so the name stays under file system limits.
+function safeName(s, max = 120) {
+  const safe = String(s).replace(/[^\w.+-]/g, '_');
+  if (safe.length <= max) return safe;
+  return `${safe.slice(0, max - 13)}-${crypto.createHash('sha256').update(String(s)).digest('hex').slice(0, 12)}`;
+}
+
 // Writes the report and the JSON file of a run under 1 name, creating the directory when it is missing.
 // The "wx" flag refuses to write over a file. When a name is taken, for example by a run that ended in
 // the same second, both files get the next free counter, -2, -3, and so on.
@@ -1277,7 +1429,7 @@ function writeResults(dir, name, report, json) {
   throw new EvalError(`${dir}: every name from ${name} to ${name}-1000 is taken`);
 }
 
-async function main(argv = process.argv.slice(2), { client } = {}) {
+async function main(argv = process.argv.slice(2), { client, bedrock, loadBedrock } = {}) {
   let o;
   try {
     o = parseArgs(argv);
@@ -1334,7 +1486,25 @@ async function main(argv = process.argv.slice(2), { client } = {}) {
     `Estimated upper cost $${plan.usd.toFixed(2)} if every call used its full output limit; typical runs cost far less. ` +
       `The cap, $${o.maxUsd.toFixed(2)}, is the hard limit.`,
   );
+  const supplied = o.pricesSupplied.filter((m) => o.models.includes(m) || m === o.judge);
+  if (supplied.length) {
+    console.log(
+      'Prices supplied with --price, in US dollars per million input and output tokens: ' +
+        `${supplied.map((m) => `${m} ${o.prices[m][0]} and ${o.prices[m][1]}`).join('; ')}.`,
+    );
+  }
   if (o.dryRun) return 0;
+
+  // The AWS SDK is loaded only when a model under test is on Amazon Bedrock.
+  let bedrockClient = bedrock || null;
+  if (!bedrockClient && o.models.some(isBedrock)) {
+    try {
+      bedrockClient = makeBedrockClient(o.awsRegion, loadBedrock);
+    } catch (e) {
+      console.error(e.message);
+      return 2;
+    }
+  }
 
   // A cancel or a job timeout arrives as a signal. It ends the run through the same path as the
   // spending cap, so what was scored so far is still written.
@@ -1347,6 +1517,7 @@ async function main(argv = process.argv.slice(2), { client } = {}) {
   try {
     run = await runE1({
       client: client || new (require('@anthropic-ai/sdk'))(),
+      bedrock: bedrockClient,
       pairs,
       models: o.models,
       judge: o.judge,
@@ -1398,6 +1569,11 @@ async function main(argv = process.argv.slice(2), { client } = {}) {
     fullSet,
     candidateSet,
     runs: o.runs,
+    // The price of every model of the run, in US dollars per million input and output tokens, and the
+    // models among them whose price was supplied with --price.
+    prices: Object.fromEntries([...o.models, o.judge].map((m) => [m, o.prices[m]])),
+    pricesSupplied: supplied,
+    awsRegion: o.models.some(isBedrock) ? o.awsRegion : undefined,
     atomsFile: o.atoms ? path.basename(o.atoms) : undefined,
     atomsMadeFor: listsMadeFor,
     // Every reason the run is not an E1 result, in this order, so that no reason hides another.
@@ -1419,7 +1595,7 @@ async function main(argv = process.argv.slice(2), { client } = {}) {
 
   // The UTC time in the name keeps a second run on the same day from replacing the first.
   const stamp = `${date}-${now.slice(11, 19).replace(/:/g, '')}Z`;
-  const name = `${stamp}-e1-${o.models.join('+')}${fullSet ? '' : candidateSet ? (o.only || atomsForeign ? '-candidates-partial' : '-candidates') : '-partial'}`.replace(/[^\w.+-]/g, '_');
+  const name = `${stamp}-e1-${safeName(o.models.join('+'))}${fullSet ? '' : candidateSet ? (o.only || atomsForeign ? '-candidates-partial' : '-candidates') : '-partial'}`;
   const written = writeResults(o.out, name, report, JSON.stringify({ meta, ...run }, null, 2) + '\n');
   console.log(`\nWrote ${path.join(o.out, written)}.md and .json\n`);
   console.log(report);
@@ -1449,6 +1625,9 @@ module.exports = {
   loadPairs,
   worstCase,
   writeResults,
+  safeName,
+  makeBedrockClient,
+  isBedrock,
   EvalError,
   BudgetError,
   EXPAND_SYSTEM,
