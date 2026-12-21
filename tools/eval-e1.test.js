@@ -20,10 +20,10 @@ const PAIRS = [
 ];
 const ATOMS = {
   A: [
-    { kind: 'negation', text: 'email must not be sent' },
-    { kind: 'number', text: 'retry 3 times' },
+    { kind: 'negation', modal: 'must', text: 'never send email', quote: 'Never send email.' },
+    { kind: 'number', modal: 'none', text: 'retry 3 times', quote: 'Retry 3 times.' },
   ],
-  B: [{ kind: 'fact', text: 'use the search tool' }],
+  B: [{ kind: 'fact', modal: 'none', text: 'use the search tool', quote: 'Use the search tool.' }],
 };
 const note = (p) => `<note>\n${p.laconic}\n</note>`;
 const pairOfNote = (user) => PAIRS.find((p) => user === note(p));
@@ -31,7 +31,7 @@ const pairOfNote = (user) => PAIRS.find((p) => user === note(p));
 const marker = (model, pair) => `Rewrite by ${model} of pair ${pair.id}.`;
 
 // A stand-in for the SDK client. It answers by the system prompt it is sent and records every request.
-function fakeClient({ verdictFor = () => 'present', evidence = 'Rewrite by', usage, onCall } = {}) {
+function fakeClient({ verdictFor = () => 'present', modalFor = () => 'kept', additions = [], atoms = ATOMS, evidence = 'Rewrite by', usage, onCall } = {}) {
   const calls = [];
   const options = [];
   const reply = (text, extra = {}) => ({
@@ -54,11 +54,16 @@ function fakeClient({ verdictFor = () => 'present', evidence = 'Rewrite by', usa
         const user = params.messages[0].content;
         if (params.system.startsWith('You list the content atoms')) {
           const pair = PAIRS.find((p) => user.includes(p.english));
-          return reply(JSON.stringify({ atoms: ATOMS[pair.id] }));
+          return reply(JSON.stringify({ atoms: atoms[pair.id] }));
         }
         if (params.system.startsWith('You check whether')) {
           const ids = [...user.matchAll(/^(\d+)\. \[/gm)].map((m) => Number(m[1]));
-          return reply(JSON.stringify({ verdicts: ids.map((id) => ({ id, verdict: verdictFor(id, user), evidence })) }));
+          return reply(
+            JSON.stringify({
+              verdicts: ids.map((id) => ({ id, verdict: verdictFor(id, user), modal: modalFor(id, user), evidence })),
+              additions,
+            }),
+          );
         }
         return reply(marker(params.model, pairOfNote(user)));
       },
@@ -118,15 +123,25 @@ test('score does not pass an empty list', () => {
 });
 
 test('checkAtoms numbers atoms and rejects malformed ones', () => {
-  assert.deepStrictEqual(e1.checkAtoms({ atoms: [{ kind: 'fact', text: ' a ' }] }), [{ id: 1, kind: 'fact', text: 'a' }]);
-  for (const bad of [{ atoms: [] }, { atoms: [{ kind: 'other', text: 'a' }] }, { atoms: [{ kind: 'fact', text: ' ' }] }, { atoms: [null] }, null]) {
+  const ok = { kind: 'fact', modal: 'none', text: ' a ', quote: ' q ' };
+  assert.deepStrictEqual(e1.checkAtoms({ atoms: [ok] }), [{ id: 1, kind: 'fact', modal: 'none', text: 'a', quote: 'q', flags: [] }]);
+  for (const bad of [
+    { atoms: [] },
+    { atoms: [{ ...ok, kind: 'other' }] },
+    { atoms: [{ ...ok, text: ' ' }] },
+    { atoms: [{ ...ok, modal: 'might' }] },
+    { atoms: [{ kind: 'fact', text: 'a', quote: 'q' }] },
+    { atoms: [{ kind: 'fact', modal: 'none', text: 'a' }] },
+    { atoms: [null] },
+    null,
+  ]) {
     assert.throws(() => e1.checkAtoms(bad), e1.EvalError, JSON.stringify(bad));
   }
 });
 
 test('checkVerdicts needs exactly 1 valid verdict per known atom', () => {
   const atoms = [{ id: 1, kind: 'fact', text: 'a' }, { id: 2, kind: 'fact', text: 'b' }];
-  const v = (id, verdict = 'present') => ({ id, verdict, evidence: 'e' });
+  const v = (id, verdict = 'present') => ({ id, verdict, modal: 'kept', evidence: 'e' });
   assert.strictEqual(e1.checkVerdicts({ verdicts: [v(1), v(2, 'missing')] }, atoms)[1].verdict, 'missing');
   assert.throws(() => e1.checkVerdicts({ verdicts: [v(1)] }, atoms), /no verdict for atom 2/);
   assert.throws(() => e1.checkVerdicts({ verdicts: [v(1), v(1), v(2)] }, atoms), /2 verdicts for atom 1/);
@@ -135,12 +150,186 @@ test('checkVerdicts needs exactly 1 valid verdict per known atom', () => {
   assert.throws(() => e1.checkVerdicts({ verdicts: [v(1), v('2')] }, atoms), /unknown atom 2/);
   assert.throws(() => e1.checkVerdicts({ verdicts: [null, v(1), v(2)] }, atoms), /malformed verdict/);
   assert.throws(() => e1.checkVerdicts({}, atoms), e1.EvalError);
+  assert.throws(() => e1.checkVerdicts({ verdicts: [v(1), { id: 2, verdict: 'present', evidence: 'e' }] }, atoms), /modal verdict for atom 2/);
+  assert.throws(() => e1.checkVerdicts({ verdicts: [v(1), { ...v(2), modal: 'weaker' }] }, atoms), /modal verdict for atom 2/);
+});
+
+test('checkAtoms flags an atom whose quote or strength does not match the original', () => {
+  const english =
+    'Every action that you take should be written to the audit log. You must stop and ask a human. Report both. ' +
+    'You may skip the summary. Never state a number. Avoid long quotes. You can\'t push to main.';
+  const flags = (modal, quote, text = 't') => e1.checkAtoms({ atoms: [{ kind: 'fact', modal, text, quote }] }, english)[0].flags;
+  assert.deepStrictEqual(flags('should', 'Every action that you take should be written to the audit log'), []);
+  assert.deepStrictEqual(flags('must', 'You must stop'), []);
+  assert.deepStrictEqual(flags('must', 'ask a human'), []); // the modal word is in the sentence, outside the quote
+  assert.deepStrictEqual(flags('must', 'Never state a number.'), []);
+  assert.deepStrictEqual(flags('should', 'Avoid long quotes'), []);
+  assert.deepStrictEqual(flags('may', 'You may skip the summary'), []);
+  assert.deepStrictEqual(flags('none', 'Report both.'), []);
+  assert.deepStrictEqual(flags('should', 'every action ... written to the audit log'), []); // an elided quote
+  // The run of 2026-12-21, S2 atom 8: the atom said must where the original says should.
+  assert.deepStrictEqual(flags('must', 'Every action that you take should be written to the audit log'), [
+    'modal is must but the quoted sentence has no such word',
+  ]);
+  assert.deepStrictEqual(flags('should', 'written to the audit log', 'Every action must be written to the audit log'), [
+    'atom text says must but its modal is should',
+  ]);
+  // S1 atom 4 and T1 atom 5: the atom dropped the modal, and its quote starts after the modal word.
+  assert.deepStrictEqual(flags('none', 'written to the audit log'), ['no modal given but the quoted sentence has should']);
+  for (const [quote, strength] of [['stop and ask a human', 'must'], ['skip the summary', 'may'], ['state a number', 'must'], ['long quotes', 'should']]) {
+    assert.deepStrictEqual(flags('none', quote), [`no modal given but the quoted sentence has ${strength}`], quote);
+  }
+  assert.deepStrictEqual(flags('none', 'Every action Should be logged'), [
+    'quote is not in the original',
+    'no modal given but the quoted sentence has should',
+  ]);
+  assert.deepStrictEqual(flags('none', ''), ['quote is not in the original']);
+  // "can't" is a prohibition and does not count as a permission.
+  assert.deepStrictEqual(flags('may', 'push to main'), ['modal is may but the quoted sentence has no such word']);
+  // Each strength accepts its other words.
+  const alone = (modal, quote) => e1.checkAtoms({ atoms: [{ kind: 'fact', modal, text: 't', quote }] })[0].flags;
+  for (const q of ['it is required', 'you have to', 'you shall', 'never do it']) assert.deepStrictEqual(alone('must', q), [], q);
+  for (const q of ['this is recommended', 'you ought to', 'avoid it']) assert.deepStrictEqual(alone('should', q), [], q);
+  for (const q of ['you can skip it', 'this is optional', 'you are allowed to']) assert.deepStrictEqual(alone('may', q), [], q);
+  for (const q of ['you MUST', 'you shall', 'you may', 'it is required', 'never do it', 'avoid it']) assert.strictEqual(alone('none', q).length, 1, q);
+});
+
+test('checkVerdicts records whether the strength was kept, and not for a missing atom', () => {
+  const atoms = [{ id: 1, kind: 'fact', text: 'a' }, { id: 2, kind: 'fact', text: 'b' }, { id: 3, kind: 'fact', text: 'c' }];
+  const out = e1.checkVerdicts(
+    {
+      verdicts: [
+        { id: 1, verdict: 'present', modal: 'kept', evidence: 'e' },
+        { id: 2, verdict: 'present', modal: 'changed', evidence: 'e' },
+        { id: 3, verdict: 'missing', modal: 'changed', evidence: '' },
+        { id: 4, verdict: 'changed', modal: 'changed', evidence: 'e' },
+      ],
+    },
+    [...atoms, { id: 4, kind: 'fact', text: 'd' }],
+  );
+  assert.deepStrictEqual(out.map((a) => a.modal_kept), [true, false, null, false]);
+  const s = e1.score(out.map((a) => ({ ...a, kind: 'fact' })));
+  assert.strictEqual(s.modal_changes, 2);
+});
+
+test('a modal change is counted and does not change the pass bar', () => {
+  const rows = Array.from({ length: 100 }, (_, i) => ({ id: i + 1, kind: 'negation', verdict: 'present', modal_kept: i !== 0 }));
+  const s = e1.score(rows);
+  assert.deepStrictEqual([s.modal_changes, s.critical_failures, s.pass], [1, 0, true]);
+});
+
+test('checkAdditions keeps each addition, checks its quote, and drops entries with no quote', () => {
+  const text = 'The team is currently working on evaluation.';
+  const out = e1.checkAdditions(
+    { additions: [{ quote: ' The team ', note: ' a new actor ' }, { quote: 'the group', note: '' }, { quote: ' ', note: 'none' }, null, { quote: 'working' }] },
+    text,
+  );
+  assert.deepStrictEqual(out, [
+    { quote: 'The team', note: 'a new actor', quote_found: true },
+    { quote: 'the group', note: '', quote_found: false },
+    { quote: 'working', note: '', quote_found: true },
+  ]);
+  assert.deepStrictEqual(e1.checkAdditions({ additions: [] }, text), []);
+  for (const bad of [{}, null, { additions: 'none' }]) assert.throws(() => e1.checkAdditions(bad, text), e1.EvalError, JSON.stringify(bad));
+});
+
+test('runE1 reports modal changes, additions, and flagged atoms without failing the model', async () => {
+  const atoms = {
+    A: [ATOMS.A[0], { kind: 'number', modal: 'none', text: 'retry 3 times', quote: 'Retry three times.' }],
+    B: [{ kind: 'fact', modal: 'must', text: 'use the search tool', quote: 'Use the search tool.' }],
+  };
+  const client = fakeClient({
+    atoms,
+    verdictFor: (id, user) => (user.includes('pair A') && id === 1 ? 'changed' : 'present'),
+    modalFor: (id, user) => (user.includes('pair A') ? 'changed' : 'kept'),
+    additions: [{ quote: 'Rewrite by', note: 'a new claim' }, { quote: 'not there', note: '' }, { quote: '', note: 'none' }],
+  });
+  const out = await run(client, { models: [HAIKU, SONNET] });
+  const s = out.summary[HAIKU];
+  // A changed atom still gets a strength verdict. The negation is a critical failure, so the model fails.
+  assert.deepStrictEqual([s.modal_changes, s.additions, s.critical_failures, s.pass, s.pass_modal_counted], [2, 4, 1, false, false]);
+  // The quote check runs against the original inside runE1.
+  assert.deepStrictEqual(out.atomsByPair.A[1].flags, ['quote is not in the original']);
+  assert.deepStrictEqual(out.atomsByPair.B[0].flags, ['modal is must but the quoted sentence has no such word']);
+  assert.deepStrictEqual(out.results[HAIKU].pairs.A.judged.map((a) => a.modal_kept), [false, false]);
+  assert.deepStrictEqual(out.results[HAIKU].pairs.A.additions, [
+    { quote: 'Rewrite by', note: 'a new claim', quote_found: true },
+    { quote: 'not there', note: '', quote_found: false },
+  ]);
+  // The judge is told each atom's strength.
+  const judgeCall = client.calls.find((c) => isJudge(c) && c.messages[0].content.includes('pair A'));
+  assert.match(judgeCall.messages[0].content, /^1\. \[negation; must\] never send email$/m);
+  assert.match(judgeCall.messages[0].content, /^2\. \[number; no modal\] retry 3 times$/m);
+  const report = e1.renderReport(out, META);
+  assert.match(report, /\| \`claude-haiku-5-5\` \| 3 \| 2 \(66\.7%\) \| 1 \| 0 \| 1 \| 2 \| 4 \| 0 \| 0 critical; >= 98% all \| no \| no \|/);
+  const section = (h) => report.slice(report.indexOf(h), report.indexOf('\n## ', report.indexOf(h) + 4));
+  const modal = section('## Modal changes');
+  assert.match(modal, /\| \`claude-haiku-5-5\` \| A \| 1 \| negation \| must \| never send email \| Rewrite by \|/);
+  assert.match(modal, /\| \`claude-sonnet-5-5\` \| A \| 2 \| number \| no modal \| retry 3 times \| Rewrite by \|/);
+  assert.strictEqual(modal.split('\n').filter((l) => l.startsWith('| `claude')).length, 4);
+  const added = section('## Possible additions');
+  assert.match(added, /\| \`claude-haiku-5-5\` \| A \| Rewrite by \| a new claim \| yes \| \|/);
+  assert.match(added, /\| \`claude-sonnet-5-5\` \| B \| not there \| \(none\) \| no \| \|/);
+  assert.strictEqual(added.split('\n').filter((l) => l.startsWith('| `claude')).length, 8);
+  const flagged = section('## Atoms to check');
+  assert.match(flagged, /\| A \| 2 \| number \| no modal \| retry 3 times \| Retry three times\. \| quote is not in the original \| \|/);
+  assert.match(flagged, /\| B \| 1 \| fact \| must \| use the search tool \| Use the search tool\. \| modal is must but the quoted sentence has no such word \| \|/);
+  // Every changed-strength row and every flagged atom's row is in the human check.
+  const check = report.slice(report.indexOf('## Human check'));
+  assert.match(check, /These 6 of 6 judgments/);
+  assert.match(check, /\| A \| 1 \| negation \| never send email \| changed \| changed \|/);
+  assert.match(check, /\| B \| 1 \| fact \| use the search tool \| present \| kept \|/);
+});
+
+test('a modal change alone keeps the pass bar and fails the stricter reading', async () => {
+  const out = await run(fakeClient({ modalFor: (id, user) => (user.includes('pair B') ? 'changed' : 'kept') }));
+  const s = out.summary[HAIKU];
+  assert.deepStrictEqual([s.modal_changes, s.pass, s.pass_modal_counted], [1, true, false]);
+  assert.match(e1.renderReport(out, META), /\| 0 \| 1 \| 0 \| 0 \| 0 critical; >= 98% all \| yes \| no \|/);
+  const clean = await run(fakeClient());
+  assert.strictEqual(clean.summary[HAIKU].pass_modal_counted, true);
+});
+
+test('a missing atom has no strength verdict and is not listed as a modal change', async () => {
+  const out = await run(fakeClient({ verdictFor: (id, user) => (user.includes('pair B') ? 'missing' : 'present'), modalFor: () => 'changed' }));
+  assert.strictEqual(out.results[HAIKU].pairs.B.judged[0].modal_kept, null);
+  assert.strictEqual(out.summary[HAIKU].modal_changes, 2);
+  const report = e1.renderReport(out, META);
+  const modal = report.slice(report.indexOf('## Modal changes'), report.indexOf('## Human check'));
+  assert.ok(!/\| B \| 1 \|/.test(modal.slice(0, modal.indexOf('\n## ', 4))));
+  assert.match(report.slice(report.indexOf('## Human check')), /\| B \| 1 \| fact \| use the search tool \| missing \| n\/a \|/);
+});
+
+test('a report made from a result file without strength verdicts says they were not judged', () => {
+  const old = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'evals', 'results', '2026-12-21-020436Z-e1-claude-sonnet-5-5+claude-haiku-5-5.json'), 'utf8'));
+  const report = e1.renderReport(old, { ...old.meta });
+  assert.match(report, /\| 101 \(99\.0%\) \| 1 \| 0 \| 0 \| not judged \| not judged \| 0 \| 0 critical; >= 98% all \| yes \| not judged \|/);
+  assert.match(report, /These 42 of 204 judgments/);
+  assert.match(report.slice(report.indexOf('## Human check')), /\| present \| not judged \|/);
+  for (const h of ['## Modal changes', '## Possible additions', '## Atoms to check']) assert.ok(!report.includes(h), h);
+});
+
+test('a clean run has no modal, additions, or atom-check section', async () => {
+  const report = e1.renderReport(await run(fakeClient()), META);
+  for (const h of ['## Modal changes', '## Possible additions', '## Atoms to check']) assert.ok(!report.includes(h), h);
+});
+
+test('a judge reply without an additions list is an error for that pair', async () => {
+  const client = fakeClient({
+    onCall: (p, reply) =>
+      isJudge(p) && p.messages[0].content.includes('pair B')
+        ? reply(JSON.stringify({ verdicts: [{ id: 1, verdict: 'present', modal: 'kept', evidence: 'Rewrite by' }] }))
+        : null,
+  });
+  const out = await run(client);
+  assert.deepStrictEqual(out.results[HAIKU].errors.map((e) => [e.pair, e.step]), [['B', 'judge']]);
+  assert.strictEqual(out.summary[HAIKU].pass, false);
 });
 
 test('checkVerdicts flags a present verdict whose quote is not in the expansion', () => {
   const atoms = [{ id: 1, kind: 'fact', text: 'a' }];
   const found = (verdict, evidence, expansion) =>
-    e1.checkVerdicts({ verdicts: [{ id: 1, verdict, evidence }] }, atoms, expansion)[0].evidence_found;
+    e1.checkVerdicts({ verdicts: [{ id: 1, verdict, modal: 'kept', evidence }] }, atoms, expansion)[0].evidence_found;
   const text = 'You must never send email, and you should retry 3 times.';
   assert.strictEqual(found('present', 'never send email', text), true);
   assert.strictEqual(found('present', '"Never send  email,"', text), true); // case, quotes, spacing, punctuation
@@ -387,21 +576,21 @@ test('a present verdict with a quote that is not in the expansion is counted and
   assert.strictEqual(r.summary[HAIKU].unquoted, 3);
   assert.strictEqual(r.summary[HAIKU].pass, true); // the flag does not change the verdict
   const report = e1.renderReport(r, META);
-  assert.match(report, /\| `claude-haiku-5-5` \| 3 \| 3 \(100\.0%\) \| 0 \| 0 \| 0 \| 3 \| 0 critical; >= 98% all \| yes \|/);
+  assert.match(report, /\| `claude-haiku-5-5` \| 3 \| 3 \(100\.0%\) \| 0 \| 0 \| 0 \| 0 \| 0 \| 3 \| 0 critical; >= 98% all \| yes \|/);
   assert.match(report, /These 3 of 3 judgments/);
-  assert.match(report, /\| present \| words that are not in the expansion \| no \| \|/);
+  assert.match(report, /\| present \| kept \| words that are not in the expansion \| no \| \|/);
 });
 
 test('renderReport shows results, failures, errors, the human sample, and the self-judging note', async () => {
   const clean = e1.renderReport(await run(fakeClient()), META);
-  assert.match(clean, /\| `claude-haiku-5-5` \| 3 \| 3 \(100\.0%\) \| 0 \| 0 \| 0 \| 0 \| 0 critical; >= 98% all \| yes \|/);
+  assert.match(clean, /\| `claude-haiku-5-5` \| 3 \| 3 \(100\.0%\) \| 0 \| 0 \| 0 \| 0 \| 0 \| 0 \| 0 critical; >= 98% all \| yes \|/);
   assert.match(clean, /The judge marked every atom present\./);
   assert.match(clean, /These 1 of 3 judgments/);
   assert.doesNotMatch(clean, /Incomplete run|Partial run|## Errors|judged its own/);
 
   const failing = e1.renderReport(await run(fakeClient({ verdictFor: () => 'missing' })), META);
   assert.match(failing, /\| 0 critical; >= 98% all \| no \|/);
-  assert.match(failing, /\| `claude-haiku-5-5` \| A \| 1 \| negation \| missing \| email must not be sent \|/);
+  assert.match(failing, /\| `claude-haiku-5-5` \| A \| 1 \| negation \| missing \| never send email \|/);
   assert.match(failing, /These 3 of 3 judgments/);
 
   const refused = e1.renderReport(await run(fakeClient({ onCall: (p, reply) => (expandsPairB(p) ? reply('', { stop_reason: 'refusal' }) : null) })), META);
@@ -503,10 +692,10 @@ function fixtureClient({ verdict = () => 'present', usage } = {}) {
       const user = p.messages[0].content;
       if (p.system.startsWith('You list')) {
         const pair = pairs.find((x) => user.includes(x.english));
-        return reply(JSON.stringify({ atoms: [{ kind: 'number', text: `content of ${pair.id}` }] }));
+        return reply(JSON.stringify({ atoms: [{ kind: 'number', modal: 'none', text: `content of ${pair.id}`, quote: pair.english.slice(0, 20) }] }));
       }
       if (isJudge(p)) {
-        return reply(JSON.stringify({ verdicts: [{ id: 1, verdict: verdict(user), evidence: 'An English rewrite' }] }));
+        return reply(JSON.stringify({ verdicts: [{ id: 1, verdict: verdict(user), modal: 'kept', evidence: 'An English rewrite' }], additions: [] }));
       }
       return reply(`An English rewrite by ${p.model}.`);
     },

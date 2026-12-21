@@ -74,7 +74,7 @@ todo: write report (final step)
 blocked: none
 ```
 
-Both versions use only ordinary English words, normal punctuation, numerals, and the allowlisted symbols, so Laconic is designed to be read without a decoder. No evaluation has confirmed that yet.
+Both versions use only ordinary English words, normal punctuation, numerals, and the allowlisted symbols, so Laconic is designed to be read without a decoder. One provisional E1 run on 2 Claude models is the only evidence so far (see [Evaluation](#evaluation)).
 
 ## Measured token savings
 
@@ -295,7 +295,7 @@ The `--words` table illustrates the whole-words principle on 11 word pairs chose
 
 ## Evaluation
 
-Laconic passes for a model when 4 tests pass on that model. No test has been run yet, and the pass bars are proposals that have not been adopted.
+Laconic passes for a model when 4 tests pass on that model. E1 has been run once, on 2 Claude models on 2026-12-21. That result is provisional: no person has checked the judgments, and a second read found that the judge did not test modal strength. E2 to E4 have not been run. The pass bars are proposals that have not been adopted.
 
 | ID | Question | Proposed pass bar |
 | --- | --- | --- |
@@ -328,11 +328,11 @@ A writing style for text that AI agents read: system prompts, tool descriptions,
 
 ### Does Laconic work with Claude, GPT, and other LLMs?
 
-Laconic is plain English with a short list of common symbols, and it is designed so that a model that has never seen the spec can read it. That design claim has not been tested: no evaluation has been run on any model. Run tests E1 to E4 on your model before you rely on it.
+Laconic is plain English with a short list of common symbols, and it is designed so that a model that has never seen the spec can read it. That design claim has 1 provisional test behind it: E1 has been run once, on 2 Claude models on 2026-12-21. That result is provisional: no person has checked the judgments, and a second read found that the judge did not test modal strength. E2 to E4 have not been run. Run tests E1 to E4 on your model before you rely on it.
 
 ### Does a model need training or a decoder prompt to read Laconic?
 
-The design includes no decoder and no training step, and the rules apply only to the writer. Whether every model reads Laconic correctly without help is untested (see E1 and E2). An agent that writes Laconic needs the 174-token writer card in its system prompt.
+The design includes no decoder and no training step, and the rules apply only to the writer. Whether every model reads Laconic correctly without help is not established (see E1 and E2). An agent that writes Laconic needs the 174-token writer card in its system prompt.
 
 ### Why whole words and not abbreviations?
 
@@ -352,7 +352,7 @@ No. The package is private and the tools run from a clone of this repo.
 
 ## Limitations
 
-- No evaluation has been run, so the effect on agent task success is unknown.
+- Only E1 has been run, once and provisionally, so the effect on agent task success is unknown.
 - Token counts do not come from a current Claude tokenizer.
 - All 10 fixtures were written by the spec's author, which biases them toward text Laconic handles well.
 - Losslessness of the fixtures has been checked only informally.

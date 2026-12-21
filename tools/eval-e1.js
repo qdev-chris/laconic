@@ -38,6 +38,22 @@ const PRICES = {
 const KINDS = ['fact', 'number', 'name', 'negation', 'condition', 'reason'];
 const CRITICAL = new Set(['negation', 'number', 'name', 'condition']);
 const VERDICTS = ['present', 'changed', 'missing'];
+// Modal strength, per SPEC.md section 3.3. "none" is a plain statement or a bare instruction.
+const MODALS = ['must', 'should', 'may', 'none'];
+const MODAL_VERDICTS = ['kept', 'changed'];
+const MODAL_WORDS = {
+  must: /\b(must|never|shall|required|requires|have to|has to|needs? to)\b/i,
+  should: /\b(should|avoid|ought to|recommended)\b/i,
+  may: /\b(may|can(?!['\u2019]t|not)|could|might|optional|optionally|allowed|free to)\b/i,
+};
+// Words that mark a strength without doubt. An atom labelled "none" must not sit in a sentence that
+// holds one, and an atom's own text must not hold one of another strength than its label.
+const STRONG_WORDS = {
+  must: /\b(must|shall|never|required|have to|has to)\b/i,
+  should: /\b(should|ought to|recommended|avoid)\b/i,
+  may: /\bmay\b/i,
+};
+const strengthsIn = (s) => Object.keys(STRONG_WORDS).filter((m) => STRONG_WORDS[m].test(s));
 const PASS_SHARE = 0.98;
 const MAX_TOKENS = 16000;
 
@@ -60,18 +76,39 @@ const ATOMS_SYSTEM =
   '- fact: any other instruction or statement\n' +
   'When an atom fits more than 1 kind, use the first kind in the list above that fits. Cover the whole ' +
   'text and list each atom once. Do not list greetings, politeness, or filler that carries no content. ' +
-  'Write each atom as a short plain statement that can be checked against another text.';
+  'Write each atom as a short plain statement that can be checked against another text.\n' +
+  'For each atom also give:\n' +
+  '- quote: the exact words of the text that the atom restates, copied without any change\n' +
+  '- modal: the force the text puts on the reader for this atom. must: the text says must, never, ' +
+  'required, or have to. should: the text says should, avoid, or recommended. may: the text gives a ' +
+  'permission with may, can, or optional. none: a plain statement, or a bare instruction such as "report ' +
+  'both" or "do not submit forms". A word used in another sense is not a strength: "can you summarize ' +
+  'this" is a request, and "this can fail" is a fact.\n' +
+  'Keep the strength of the text in the atom: use its own modal word, and never write must where the ' +
+  'text says should, or drop a should or a may. Keep scope words such as always, only, every, and at least.';
 
 const JUDGE_SYSTEM =
   'You check whether a rewritten text kept the content of an original. You are given a numbered list of ' +
   'content atoms from the original and the rewritten text. For each atom give 1 verdict:\n' +
   '- present: the rewritten text states the same content, in any wording\n' +
   '- changed: the rewritten text addresses this content but states something different, such as another ' +
-  'number, a weaker or stronger rule, a different name, or a different condition\n' +
+  'number, a different name, a different condition, or a different scope\n' +
   '- missing: the rewritten text does not state this content\n' +
   'Judge meaning, not wording. Do not give credit for content a reader would have to guess. For each ' +
   'verdict quote the words of the rewritten text that support it, or give an empty string when it is ' +
-  'missing. Return 1 verdict for every atom id, in order.';
+  'missing. Return 1 verdict for every atom id, in order.\n' +
+  'Judge strength apart from the verdict: a rule stated at another strength is present with modal ' +
+  'changed. Each atom is labelled must, should, may, or no modal. These are 4 different strengths. In ' +
+  'the rewritten text, must, never, required, and have to are must. Should, avoid, and recommended are ' +
+  'should. A permission with may, can, or optional is may. A plain statement or a bare instruction, ' +
+  'such as "report both" or "do not submit forms", has no modal. For each atom ' +
+  'give modal: kept when the rewritten text gives this content the same strength, changed when it gives ' +
+  'another one, such as a bare instruction where the atom says should, or must where the atom has no ' +
+  'modal. Give kept for an atom that is missing.\n' +
+  'Also list additions: statements in the rewritten text that add content no atom covers, such as a new ' +
+  'actor, number, name, rule, or claim. Quote the added words exactly and say in a few words what they ' +
+  'add. Do not list changes of wording, connecting words, or restatements of an atom. Return an empty ' +
+  'list when there are none.';
 
 const ATOMS_SCHEMA = {
   type: 'object',
@@ -80,8 +117,13 @@ const ATOMS_SCHEMA = {
       type: 'array',
       items: {
         type: 'object',
-        properties: { kind: { type: 'string', enum: KINDS }, text: { type: 'string' } },
-        required: ['kind', 'text'],
+        properties: {
+          kind: { type: 'string', enum: KINDS },
+          modal: { type: 'string', enum: MODALS },
+          text: { type: 'string' },
+          quote: { type: 'string' },
+        },
+        required: ['kind', 'modal', 'text', 'quote'],
         additionalProperties: false,
       },
     },
@@ -100,14 +142,24 @@ const JUDGE_SCHEMA = {
         properties: {
           id: { type: 'integer' },
           verdict: { type: 'string', enum: VERDICTS },
+          modal: { type: 'string', enum: MODAL_VERDICTS },
           evidence: { type: 'string' },
         },
-        required: ['id', 'verdict', 'evidence'],
+        required: ['id', 'verdict', 'modal', 'evidence'],
+        additionalProperties: false,
+      },
+    },
+    additions: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: { quote: { type: 'string' }, note: { type: 'string' } },
+        required: ['quote', 'note'],
         additionalProperties: false,
       },
     },
   },
-  required: ['verdicts'],
+  required: ['verdicts', 'additions'],
   additionalProperties: false,
 };
 
@@ -182,17 +234,62 @@ async function call(client, budget, { model, system, user, schema, effort, signa
   }
 }
 
-function checkAtoms(raw) {
-  if (!raw || !Array.isArray(raw.atoms) || !raw.atoms.length) throw new EvalError('judge listed no atoms');
-  return raw.atoms.map((a, i) => {
-    if (!a || typeof a !== 'object' || !KINDS.includes(a.kind) || typeof a.text !== 'string' || !a.text.trim()) {
-      throw new EvalError(`atom ${i + 1} is malformed`);
-    }
-    return { id: i + 1, kind: a.kind, text: a.text.trim() };
-  });
+const loose = (s) => s.toLowerCase().replace(/[\s"'\u2018\u2019\u201c\u201d.,;:\u2026]+/g, ' ').trim();
+const quoteParts = (s) => s.split(/\.{3}|\u2026/).map(loose).filter(Boolean);
+const quoted = (haystack, quote) => {
+  const parts = quoteParts(quote);
+  return parts.length > 0 && parts.every((part) => haystack.includes(part));
+};
+// The sentences of a text that hold a quote, joined. Falls back to the quote when it spans sentences.
+function sentencesWith(text, quote) {
+  const sentences = text.split(/(?<=[.!?])\s+|\n+/).filter((x) => x.trim());
+  const hits = [];
+  for (const part of quoteParts(quote)) {
+    const s = sentences.find((x) => loose(x).includes(part));
+    if (!s) return quote;
+    if (!hits.includes(s)) hits.push(s);
+  }
+  return hits.length ? hits.join(' ') : quote;
 }
 
-const loose = (s) => s.toLowerCase().replace(/[\s"'\u2018\u2019\u201c\u201d.,;:\u2026]+/g, ' ').trim();
+// The judge writes the atoms, so the atoms are checked against the original by code before they are
+// used. An atom is flagged (never dropped) when:
+// - its quote is not in the original
+// - it claims a strength and the sentence it quotes has no word of that strength
+// - it claims no strength and the sentence it quotes has a must, should, or may word
+// - its own text holds a word of another strength than its label
+// The checks compare words, so they can flag a correct atom. Flagged atoms go to the human check.
+function checkAtoms(raw, english) {
+  if (!raw || !Array.isArray(raw.atoms) || !raw.atoms.length) throw new EvalError('judge listed no atoms');
+  const haystack = english === undefined ? null : loose(english);
+  return raw.atoms.map((a, i) => {
+    if (
+      !a ||
+      typeof a !== 'object' ||
+      !KINDS.includes(a.kind) ||
+      !MODALS.includes(a.modal) ||
+      typeof a.text !== 'string' ||
+      !a.text.trim() ||
+      typeof a.quote !== 'string'
+    ) {
+      throw new EvalError(`atom ${i + 1} is malformed`);
+    }
+    const quote = a.quote.trim();
+    const flags = [];
+    const inOriginal = haystack === null || quoted(haystack, quote);
+    if (!inOriginal) flags.push('quote is not in the original');
+    const source = haystack !== null && inOriginal ? sentencesWith(english, quote) : quote;
+    if (a.modal !== 'none' && !MODAL_WORDS[a.modal].test(source)) {
+      flags.push(`modal is ${a.modal} but the quoted sentence has no such word`);
+    }
+    if (a.modal === 'none' && strengthsIn(source).length) {
+      flags.push(`no modal given but the quoted sentence has ${strengthsIn(source).join(' and ')}`);
+    }
+    const other = strengthsIn(a.text).filter((m) => m !== a.modal);
+    if (other.length) flags.push(`atom text says ${other.join(' and ')} but its modal is ${a.modal}`);
+    return { id: i + 1, kind: a.kind, modal: a.modal, text: a.text.trim(), quote, flags };
+  });
+}
 
 // Every atom must get exactly 1 valid verdict. A judge that skips, repeats, or invents an id is an
 // error, never a silent pass. When the expansion is given, a "present" verdict whose quoted evidence
@@ -205,6 +302,7 @@ function checkVerdicts(raw, atoms, expansion) {
     if (!v || typeof v !== 'object') throw new EvalError('judge returned a malformed verdict');
     if (!atoms.some((a) => a.id === v.id)) throw new EvalError(`judge gave a verdict for unknown atom ${v.id}`);
     if (!VERDICTS.includes(v.verdict)) throw new EvalError(`verdict for atom ${v.id} is not valid`);
+    if (!MODAL_VERDICTS.includes(v.modal)) throw new EvalError(`modal verdict for atom ${v.id} is not valid`);
     if (byId.has(v.id)) throw new EvalError(`judge gave 2 verdicts for atom ${v.id}`);
     byId.set(v.id, v);
   }
@@ -213,11 +311,28 @@ function checkVerdicts(raw, atoms, expansion) {
     const v = byId.get(a.id);
     if (!v) throw new EvalError(`judge gave no verdict for atom ${a.id}`);
     const evidence = typeof v.evidence === 'string' ? v.evidence : '';
-    const parts = evidence.split(/\.{3}|\u2026/).map(loose).filter(Boolean);
-    const found =
-      haystack === null || v.verdict !== 'present' || (parts.length > 0 && parts.every((part) => haystack.includes(part)));
-    return { ...a, verdict: v.verdict, evidence, evidence_found: found };
+    const found = haystack === null || v.verdict !== 'present' || quoted(haystack, evidence);
+    // Strength is only judged where the content is there to carry it.
+    const modalKept = v.verdict === 'missing' ? null : v.modal === 'kept';
+    return { ...a, verdict: v.verdict, modal_kept: modalKept, evidence, evidence_found: found };
   });
+}
+
+// Statements the judge says the expansion added. The judge sees the atoms and not the original, so
+// each one is a candidate for the human check and none of them counts toward the pass bar.
+// quote_found is false when the quoted words are not in the expansion.
+function checkAdditions(raw, expansion) {
+  if (!raw || !Array.isArray(raw.additions)) throw new EvalError('judge returned no additions list');
+  const haystack = loose(expansion);
+  // An entry with no quote names nothing a person could check, so it is left out. Additions never
+  // count toward the pass bar, and a bad entry must not cost the pair its verdicts.
+  return raw.additions
+    .filter((x) => x && typeof x === 'object' && typeof x.quote === 'string' && x.quote.trim())
+    .map((x) => ({
+      quote: x.quote.trim(),
+      note: typeof x.note === 'string' ? x.note.trim() : '',
+      quote_found: quoted(haystack, x.quote),
+    }));
 }
 
 // An expansion that copies the note is not a rewrite, and judging it would show the judge the Laconic text.
@@ -241,6 +356,8 @@ function score(judged) {
     changed: judged.filter((a) => a.verdict === 'changed').length,
     missing: judged.filter((a) => a.verdict === 'missing').length,
     critical_failures: criticalFailures.length,
+    // Counted and reported, and not part of the pass bar: see evals/README.md.
+    modal_changes: judged.filter((a) => a.modal_kept === false).length,
     share_present: share,
     pass: total > 0 && criticalFailures.length === 0 && share >= PASS_SHARE,
   };
@@ -259,7 +376,13 @@ function humanSample(rows, share = 0.2) {
       .map((r) => ({ r, h: h(r) }))
       .sort((a, b) => (a.h < b.h ? -1 : a.h > b.h ? 1 : 0))
       .map((x) => x.r);
-    const forced = mine.filter((r) => (r.verdict && r.verdict !== 'present') || r.evidence_found === false);
+    const forced = mine.filter(
+      (r) =>
+        (r.verdict && r.verdict !== 'present') ||
+        r.evidence_found === false ||
+        r.modal_kept === false ||
+        (r.flags && r.flags.length > 0),
+    );
     const rest = mine.filter((r) => !forced.includes(r));
     out.push(...forced, ...rest.slice(0, Math.max(0, Math.ceil(mine.length * share) - forced.length)));
   }
@@ -296,8 +419,10 @@ async function runE1({ client, pairs, models, judge, maxUsd, prices = PRICES, lo
             effort: 'high',
             signal,
           }),
+          pair.english,
         );
-        log(`${pair.id}: ${atomsByPair[pair.id].length} atoms`);
+        const flagged = atomsByPair[pair.id].filter((a) => a.flags.length).length;
+        log(`${pair.id}: ${atomsByPair[pair.id].length} atoms${flagged ? `, ${flagged} flagged` : ''}`);
       } catch (e) {
         if (!(e instanceof EvalError)) throw e;
         for (const m of models) results[m].errors.push({ pair: pair.id, step: 'atoms', message: e.message });
@@ -315,22 +440,25 @@ async function runE1({ client, pairs, models, judge, maxUsd, prices = PRICES, lo
           if (!expansion) throw new EvalError(`${model} returned an empty expansion`);
           if (isCopy(pair.laconic, expansion)) throw new EvalError(`${model} copied the note instead of rewriting it`);
           step = 'judge';
-          const list = atoms.map((a) => `${a.id}. [${a.kind}] ${a.text}`).join('\n');
-          const judged = checkVerdicts(
-            await call(client, budget, {
+          const list = atoms
+            .map((a) => `${a.id}. [${a.kind}; ${a.modal === 'none' ? 'no modal' : a.modal}] ${a.text}`)
+            .join('\n');
+          const reply = await call(client, budget, {
               model: judge,
               system: JUDGE_SYSTEM,
               user: `Atoms from the original:\n${list}\n\nRewritten text:\n${expansion}`,
               schema: JUDGE_SCHEMA,
               effort: 'high',
               signal,
-            }),
-            atoms,
-            expansion,
-          );
-          results[model].pairs[pair.id] = { expansion, judged, score: score(judged) };
+          });
+          const judged = checkVerdicts(reply, atoms, expansion);
+          const additions = checkAdditions(reply, expansion);
+          results[model].pairs[pair.id] = { expansion, judged, additions, score: score(judged) };
           const s = results[model].pairs[pair.id].score;
-          log(`${model} ${pair.id}: ${s.present}/${s.total} present, ${s.critical_failures} critical`);
+          log(
+            `${model} ${pair.id}: ${s.present}/${s.total} present, ${s.critical_failures} critical, ` +
+              `${s.modal_changes} modal changed, ${additions.length} possible additions`,
+          );
         } catch (e) {
           // A request the API rejects for this model alone (no access, unknown id, unsupported
           // parameter) ends this model and lets the others run. It leaves the model incomplete.
@@ -361,9 +489,12 @@ async function runE1({ client, pairs, models, judge, maxUsd, prices = PRICES, lo
     const s = score(all);
     summary[model] = {
       ...s,
+      // The answer if the spec owner decides that a changed modal also fails a model.
+      pass_modal_counted: complete && s.pass && s.modal_changes === 0,
       complete,
       pairs_scored: Object.keys(results[model].pairs).length,
       unquoted: all.filter((a) => a.evidence_found === false).length,
+      additions: pairs.reduce((n, p) => n + (results[model].pairs[p.id] ? results[model].pairs[p.id].additions.length : 0), 0),
       pass: complete && s.pass,
     };
   }
@@ -417,8 +548,12 @@ function renderReport(run, meta) {
   );
 
   out.push('## Results', '');
-  out.push('| Model | Atoms | Present | Changed | Missing | Critical failures | Present without a matching quote | Pass bar | Pass |');
-  out.push('| --- | --- | --- | --- | --- | --- | --- | --- | --- |');
+  out.push(
+    '| Model | Atoms | Present | Changed | Missing | Critical failures | Modal changes | Possible additions | ' +
+      'Present without a matching quote | Pass bar | Pass | Pass if a modal change also fails |',
+  );
+  out.push('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |');
+  const count = (n) => (n === undefined ? 'not judged' : n);
   for (const m of run.models) {
     const s = run.summary[m];
     const verdict = !s.complete
@@ -430,12 +565,18 @@ function renderReport(run, meta) {
           : 'no';
     out.push(
       `| \`${m}\` | ${s.total} | ${s.present} (${pct(s.share_present)}) | ${s.changed} | ${s.missing} | ` +
-        `${s.critical_failures} | ${s.unquoted || 0} | 0 critical; >= 98% all | ${verdict} |`,
+        `${s.critical_failures} | ${count(s.modal_changes)} | ${count(s.additions)} | ${s.unquoted || 0} | 0 critical; >= 98% all | ${verdict} | ` +
+        `${s.modal_changes === undefined ? 'not judged' : !s.complete || partial ? 'n/a' : s.pass_modal_counted ? 'yes' : 'no'} |`,
     );
   }
   out.push(
     '',
-    'Critical atoms are negations, numbers, names, and conditions. "Present without a matching quote" counts ' +
+    'Critical atoms are negations, numbers, names, and conditions. "Modal changes" counts atoms whose content ' +
+      'is in the expansion at another strength, such as a bare instruction where the original says should. ' +
+      '"Possible additions" counts statements the judge says the expansion added. Neither is part of the ' +
+      'proposed pass bar, and both are listed below for the human check. The judge is told to mark a rule ' +
+      'stated at another strength as present with a modal change, so the last column shows the result if ' +
+      'the spec owner decides that a modal change also fails a model. "Present without a matching quote" counts ' +
       'atoms the judge marked present while the words it quoted as evidence do not occur in the expansion. ' +
       'Those verdicts stand, and every one of them is in the human check below.',
     '',
@@ -481,6 +622,69 @@ function renderReport(run, meta) {
     out.push('');
   }
 
+  const modal = rows.filter((a) => a.modal_kept === false);
+  if (modal.length) {
+    out.push('## Modal changes', '');
+    out.push(
+      'The judge found the content of each atom below in the expansion at another strength. Must, should, ' +
+        'may, and a plain instruction are 4 strengths (SPEC.md section 3.3). These rows do not count toward ' +
+        'the proposed pass bar, and all of them are in the human check below.',
+      '',
+    );
+    out.push('| Model | Pair | Atom | Kind | Original strength | Original content | Evidence in expansion |');
+    out.push('| --- | --- | --- | --- | --- | --- | --- |');
+    for (const a of modal) {
+      out.push(
+        `| \`${a.model}\` | ${cell(a.pair)} | ${a.id} | ${a.kind} | ${a.modal === 'none' ? 'no modal' : a.modal} | ${cell(a.text)} | ${cell(a.evidence) || '(none)'} |`,
+      );
+    }
+    out.push('');
+  }
+
+  const additions = [];
+  for (const m of run.models) {
+    for (const [id, r] of Object.entries(run.results[m].pairs)) {
+      for (const x of r.additions || []) additions.push({ model: m, pair: id, ...x });
+    }
+  }
+  if (additions.length) {
+    out.push('## Possible additions', '');
+    out.push(
+      'The judge says the expansion states these things and no atom covers them. The judge is never sent ' +
+        'the original, so a row here can also mean the atom list left something out. A person should check ' +
+        'each row against the original and write "added" or "in original" in the last column.',
+      '',
+    );
+    out.push('| Model | Pair | Words in the expansion | What they add | Quote found | Human |');
+    out.push('| --- | --- | --- | --- | --- | --- |');
+    for (const x of additions) {
+      out.push(`| \`${x.model}\` | ${cell(x.pair)} | ${cell(x.quote)} | ${cell(x.note) || '(none)'} | ${x.quote_found ? 'yes' : 'no'} | |`);
+    }
+    out.push('');
+  }
+
+  const flaggedAtoms = Object.entries(run.atomsByPair).flatMap(([id, atoms]) =>
+    atoms.filter((a) => a.flags && a.flags.length).map((a) => ({ pair: id, ...a })),
+  );
+  if (flaggedAtoms.length) {
+    out.push('## Atoms to check', '');
+    out.push(
+      'Code checks each atom against the original before it is used. These atoms failed a check, so the ' +
+        'judge may have misstated the original. The check compares words and can flag a correct atom. Read ' +
+        'each one against the original and write "matches" or "misstates" in the last column. Their verdicts ' +
+        'are in the human check below for every model.',
+      '',
+    );
+    out.push('| Pair | Atom | Kind | Strength given | Atom | Quote given | Problem | Human |');
+    out.push('| --- | --- | --- | --- | --- | --- | --- | --- |');
+    for (const a of flaggedAtoms) {
+      out.push(
+        `| ${cell(a.pair)} | ${a.id} | ${a.kind} | ${a.modal === 'none' ? 'no modal' : a.modal} | ${cell(a.text)} | ${cell(a.quote) || '(none)'} | ${cell(a.flags.join('; '))} | |`,
+      );
+    }
+    out.push('');
+  }
+
   const errors = run.models.flatMap((m) => run.results[m].errors.map((e) => ({ model: m, ...e })));
   if (errors.length) {
     out.push('## Errors', '', 'These pairs were not scored.', '');
@@ -493,17 +697,19 @@ function renderReport(run, meta) {
   out.push('## Human check', '');
   out.push(
     `The protocol has a human check 20% of the judgments. These ${sample.length} of ${rows.length} judgments ` +
-      'hold, for each model, every atom not marked present and every atom marked present without a matching ' +
-      'quote, filled to 20% of that model\'s judgments by hash. For each row, read the expansion in the JSON ' +
+      'hold, for each model, every atom not marked present, every atom marked present without a matching ' +
+      'quote, every atom whose strength changed, and every atom that failed the atom check, filled to 20% ' +
+      'of that model\'s judgments by hash. For each row, read the expansion in the JSON ' +
       'file and write "agree" or "disagree" in the last column. A disagreement on a critical atom, in either ' +
       'direction, means the result above needs a second look before anyone relies on it.',
     '',
   );
-  out.push('| Model | Pair | Atom | Kind | Original content | Judge verdict | Evidence | Quote found | Human |');
-  out.push('| --- | --- | --- | --- | --- | --- | --- | --- | --- |');
+  out.push('| Model | Pair | Atom | Kind | Original content | Judge verdict | Strength | Evidence | Quote found | Human |');
+  out.push('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |');
   for (const a of sample) {
     out.push(
       `| \`${a.model}\` | ${cell(a.pair)} | ${a.id} | ${a.kind} | ${cell(a.text)} | ${a.verdict} | ` +
+        `${a.modal_kept === false ? 'changed' : a.modal_kept === true ? 'kept' : a.modal_kept === null ? 'n/a' : 'not judged'} | ` +
         `${cell(a.evidence) || '(none)'} | ${a.verdict !== 'present' ? 'n/a' : a.evidence_found === false ? 'no' : 'yes'} | |`,
     );
   }
@@ -512,6 +718,7 @@ function renderReport(run, meta) {
   out.push('## Notes', '');
   out.push('- The expander prompt contains no rule from the spec. It is in `tools/eval-e1.js`.');
   out.push('- The judge listed atoms from the English original and was never sent the Laconic text.');
+  out.push('- The judge model wrote the atoms, the verdicts, the strength verdicts, and the additions. Code checks each atom\'s quote against the original and each evidence quote against the expansion.');
   if (run.models.includes(run.judge)) {
     out.push(`- \`${run.judge}\` judged its own expansions. A different judge model would be a stronger check.`);
   }
@@ -730,6 +937,7 @@ module.exports = {
   runE1,
   score,
   checkAtoms,
+  checkAdditions,
   checkVerdicts,
   isCopy,
   humanSample,

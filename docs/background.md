@@ -56,7 +56,7 @@ The 3 preprints were read at abstract level. Their numbers are the authors' own.
 
 | Gap | What closes it |
 | --- | --- |
-| No evaluation has been run. | Model API access and an agent's own eval set. |
+| Only E1 has been run, once, on 2 Claude models, and no person has checked its judgments. | Model API access and an agent's own eval set. |
 | Token counts do not come from a current Claude tokenizer. | The Claude API token-counting endpoint, per model. |
 | All 10 fixtures were written by the spec's author, which biases them toward text Laconic handles well. | Real system prompts and message logs. |
 | Losslessness of the fixtures is author-checked only. | E1, run by a model and a human who did not write the pairs. |

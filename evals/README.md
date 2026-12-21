@@ -1,6 +1,6 @@
 # Evaluation protocol
 
-Laconic passes for a model when tests E1 to E4 all pass on that model. No test has been run yet. The pass bars are proposals and have not been adopted.
+Laconic passes for a model when tests E1 to E4 all pass on that model. E1 has been run once, on 2 Claude models on 2026-12-21. That result is provisional: no person has checked the judgments, and a second read found that the judge did not test modal strength. E2 to E4 have not been run. The pass bars are proposals and have not been adopted.
 
 | ID | Question | Method | Proposed pass bar |
 | --- | --- | --- | --- |
@@ -14,8 +14,15 @@ Laconic passes for a model when tests E1 to E4 all pass on that model. No test h
 `tools/eval-e1.js` runs E1 against the Claude API. It makes 3 kinds of call:
 
 1. **Expand.** The model under test gets 1 Laconic fixture and a short instruction to rewrite it as plain English. The instruction contains no rule from the spec. An expansion that copies the fixture is an error and is never judged.
-2. **List atoms.** A judge model lists the content atoms of the English original, each tagged as a fact, number, name, negation, condition, or reason. This runs once per pair.
-3. **Judge.** The judge marks each atom present, changed, or missing in the expansion. The judge never sees the Laconic text.
+2. **List atoms.** A judge model lists the content atoms of the English original, each tagged as a fact, number, name, negation, condition, or reason. For each atom it also gives the exact words of the original and the strength the original gives it: must, should, may, or none. This runs once per pair.
+3. **Judge.** The judge marks each atom present, changed, or missing in the expansion, and says whether the expansion kept the atom's strength. It also lists statements the expansion added. The judge never sees the Laconic text.
+
+Code checks the judge's atoms before they are used. An atom is flagged when its quote is not in the original, when it claims a strength and the sentence it quotes has no word of that strength, when it claims no strength and that sentence has a must, should, or may word, or when its own text holds a word of another strength than its label. Flagged atoms stay in the run and are listed in the report with a column for a person to fill in.
+
+The report counts 2 things that are not part of the proposed pass bar:
+
+- **Modal changes:** atoms whose content is in the expansion at another strength, such as a bare instruction where the original says should. SPEC.md section 3.3 treats strength as content, and whether a modal change is a critical failure is a decision the spec owner has not made. The judge is told to mark such an atom present with a modal change. In the first run a weaker or stronger rule counted as changed, so the pass column of a later run is not comparable with that run's. The report has a second column, "Pass if a modal change also fails", for the stricter reading.
+- **Possible additions:** statements the judge says the expansion added. The judge works from the atom list, so a row can also mean the atom list left something out.
 
 The script, not a model, then applies the pass bar. A model passes only when every one of its pairs was scored. A run that stops early exits 1, and so does a run where any model misses the bar.
 
@@ -37,12 +44,13 @@ A fork needs its own secret: GitHub does not share secrets with forks.
 
 Each run writes a report and a JSON file with every expansion and judgment to `evals/results/`, named `YYYY-MM-DD-HHMMSSZ-e1-<models>`. A run with `--only`, or on a pairs file that does not match `fixtures/SHA256SUMS`, gets `-partial` in its name and a banner that says it is not an E1 result.
 
-The report lists the judgments for the human check the protocol requires. For each model that list holds every atom not marked present and every atom marked present whose quoted evidence is not in the expansion, filled to 20% of the model's judgments by hash. A result is provisional until a person has filled in that column. Commit both files through a pull request.
+The report lists the judgments for the human check the protocol requires. For each model that list holds every atom not marked present, every atom marked present whose quoted evidence is not in the expansion, every atom whose strength changed, and every atom that failed the atom check, filled to 20% of the model's judgments by hash. Possible additions and flagged atoms have their own tables, each with a column for the person to fill in. A result is provisional until a person has filled in the Human column of all 3 tables. Commit both files through a pull request.
 
 Limits of this harness:
 
 - It makes 1 run per pair, and model output varies between runs.
-- The judge is a model, and a judge can be wrong in either direction. The human check is the control on that.
+- The judge is a model, and a judge can be wrong in either direction. The human check is the control on that. In the run of 2026-12-21 the judge misstated 4 of 102 atoms, and a second read found 3 modal changes it had not tested. The atom check and the strength verdict were added because of that run.
+- The atom check compares words. It cannot tell that an atom left out a scope word such as "always", or that the original has content no atom covers. It can also flag a correct atom, for example when a sentence holds 2 rules of different strength or uses "May" as a month.
 - When the judge model is also a model under test, it judges its own expansions. Pick a different judge where you can.
 - The dollar figure is an estimate from token usage and a price table in the script.
 
