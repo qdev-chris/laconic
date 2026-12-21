@@ -18,8 +18,20 @@ on:
         description: Stop before estimated spend passes this many US dollars
         required: true
         default: '20'
+      runs:
+        description: Expansions per fixture, per model (1 to 20). 5 is the proposed number for a result and needs a higher cap
+        required: true
+        default: '1'
+      pairs:
+        description: Fixture file. variants.json holds candidate fixtures, and a run on it is not an E1 result
+        required: true
+        type: choice
+        default: fixtures/pairs.json
+        options:
+          - fixtures/pairs.json
+          - fixtures/variants.json
       only:
-        description: Run only these pair ids, comma-separated (blank for all 10)
+        description: Run only these pair ids, comma-separated (blank for all)
         required: false
         default: ''
 
@@ -33,7 +45,7 @@ concurrency:
 jobs:
   e1:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -51,12 +63,14 @@ jobs:
           JUDGE: ${{ inputs.judge }}
           MAX_USD: ${{ inputs.max_usd }}
           ONLY: ${{ inputs.only }}
+          RUNS: ${{ inputs.runs }}
+          PAIRS: ${{ inputs.pairs }}
         run: |
           if [ -z "$ANTHROPIC_API_KEY" ]; then
             echo "::error::Add a repository secret named ANTHROPIC_API_KEY (Settings, Secrets and variables, Actions)."
             exit 2
           fi
-          args=(--models "$MODELS" --judge "$JUDGE" --max-usd "$MAX_USD" --out evals/results)
+          args=(--models "$MODELS" --judge "$JUDGE" --max-usd "$MAX_USD" --runs "$RUNS" --pairs "$PAIRS" --out evals/results)
           if [ -n "$ONLY" ]; then args+=(--only "$ONLY"); fi
           node tools/eval-e1.js "${args[@]}"
       # A failed or incomplete evaluation still has results worth keeping.
