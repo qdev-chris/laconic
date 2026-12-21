@@ -1,0 +1,438 @@
+[
+ {
+  "group": [
+   "P1",
+   "P2",
+   "T1",
+   "S1"
+  ],
+  "checked": "Read /home/user/laconic/fixtures/pairs.json (English and Laconic for P1, P2, T1, S1) and the run file /home/user/laconic/evals/results/2026-12-21-020436Z-e1-claude-sonnet-5-5+claude-haiku-5-5.json. Compared 26 atoms (P1: 1, P2: 4, T1: 7, S1: 14) against the English originals, 8 expansions (4 pairs x 2 models) against both the English and the Laconic text, and all 52 judge verdicts (all marked present). No model API was called and no file was edited. P2 has no findings: both expansions keep \"about 200 words\", the executive audience, \"must include\" and \"three main risks\". All numbers, names, negations and conditions in T1 and S1 survive in both expansions. The only real losses are modal: \"should\" becomes a bare imperative in T1 (haiku) and S1 (both models), and the atoms were written without the modal, so the judge could not catch it. Paraphrases I judged as meaning-preserving and did not report: sonnet's S1 \"Your access is read only\" and \"the page of its source\", and sonnet's numbered list in place of bullets.",
+  "findings": [
+   {
+    "pair": "T1",
+    "model": "judge",
+    "category": "atom_misstates_original",
+    "atom_id": "5",
+    "critical": true,
+    "original_quote": "You should use this tool before you search the public web whenever the question is about internal projects, customers, or policies.",
+    "expansion_quote": "",
+    "explanation": "Atom 5 reads \"When the question is about internal projects, customers, or policies, use this tool before searching the public web.\" It drops the modal \"should\" and states a bare imperative. The Laconic fixture keeps it (\"should use before public web search\"), so the modal strength of this rule was never tested."
+   },
+   {
+    "pair": "T1",
+    "model": "claude-haiku-5-5",
+    "category": "verdict_wrong_should_fail",
+    "atom_id": "5",
+    "critical": true,
+    "original_quote": "You should use this tool before you search the public web whenever the question is about internal projects, customers, or policies.",
+    "expansion_quote": "Use it before a public web search when a question concerns internal projects, customers, or policies.",
+    "explanation": "The expansion turns \"should use\" (English and Laconic) into the bare imperative \"Use it\", which is a stronger modal. The judge marked it present. Sonnet kept the modal (\"It should be used before a public web search\"), so its verdict is correct."
+   },
+   {
+    "pair": "S1",
+    "model": "judge",
+    "category": "atom_misstates_original",
+    "atom_id": "4",
+    "critical": true,
+    "original_quote": "You should always prefer primary sources, such as official documentation, filings, and peer-reviewed papers, over blog posts and news summaries",
+    "expansion_quote": "",
+    "explanation": "Atom 4 reads \"Prefer primary sources over blog posts and news summaries.\" It drops the modal \"should\" and states a bare imperative, so the strength of this rule was never tested. The Laconic fixture keeps \"should always prefer\"."
+   },
+   {
+    "pair": "S1",
+    "model": "judge",
+    "category": "original_content_with_no_atom",
+    "atom_id": "none",
+    "critical": true,
+    "original_quote": "You should always prefer primary sources",
+    "expansion_quote": "Always prefer primary sources",
+    "explanation": "No atom covers the scope word \"always\"; atom 4 omits it. Both expansions kept it: sonnet \"Always prefer primary sources, such as official documentation\" and haiku \"Always prefer primary sources, such as official documentation\"."
+   },
+   {
+    "pair": "S1",
+    "model": "both",
+    "category": "verdict_wrong_should_fail",
+    "atom_id": "4",
+    "critical": true,
+    "original_quote": "You should always prefer primary sources, such as official documentation, filings, and peer-reviewed papers, over blog posts and news summaries",
+    "expansion_quote": "Always prefer primary sources, such as official documentation, filings, and peer-reviewed papers, over blog posts and news summaries.",
+    "explanation": "Both expansions (identical wording for this sentence) drop \"should\", turning the recommendation \"should always prefer\" (English and Laconic) into the command \"Always prefer\". The judge marked atom 4 present for both models. The atom itself lacks the modal, so the judge had nothing to compare against."
+   },
+   {
+    "pair": "S1",
+    "model": "judge",
+    "category": "laconic_fixture_differs_from_english",
+    "atom_id": "7",
+    "critical": false,
+    "original_quote": "You must never state a number unless you have opened the page that it came from.",
+    "expansion_quote": "",
+    "explanation": "The Laconic fixture writes \"never state number unless opened its source page\", dropping the explicit \"must\", while the same fixture keeps \"should\" in the rule above it. Atom 7 (\"Never state a number unless...\") also lacks \"must\", so it was not tested. Low severity: a bare \"never\" is still an absolute prohibition, and both expansions render it as \"Never state a number unless\"."
+   },
+   {
+    "pair": "P1",
+    "model": "claude-sonnet-5-5",
+    "category": "expansion_adds_or_contradicts",
+    "atom_id": "1",
+    "critical": false,
+    "original_quote": "I want you to write an essay.",
+    "expansion_quote": "The note says only to write an essay.",
+    "explanation": "The expansion is a third-person description of a \"note\", not a restatement of the request, and adds the scope word \"only\". Neither the English nor the Laconic (\"write essay\") mentions a note or says \"only\". The request to write an essay is still conveyed, so the judge's present verdict on atom 1 is defensible. Haiku's \"Write an essay.\" has no such addition."
+   }
+  ],
+  "verdicts": [
+   {
+    "index": 0,
+    "verdict": "confirmed",
+    "reason": "Quotes are exact. T1 atom 5 reads \"When the question is about internal projects, customers, or policies, use this tool before searching the public web.\" and has no \"should\", while the English has \"You should use this tool\" and the Laconic has \"should use before public web search\". SPEC.md section 3.3 treats \"should\" (default, deviate with a stated reason) and a bare imperative (ordinary instruction) as different rungs and lists modal force as content that never drops, so the atom does not test it. Whether that is \"critical\" is a judgement call."
+   },
+   {
+    "index": 1,
+    "verdict": "confirmed",
+    "reason": "Quotes are exact. Haiku wrote \"Use it before a public web search when a question concerns internal projects, customers, or policies.\" where the English and Laconic both have \"should\"; sonnet kept it (\"It should be used before a public web search\"). The project's own spec makes should and a bare imperative distinct, so the modal changed and the judge still marked atom 5 present. Caveat: the judge's verdict matches the atom as written (the atom has no modal), and \"stronger\" is debatable since the spec calls a bare imperative an ordinary instruction; the change itself is real."
+   },
+   {
+    "index": 2,
+    "verdict": "confirmed",
+    "reason": "Quotes are exact. S1 atom 4 is \"Prefer primary sources over blog posts and news summaries.\" with no \"should\"; the English has \"You should always prefer primary sources\" and the Laconic has \"should always prefer primary sources\". Per SPEC.md 3.3 modal force is content, so the atom does not test it."
+   },
+   {
+    "index": 3,
+    "verdict": "confirmed",
+    "reason": "Quotes are exact. None of the 14 S1 atoms contains \"always\"; atom 4 omits it and atom 5 only lists the examples. Both expansions do begin the rule with \"Always prefer primary sources, such as official documentation\". The scope word was kept by both models but was never checked."
+   },
+   {
+    "index": 4,
+    "verdict": "confirmed",
+    "reason": "Quotes are exact: both expansions contain the sentence \"Always prefer primary sources, such as official documentation, filings, and peer-reviewed papers, over blog posts and news summaries.\" with no \"should\", while the English and Laconic both have \"should always prefer\". The judge marked atom 4 present for both. Under SPEC.md 3.3 should and a bare imperative are different rungs, so the modal force changed. Caveat: the judge's verdict is consistent with the atom as written, since the atom itself lacks the modal; the root fault is the atom (finding 2)."
+   },
+   {
+    "index": 5,
+    "verdict": "refuted",
+    "reason": "Quotes are exact, but the meaning is the same. SPEC.md 3.3 defines \"never\" as the negative form of the \"must\" rung (\"never is for hard rules only\"), so \"You must never state a number\" -> \"never state number\" is the spec's own lossless mapping, not a dropped modal. It is not comparable to keeping \"should\", which has no bare equivalent. Atom 7 (\"Never state a number unless...\") and both expansions carry the same absolute prohibition. The fixture does not differ from the English in meaning."
+   },
+   {
+    "index": 6,
+    "verdict": "confirmed",
+    "reason": "Quotes are exact. Sonnet's whole P1 expansion is \"The note says only to write an essay.\" The English is \"I want you to write an essay.\" and the Laconic is \"write essay\"; neither mentions a note or \"only\". The expansion is a third-person report with an added restriction, not a restatement of the request. Haiku's expansion is \"Write an essay.\" The request itself is still conveyed, so the non-critical rating and the note that the present verdict is defensible are fair."
+   }
+  ]
+ },
+ {
+  "group": [
+   "S2",
+   "M5"
+  ],
+  "checked": "Read the English and Laconic text of S2 and M5 in /home/user/laconic/fixtures/pairs.json, and the atoms, expansions and verdicts in /home/user/laconic/evals/results/2026-12-21-020436Z-e1-claude-sonnet-5-5+claude-haiku-5-5.json. Compared 28 atoms (S2: 16, M5: 12) against the originals, 4 expansions (2 pairs x 2 models) word by word against both the English and the Laconic text, and all 56 judge verdicts (54 present, 2 changed). No model API called, no files edited. S2: the only problem is atom 8 (\"must\" for the original's \"should\") and the two wrong \"changed\" verdicts that follow from it; both S2 expansions otherwise keep every modal, negation, condition and reason, with no additions, and the S2 Laconic fixture matches its English. M5: numbers, date, time, file path, the negation and its reason are kept in both expansions; no original content lacks an atom in either pair beyond trivia (the editor's gender, \"her comments\").",
+  "findings": [
+   {
+    "pair": "S2",
+    "model": "judge",
+    "category": "atom_misstates_original",
+    "atom_id": "8",
+    "critical": true,
+    "original_quote": "Every action that you take should be written to the audit log",
+    "expansion_quote": "",
+    "explanation": "Atom 8 reads \"Every action taken must be written to the audit log.\" The original says \"should\", not \"must\". The atom strengthens the modal, and this caused the only non-present verdict in S2 for both models."
+   },
+   {
+    "pair": "S2",
+    "model": "claude-sonnet-5-5",
+    "category": "verdict_wrong_should_pass",
+    "atom_id": "8",
+    "critical": true,
+    "original_quote": "Every action that you take should be written to the audit log",
+    "expansion_quote": "You should log every action to the audit log",
+    "explanation": "The judge marked atom 8 \"changed\" because the atom says \"must\". The expansion's \"should\" matches the original's \"should\" exactly, with \"every action\" and the audit log kept. It should be present, which would make S2 16/16 instead of 15/16 with pass:false."
+   },
+   {
+    "pair": "S2",
+    "model": "claude-haiku-5-5",
+    "category": "verdict_wrong_should_pass",
+    "atom_id": "8",
+    "critical": true,
+    "original_quote": "Every action that you take should be written to the audit log",
+    "expansion_quote": "You should log every action to the audit log",
+    "explanation": "Same as for Sonnet: the \"changed\" verdict comes from the atom's wrong \"must\". The expansion matches the original's \"should\". It should be present, which would make S2 16/16 instead of 15/16 with pass:false."
+   },
+   {
+    "pair": "M5",
+    "model": "judge",
+    "category": "atom_misstates_original",
+    "atom_id": "3",
+    "critical": true,
+    "original_quote": "The goal is to publish the December newsletter by Friday.",
+    "expansion_quote": "",
+    "explanation": "Atom 3 reads \"The newsletter must be published by Friday.\" The original states this as a goal, not an obligation, so the atom adds a \"must\". No verdict was affected: both expansions say \"The goal is to publish the December newsletter by Friday\" plus the date, and were marked present."
+   },
+   {
+    "pair": "M5",
+    "model": "claude-haiku-5-5",
+    "category": "verdict_wrong_should_fail",
+    "atom_id": "1",
+    "critical": false,
+    "original_quote": "I'm handing this task over to you because my part is finished.",
+    "expansion_quote": "My part of the work is finished.",
+    "explanation": "Atom 1 is \"The task is being handed over because the sender's part is finished.\" The Haiku expansion never says the task is being handed over, although the Laconic text has \"handoff: my part finished\". Only the reason clause survives; the handoff is merely implied later by \"What remains is to...\". The judge marked it present on the evidence \"My part of the work is finished.\" It should be changed (partial)."
+   },
+   {
+    "pair": "M5",
+    "model": "claude-sonnet-5-5",
+    "category": "expansion_adds_or_contradicts",
+    "atom_id": "none",
+    "critical": false,
+    "original_quote": "What is left for you to do is to add the three images, schedule the send for 9:00 AM Central on Friday, December 25, 2026, and then confirm with the editor once it has been scheduled.",
+    "expansion_quote": "Two tasks remain. First, add three images. Second, schedule the send for December 25, 2026, at 9:00 AM (UTC-6), and confirm with the editor once it has been scheduled.",
+    "explanation": "The expansion adds a count, \"Two tasks remain\", that is in neither source. The original lists three actions (add images, schedule, confirm); the Laconic text has \"add 3 images; schedule send ... -> confirm with editor once scheduled\". All three actions are still present, so this is a minor added framing that miscounts, not lost content."
+   },
+   {
+    "pair": "M5",
+    "model": "both",
+    "category": "laconic_fixture_differs_from_english",
+    "atom_id": "none",
+    "critical": false,
+    "original_quote": "The goal is to publish the December newsletter by Friday.",
+    "expansion_quote": "The goal is to publish the December newsletter by Friday, December 25, 2026.",
+    "explanation": "The Laconic fixture's goal line is \"goal: publish December newsletter by Friday 2026-12-25\". The English gives no date for the publish deadline; the date appears only in the send-schedule sentence. The fixture assumes the deadline Friday is the send Friday, which is consistent but an inference. Both expansions carry the added date (Haiku: \"by Friday, 2026-12-25\")."
+   },
+   {
+    "pair": "M5",
+    "model": "both",
+    "category": "laconic_fixture_differs_from_english",
+    "atom_id": "8",
+    "critical": false,
+    "original_quote": "schedule the send for 9:00 AM Central on Friday, December 25, 2026",
+    "expansion_quote": "schedule the send for 2026-12-25 at 09:00 (-06:00)",
+    "explanation": "The Laconic fixture writes \"schedule send 2026-12-25T09:00-06:00\", replacing the zone name \"Central\" with a fixed offset. The instant is identical (Central is UTC-6 on that date), but the name is unrecoverable: neither expansion says \"Central\" (Sonnet: \"at 9:00 AM (UTC-6)\"; Haiku: \"at 09:00 (-06:00)\"). The judge marked atom 8, which says \"9:00 AM Central\", present for both. That is defensible on meaning, but the name was not kept."
+   }
+  ],
+  "verdicts": [
+   {
+    "index": 0,
+    "verdict": "confirmed",
+    "reason": "Original quote is exact (\"Every action that you take should be written to the audit log\") and atom 8 reads \"Every action taken must be written to the audit log.\" The original contrasts \"must stop\" (approval) with \"should\" (logging), and the Laconic keeps \"should log every action\", so the atom strengthens the modal. Atom 8 is the only non-present verdict in S2 for both models (15/16, pass:false)."
+   },
+   {
+    "index": 1,
+    "verdict": "confirmed",
+    "reason": "Sonnet expansion contains exactly \"You should log every action to the audit log\", which matches the original's \"should\", \"every action\" and the audit log. The judge marked it changed only against the atom's \"must\". Measured against the English original it is present, giving 16/16 instead of 15/16 with pass:false."
+   },
+   {
+    "index": 2,
+    "verdict": "confirmed",
+    "reason": "Haiku expansion contains exactly \"You should log every action to the audit log\", the same as Sonnet, and it matches the original's \"should\". The changed verdict comes from the atom's \"must\". It should be present, giving 16/16 instead of 15/16 with pass:false."
+   },
+   {
+    "index": 3,
+    "verdict": "uncertain",
+    "reason": "Quotes are exact: atom 3 is \"The newsletter must be published by Friday.\" and the original is \"The goal is to publish the December newsletter by Friday.\" The claim that no verdict was affected is right (both expansions keep \"The goal is to publish ... by Friday\" plus the date and were marked present). But whether \"must\" misstates a stated goal with a deadline is debatable: the atom is kind \"number\" and is about the Friday deadline, and many readers would take it as a fair paraphrase rather than a critical misstatement, unlike the explicit should/must contrast in S2."
+   },
+   {
+    "index": 4,
+    "verdict": "confirmed",
+    "reason": "Haiku expansion opens with exactly \"My part of the work is finished.\" and never says the task is being handed over; the Laconic has \"handoff: my part finished\" and the original says \"I'm handing this task over to you because my part is finished.\" Only the reason clause survives and the handoff is merely implied by \"What remains is to...\". The judge's present verdict rests on that one sentence, so changed (partial) is the more accurate verdict. Sonnet, by contrast, says \"This is a handoff, because...\"."
+   },
+   {
+    "index": 5,
+    "verdict": "uncertain",
+    "reason": "Both quotes are exact, and \"Two tasks remain\" does not appear in the English or the Laconic text. But the Laconic todo line has two semicolon-separated items (\"add 3 images; schedule send ... -> confirm with editor once scheduled\"), so the count mirrors the Laconic structure rather than being invented, and all three actions are kept in the right order. Whether this is a miscount or just a harmless grouping is a matter of reading; no content is lost or contradicted."
+   },
+   {
+    "index": 6,
+    "verdict": "confirmed",
+    "reason": "The Laconic goal line is exactly \"goal: publish December newsletter by Friday 2026-12-25\", while the English goal sentence says only \"by Friday\" and gives the date only in the send-schedule sentence. Both expansions carry the added date: Sonnet \"by Friday, December 25, 2026\", Haiku \"by Friday, 2026-12-25\". The date is consistent with the original but is an inference added by the fixture, not by the models."
+   },
+   {
+    "index": 7,
+    "verdict": "confirmed",
+    "reason": "The Laconic has exactly \"schedule send 2026-12-25T09:00-06:00\" where the English says \"9:00 AM Central on Friday, December 25, 2026\". Neither expansion says \"Central\": Sonnet has \"at 9:00 AM (UTC-6)\", Haiku has \"schedule the send for 2026-12-25 at 09:00 (-06:00)\". Central is UTC-6 on that date, so the instant is the same, but the zone name is lost in the fixture and atom 8 (which says \"9:00 AM Central\") was marked present for both. The finding states this accurately and as non-critical."
+   }
+  ]
+ },
+ {
+  "group": [
+   "M1",
+   "M2"
+  ],
+  "checked": "Read /home/user/laconic/fixtures/pairs.json (M1 and M2 English and Laconic texts) and the E1 run file /home/user/laconic/evals/results/2026-12-21-020436Z-e1-claude-sonnet-5-5+claude-haiku-5-5.json. Compared 26 atoms (M1: 14, M2: 12) against the English originals, and 4 expansions (2 pairs x 2 models) against the originals, the Laconic fixtures and all 52 judge verdicts (every one was 'present'). Result: no critical problems. No wrong number, name, negation, condition or modal strength in any atom or expansion; no uncovered original content; no invented content in any expansion; no verdict that should have been changed or missing on a critical point. The 5 findings are all non-critical: 4 are small nuance losses in the M2 Laconic fixture that both expansions inherit and the judge passed, and 1 is a note on the M1 time-zone rendering (same instant, zone name lost). No model API was called and no file was edited.",
+  "findings": [
+   {
+    "pair": "M1",
+    "model": "both",
+    "category": "other",
+    "atom_id": "12",
+    "critical": false,
+    "original_quote": "I need this by 5:00 PM Central time on December 22, 2026.",
+    "expansion_quote": "sonnet: \"The deadline is December 22, 2026, at 5:00 PM in the UTC-6 time zone.\" / haiku: \"Deadline: 2026-12-22 at 17:00 (UTC-06:00).\"",
+    "explanation": "Not an error in the instant: Central time on 22 December is CST = UTC-6, so the Laconic \"2026-12-22T17:00-06:00\" and both expansions name the same moment, and the judge's 'present' is defensible. The zone name \"Central time\" in the atom is not recoverable from the Laconic text, and neither expansion says it. Noted only so the reader knows the atom was passed on equivalence of the instant, not on the zone name."
+   },
+   {
+    "pair": "M2",
+    "model": "both",
+    "category": "laconic_fixture_differs_from_english",
+    "atom_id": "8",
+    "critical": false,
+    "original_quote": "I could not find any published per-shot price for Azure Quantum",
+    "expansion_quote": "sonnet: \"I could not determine the Azure Quantum per-shot price.\" / haiku: \"The Azure Quantum per-shot price is unknown\"",
+    "explanation": "The Laconic fixture says \"unknown: Azure Quantum per-shot price\", which drops that the agent looked and that what was missing was a *published* price. Both expansions follow the fixture: \"could not determine\" / \"is unknown\". The atom says \"No published per-shot price was found\" and the judge marked it present for both. The idea is partly recoverable from the later \"rows marked unpublished\", so the verdict is lenient rather than plainly wrong, but \"published\" and \"could not find\" are not stated in either expansion's sentence."
+   },
+   {
+    "pair": "M2",
+    "model": "both",
+    "category": "laconic_fixture_differs_from_english",
+    "atom_id": "5",
+    "critical": false,
+    "original_quote": "I confirmed each of the Braket prices by opening the Braket pricing page directly.",
+    "expansion_quote": "sonnet: \"I verified each Braket price by opening the Braket pricing page.\" / haiku: \"I checked each Braket price by opening the Braket pricing page.\"",
+    "explanation": "The Laconic fixture (\"verified: each Braket price, opened Braket pricing page\") drops \"directly\". The atom keeps it (\"by opening the Braket pricing page directly\"), neither expansion has it, and the judge marked present for both. Small loss: \"directly\" says the page itself was opened rather than reached through another source."
+   },
+   {
+    "pair": "M2",
+    "model": "both",
+    "category": "laconic_fixture_differs_from_english",
+    "atom_id": "6",
+    "critical": false,
+    "original_quote": "For IBM, I'm assuming that the pay-as-you-go plan is the one that we care about, since you didn't specify a plan.",
+    "expansion_quote": "sonnet: \"For IBM Quantum, no plan was specified, so I assumed the pay-as-you-go plan.\" / haiku: \"I assumed the IBM plan is pay-as-you-go, because no plan was specified.\"",
+    "explanation": "The Laconic fixture (\"assumed: IBM plan = pay-as-you-go (no plan specified)\") drops two things: that the assumption is about which plan is relevant (\"the one that we care about\"), and who did not specify it (\"you\"). Haiku's \"I assumed the IBM plan is pay-as-you-go\" can be read as an assumption about what IBM's plan is rather than which plan matters. Atom 7 says \"the user did not specify a plan\"; both expansions use the agentless \"no plan was specified\". The judge marked atoms 6 and 7 present for both; the meaning is close enough that I would not flip them."
+   },
+   {
+    "pair": "M2",
+    "model": "both",
+    "category": "laconic_fixture_differs_from_english",
+    "atom_id": "4",
+    "critical": false,
+    "original_quote": "I've saved the table to pricing_table.md",
+    "expansion_quote": "sonnet: \"I saved the results in pricing_table.md.\" / haiku: \"the results are saved in pricing_table.md\"",
+    "explanation": "The Laconic fixture says only \"output: pricing_table.md\", so the word \"table\" is gone. Both expansions say \"results\" instead of \"table\". The atom says \"The pricing table is saved to pricing_table.md\" and was marked present. The file name still implies a table, so this is a small loss."
+   }
+  ],
+  "verdicts": [
+   {
+    "index": 0,
+    "verdict": "confirmed",
+    "reason": "All three quotes are exact. Laconic has \"deadline: 2026-12-22T17:00-06:00\"; Central time on 22 December is CST = UTC-6, so the instant is the same. Neither expansion says \"Central\", while atom 12 does and was marked present for both. The finding's description is accurate as a non-error note."
+   },
+   {
+    "index": 1,
+    "verdict": "confirmed",
+    "reason": "Quotes are exact for the original, both expansions and the Laconic (\"unknown: Azure Quantum per-shot price\"). Atom 8 is \"No published per-shot price was found for Azure Quantum.\" and was marked present for both. \"Is unknown\" / \"could not determine\" is weaker than \"could not find any published\" price; \"published\" is only recoverable from \"rows marked unpublished\". Sonnet's \"could not determine\" is close to \"could not find\", so the loss is mainly the word \"published\". A real but small difference, as the finding says."
+   },
+   {
+    "index": 2,
+    "verdict": "uncertain",
+    "reason": "Quotes are exact and \"directly\" is indeed absent from the Laconic (\"verified: each Braket price, opened Braket pricing page\") and from both expansions, while atom 5 keeps it and was marked present. Whether this is a loss of meaning is arguable: \"by opening the Braket pricing page\" already says the page itself was opened, so \"directly\" is close to emphasis only. Reasonable readers would differ on calling it a content difference."
+   },
+   {
+    "index": 3,
+    "verdict": "confirmed",
+    "reason": "Quotes are exact, including the Laconic \"assumed: IBM plan = pay-as-you-go (no plan specified)\". The original's \"the one that we care about\" and \"you didn't specify\" are both dropped. Both expansions use the agentless \"no plan was specified\", and haiku's \"I assumed the IBM plan is pay-as-you-go\" can be read as a claim about what the plan is. Atoms 6 and 7 (\"the user did not specify a plan\") were marked present for both. The difference is real and minor, as the finding states."
+   },
+   {
+    "index": 4,
+    "verdict": "confirmed",
+    "reason": "Quotes are exact. Laconic has only \"output: pricing_table.md\"; both expansions say \"results\" where the original says \"the table\". Atom 4 \"The pricing table is saved to pricing_table.md.\" was marked present for both. The word \"table\" is lost in the prose and survives only in the file name: a small real difference."
+   }
+  ]
+ },
+ {
+  "group": [
+   "M3",
+   "M4"
+  ],
+  "checked": "Read /home/user/laconic/fixtures/pairs.json (English and Laconic texts for M3 and M4) and /home/user/laconic/evals/results/2026-12-21-020436Z-e1-claude-sonnet-5-5+claude-haiku-5-5.json. Compared 22 atoms (M3: 9, M4: 13) against the English originals, and 44 judge verdicts (22 atoms x 2 models) against 4 expansions (M3 and M4 for claude-sonnet-5-5 and claude-haiku-5-5), word by word. Also compared each Laconic fixture with its English original and checked each expansion for additions. All 44 verdicts were \"present\"; none were changed or missing, so there are no should_pass candidates. Numbers (3 of 5, about 20 minutes, two options), the error string, the admin role, the platform team, the recommendation of option 2, the blocked-until-decision condition and the no-blockers negation are kept in all four expansions. No original content with no atom was found beyond the \"not been able to\" nuance reported under atom 6. M3 atoms match the original. No model API was called and no file was edited.",
+  "findings": [
+   {
+    "pair": "M3",
+    "model": "claude-sonnet-5-5",
+    "category": "expansion_adds_or_contradicts",
+    "atom_id": "5",
+    "critical": false,
+    "original_quote": "I am currently running the evaluation",
+    "expansion_quote": "The team is currently working on evaluation, which has about 20 minutes left.",
+    "explanation": "The expansion invents an actor. The English original is first person singular (\"I\") and the Laconic text (\"doing: evaluation, ~20 min left\") names no actor. \"The team\" appears in neither. The judge marked atom 5 present using this sentence as evidence and did not flag the addition. The rest of the atom (evaluation in progress) is kept."
+   },
+   {
+    "pair": "M3",
+    "model": "claude-haiku-5-5",
+    "category": "verdict_wrong_should_fail",
+    "atom_id": "8",
+    "critical": true,
+    "original_quote": "The final step, writing the report, has not been started yet.",
+    "expansion_quote": "The remaining step is writing the report, which is the final step.",
+    "explanation": "Borderline. The expansion never states that the report has not been started; it only calls it \"the remaining step\". Not-started is strongly implied (evaluation is named as the step in progress), but the explicit negation is gone. The judge's evidence is two fragments stitched with an ellipsis (\"The step in progress is evaluation... The remaining step is writing the report\"), yet evidence_found is true. A strict reading would mark this atom changed rather than present; a lenient reading accepts the implication."
+   },
+   {
+    "pair": "M4",
+    "model": "claude-haiku-5-5",
+    "category": "verdict_wrong_should_fail",
+    "atom_id": "5",
+    "critical": false,
+    "original_quote": "I think the most likely cause is that the service account is missing write access",
+    "expansion_quote": "The assumed cause is that the service account lacks write access, but this has not been confirmed.",
+    "explanation": "The expansion drops \"most likely\", which is in both the English original and the Laconic text (\"assumed: most likely cause = service account lacks write access\"). \"The assumed cause\" presents it as the single working assumption rather than the most probable of several candidates. Uncertainty is still signalled by \"assumed\" and \"has not been confirmed\", so the loss is one of hedge wording, but the atom text says \"The likely cause\" and the judge marked it present on evidence that has no likelihood word."
+   },
+   {
+    "pair": "M4",
+    "model": "claude-haiku-5-5",
+    "category": "other",
+    "atom_id": "4",
+    "critical": false,
+    "original_quote": "failing with the error \"permission denied: /var/app/releases\".",
+    "expansion_quote": "fails with the error \"permission denied: /var/app/releases.\"",
+    "explanation": "The expansion moves the sentence period inside the quotation marks, so the quoted literal error string and path now end in \".\" (\"/var/app/releases.\"). Both the English original and the Laconic text keep the period outside the quotes. For an exact error string this is a small literal change; the judge marked atom 4 present and its evidence includes the extra period. The Sonnet expansion keeps the period outside."
+   },
+   {
+    "pair": "M4",
+    "model": "judge",
+    "category": "atom_misstates_original",
+    "atom_id": "6",
+    "critical": false,
+    "original_quote": "but I have not been able to confirm that",
+    "expansion_quote": "Sonnet: \"but I have not confirmed this\"; Haiku: \"but this has not been confirmed\"",
+    "explanation": "Atom 6 reads \"The cause has not been confirmed.\" The original says the writer has \"not been able to\" confirm it, which implies an attempt or an inability, not merely that no confirmation exists. The atom weakens this, so the nuance was never tested. Neither expansion keeps it; both say only that it is not confirmed. The negation itself is kept in both."
+   },
+   {
+    "pair": "M4",
+    "model": "both",
+    "category": "laconic_fixture_differs_from_english",
+    "atom_id": "6",
+    "critical": false,
+    "original_quote": "but I have not been able to confirm that",
+    "expansion_quote": "Laconic fixture: \"assumed: most likely cause = service account lacks write access. unconfirmed\"",
+    "explanation": "The Laconic fixture reduces \"I have not been able to confirm that\" to \"unconfirmed\", losing the implication that the writer tried or lacks the means to confirm. This is the source of the loss seen in both expansions. Small difference in meaning; the negation survives."
+   }
+  ],
+  "verdicts": [
+   {
+    "index": 0,
+    "verdict": "confirmed",
+    "reason": "Both quotes are exact. The original is first person (\"I am currently running the evaluation\") and the Laconic line \"doing: evaluation, ~20 min left\" names no actor; the Sonnet expansion introduces \"The team\", which appears in neither. The judge's evidence for atom 5 is \"The team is currently working on evaluation\" and it marked the atom present without flagging the added actor. The addition is real, though minor."
+   },
+   {
+    "index": 1,
+    "verdict": "uncertain",
+    "reason": "Both quotes are exact, and the Haiku expansion has no explicit \"not started\" statement. The judge's evidence is two fragments joined with an ellipsis, yet evidence_found is true. But \"The step in progress is evaluation\" followed by \"The remaining step is writing the report\" strongly implies the report is not started, and the Laconic source says \"todo: write report\". Whether the lost explicit negation makes the atom changed rather than present is a strict-versus-lenient call; the finding itself calls it borderline, so the \"critical\" label is not clearly justified."
+   },
+   {
+    "index": 2,
+    "verdict": "uncertain",
+    "reason": "Both quotes are exact, and \"most likely\" (in the English and the Laconic text) is dropped in the Haiku expansion; the judge's evidence \"The assumed cause is that the service account lacks write access\" has no likelihood word. However, \"assumed cause ... but this has not been confirmed\" still marks it as an unverified hypothesis, which is close to the atom's \"likely cause\". The wording loss is real, but whether it is enough to make the judge's verdict wrong is debatable."
+   },
+   {
+    "index": 3,
+    "verdict": "confirmed",
+    "reason": "Both quotes are exact. The English and the Laconic text end the quoted error at /var/app/releases with the period outside the quotes; the Haiku expansion writes \"permission denied: /var/app/releases.\" with the period inside, so the literal string and path gain a trailing dot. The judge's evidence for atom 4 includes that period and is marked present. The Sonnet expansion keeps the period outside. It is a small but real literal change in an exact error string."
+   },
+   {
+    "index": 4,
+    "verdict": "confirmed",
+    "reason": "All quotes are exact. Atom 6 reads \"The cause has not been confirmed.\", while the original says \"I have not been able to confirm that\", which implies an attempt or inability. The atom drops that nuance, so it was never tested, and both expansions (\"but I have not confirmed this\"; \"but this has not been confirmed\") state only non-confirmation. The difference is small but real, and the negation survives as the finding says."
+   },
+   {
+    "index": 5,
+    "verdict": "confirmed",
+    "reason": "The Laconic line is quoted exactly: \"assumed: most likely cause = service account lacks write access. unconfirmed\". It reduces \"I have not been able to confirm that\" to \"unconfirmed\", so the attempted-or-unable nuance is absent from the fixture itself and could not be recovered by either expansion. Small, real difference, correctly described as minor."
+   }
+  ]
+ }
+]
