@@ -1,6 +1,6 @@
 # Evaluation protocol
 
-Laconic passes for a model when tests E1 to E4 all pass on that model. E1 has been run 3 times on 2026-12-21, on 3 Claude models. By the proposed bar `claude-opus-5-5` met it in its 1 run, `claude-sonnet-5-5` met it in 3 of 3 runs, and `claude-haiku-5-5` missed it in 2 of 3. These results are provisional: no person has checked the judgments, each run expands each fixture once, and the first run's judge did not test modal strength (see [the note on the 3 runs](results/2026-12-21-e1-three-runs.md)). E2 to E4 have not been run. The pass bars are proposals and have not been adopted.
+Laconic passes for a model when tests E1 to E4 all pass on that model. E1 has been run 4 times on 2026-12-21, on 3 Claude models. The first 3 runs expanded each fixture once. By the proposed bar `claude-opus-5-5` met it in its 1 run of those, `claude-sonnet-5-5` met it in 3 of 3, and `claude-haiku-5-5` missed it in 2 of 3. The 4th run expanded each fixture 5 times and used new atom lists. In that run `claude-haiku-5-5` met the bar, and `claude-opus-5-5` and `claude-sonnet-5-5` each missed it on 1 critical failure. The `claude-sonnet-5-5` failure came from an M3 fixture line that has since been fixed. These results are provisional. No person has checked the judgments, and the first run's judge did not test modal strength (see [the note on the first 3 runs](results/2026-12-21-e1-three-runs.md) and [the note on the 5-expansion run](results/2026-12-21-e1-five-expansions.md)). E2 to E4 have not been run. The pass bars are proposals and have not been adopted.
 
 | ID | Question | Method | Proposed pass bar |
 | --- | --- | --- | --- |
@@ -41,7 +41,7 @@ Before the plan is printed and before any API call, each list the run would use 
 
 ### fixtures/atoms.json
 
-`fixtures/atoms.json` holds curated atom lists for the fixtures of `fixtures/pairs.json`. A candidate in `fixtures/variants.json` uses the list of the fixture it is a variant of. A model wrote the lists and a model reviewed them. No person has reviewed them. Its `meta.atomsMadeFor` names the checksums of `pairs.json` and `variants.json`, so a run on either file with these lists can be a full result or a full candidate run. When either file changes, its checksum no longer matches and a run with these lists on it is `-partial` or `-candidates-partial` until the lists are checked and the checksums updated.
+`fixtures/atoms.json` holds curated atom lists for the fixtures of `fixtures/pairs.json`. A candidate in `fixtures/variants.json` uses the list of the fixture it is a variant of. A model wrote the lists and a model reviewed them. No person has reviewed them. Its `meta.atomsMadeFor` names the checksums of `pairs.json` and `variants.json`, so a run on either file with these lists can be a full result or a full candidate run. When either file changes, its checksum no longer matches and a run with these lists on it is `-partial` or `-candidates-partial` until the lists are checked and the checksums updated. The lists changed after the runs of 2026-12-21: the S1 atom "You are only allowed to read." went from may to none, and the M3 and P2 fixtures changed (see `meta.note` in the file). Results from before that change are not comparable with later ones.
 
 The `eval-e1` workflow has an input named `atoms` that defaults to `fixtures/atoms.json`. To have the judge write fresh lists, clear that input on GitHub, or leave out `--atoms` on your machine. The proposed end state is 1 atom list per fixture that a person has reviewed.
 
@@ -88,7 +88,7 @@ To run it on your machine, set `ANTHROPIC_API_KEY` in your shell first. To run i
 
 1. Add a repository secret named `ANTHROPIC_API_KEY` under Settings, Secrets and variables, Actions.
 2. Open the Actions tab, pick the `eval-e1` workflow, and click Run workflow.
-3. When the run ends, read the report on the run's summary page and download the `e1-results` artifact.
+3. When the run ends, read the report on the run's summary page. The result files are in the `e1-results` artifact and on the `e1-results` branch (see [Result files](#result-files)).
 
 A fork needs its own secret: GitHub does not share secrets with forks.
 
@@ -103,23 +103,29 @@ Each run writes a report and a JSON file with every expansion and judgment. Both
 
 When a name is taken, for example by a run that ended in the same second, both files get the next free counter, `-2`, `-3`, and so on, so the report and the JSON file always share a name. On your machine the files go to `evals/results/`, or to the directory given with `--out`. The harness creates the directory when it is missing. The workflow writes each run to `evals/results/run-<run id>/`, and the `e1-results` artifact holds that directory only.
 
+The workflow also commits that directory to the `e1-results` branch, under `runs/<run id>/`, in a step that runs after the harness whether it passed or failed, as long as the directory holds files. The branch shares no history with `main`. The first run creates it, and each later run adds 1 commit. The step pushes with the workflow's GitHub token and retries up to 5 times, with a fetch and a rebase between tries, when another run pushed first. It never gets the API key. To read the results on your machine:
+
+```
+git fetch origin e1-results
+git show origin/e1-results:runs/<run id>/<file name>
+```
+
+`git worktree add ../e1-results origin/e1-results` checks out the whole branch next to your clone.
+
 ### Candidate fixtures
 
-`fixtures/variants.json` holds 7 fixtures that test a possible fix before it becomes a rule. Each one copies the English of a fixture in `fixtures/pairs.json`. A candidate changes its Laconic, and a control leaves it unchanged. They are not part of the E1 set, the token counts, or the pass bar.
+`fixtures/variants.json` holds 2 fixtures that test a possible fix before it becomes a rule. Each one copies the English of fixture M3 in `fixtures/pairs.json`. The candidate changes its Laconic, and the control leaves it unchanged. They are not part of the E1 set, the token counts, or the pass bar.
 
 | Fixture | Changes | Tests |
 | --- | --- | --- |
 | M3-0 | none | Control for M3-a. |
 | M3-a | `doing: evaluation, ...` becomes `doing: I run evaluation, ...` | Whether naming the actor stops a reader from adding one. `claude-sonnet-5-5` wrote "The team" in 3 of 3 runs. 1 change. |
-| M4-0 | none | Control for M4-a. |
-| M4-a | `ask: choose option 1 or 2; ...` becomes `ask: you choose option 1 or 2; ...` | Whether naming who chooses stops a reader from reversing it. `claude-haiku-5-5` wrote "I need to choose" in 2 of 3 runs. 1 change. |
-| M5-0 | none | Control for M5-a and M5-b. |
-| M5-a | `handoff: my part finished` becomes `handoff: my part finished. task is now yours` | Whether stating the handoff in the value, after the reason, stops a reader from dropping it. `claude-haiku-5-5` dropped it in 3 of 3 runs. 1 change. |
-| M5-b | `handoff: my part finished` becomes `handoff: task is now yours. why: my part finished` | The same question with 2 changes: the handoff is stated, and the reason moves to a why clause. Compared with M5-a, it shows whether the order matters. |
 
 A candidate is compared with its control from the same run, under the same instruction, judge, atom list, and number of expansions.
 
-None of the 7 has been run. If a candidate removes the failure, the proposal for M5 is a spec rule that a message whose meaning depends on its type states the type in the value too. M3-a adds "I" and M4-a adds "you", and SPEC.md section 3.1 drops first-person and second-person subjects. Adopting either one needs an exception to section 3.1, written as a rule that says when a status line keeps its actor (M3) and when an `ask:` line names who must act (M4).
+The candidates were run on 2026-12-21 with 5 expansions per model (see [the note on that run](results/2026-12-21-e1-five-expansions.md)). M3-a cut the actor losses from 15 of 15 expansions to 3 of 15, and it lost the "not started" atom in 8 of 15 expansions, against 4 of 15 for M3-0. It is held as a candidate for a later retest and has not been adopted. Adopting it needs an exception to SPEC.md section 3.1, written as a rule that says when a status line keeps its actor. Both M3 variants now carry the fixed M3 line `todo: write report (final step, not started)`.
+
+The same run tested candidates for M4 (M4-0 and M4-a, which named who chooses) and M5 (M5-0, M5-a, and M5-b, which stated the handoff in the value). The losses they targeted did not occur in 15 expansions of either control, so they were removed. Git history keeps them. M4 and M5 stay in the E1 set.
 
 ### The human check
 

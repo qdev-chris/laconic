@@ -1,11 +1,11 @@
 {
   "meta": {
-    "checksum": "4ca28c93d338edbfd943b170fc0838cc78c700237b29771526b126db6f5c2b91",
+    "checksum": "88b53b924bad74af7bc9695bdd9b966ef1a6966ac723fc30b0a998fc2ca29afc",
     "atomsMadeFor": [
-      "4ca28c93d338edbfd943b170fc0838cc78c700237b29771526b126db6f5c2b91",
-      "de976059a7bad55f2b0b8482b01f8b7afc306f19c00aa6aed90cc318119f2f0d"
+      "88b53b924bad74af7bc9695bdd9b966ef1a6966ac723fc30b0a998fc2ca29afc",
+      "50c298403493f3f0526c8bd2081e960b979d3c9d4d7ce384e2602027f3b954b9"
     ],
-    "note": "Atom lists for E1, for use with --atoms. The lists were drafted from the judge lists of the E1 run of 2026-12-21 at 03:11:53Z and corrected by a model review against the English of each pair and the rules of ATOMS_SYSTEM in tools/eval-e1.js. They have not had a human review. Candidates in fixtures/variants.json use the list of the pair named in their variant_of."
+    "note": "Atom lists for E1, for use with --atoms. The lists were drafted from the judge lists of the E1 run of 2026-12-21 at 03:11:53Z and corrected by a model review against the English of each pair and the rules of ATOMS_SYSTEM in tools/eval-e1.js. They have not had a human review. Candidates in fixtures/variants.json use the list of the pair named in their variant_of. On 2026-12-21, after the 5-expansion runs, the M3 Laconic line became \"todo: write report (final step, not started)\", the P2 Laconic line \"must: include 3 main risks\" became \"include 3 main risks\", and the S1 atom \"You are only allowed to read.\" changed from modal may to none. The checksums above are of the fixture files after those changes."
   },
   "atomsByPair": {
     "P1": [
@@ -135,7 +135,7 @@
       },
       {
         "kind": "negation",
-        "modal": "may",
+        "modal": "none",
         "text": "You are only allowed to read.",
         "quote": "You are only allowed to read."
       }

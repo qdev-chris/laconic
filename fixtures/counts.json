@@ -21,15 +21,15 @@
     "P2": {
       "o200k_base": {
         "english": 27,
-        "laconic": 24
+        "laconic": 22
       },
       "cl100k_base": {
         "english": 27,
-        "laconic": 24
+        "laconic": 22
       },
       "anthropic_legacy": {
         "english": 26,
-        "laconic": 21
+        "laconic": 19
       }
     },
     "S1": {
@@ -105,15 +105,15 @@
     "M3": {
       "o200k_base": {
         "english": 76,
-        "laconic": 42
+        "laconic": 45
       },
       "cl100k_base": {
         "english": 76,
-        "laconic": 42
+        "laconic": 45
       },
       "anthropic_legacy": {
         "english": 74,
-        "laconic": 41
+        "laconic": 44
       }
     },
     "M4": {
@@ -148,15 +148,15 @@
   "totals": {
     "o200k_base": {
       "english": 1027,
-      "laconic": 699
+      "laconic": 700
     },
     "cl100k_base": {
       "english": 1034,
-      "laconic": 699
+      "laconic": 700
     },
     "anthropic_legacy": {
       "english": 1054,
-      "laconic": 711
+      "laconic": 712
     }
   }
 }

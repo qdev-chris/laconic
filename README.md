@@ -64,17 +64,17 @@ Fixture M3, a status update, in English (76 tokens on o200k_base):
 Just a quick update on where things stand. I have completed 3 of the 5 steps. The data has been downloaded and cleaned, and the first model has been trained. I am currently running the evaluation, which I expect will take about 20 more minutes. The final step, writing the report, has not been started yet. There are no blockers at the moment.
 ```
 
-In Laconic (42 tokens):
+In Laconic (45 tokens):
 
 ```
 status: 3 of 5 steps done
 done: download data, clean data, train first model
 doing: evaluation, ~20 min left
-todo: write report (final step)
+todo: write report (final step, not started)
 blocked: none
 ```
 
-Both versions use only ordinary English words, normal punctuation, numerals, and the allowlisted symbols, so Laconic is designed to be read without a decoder. Three provisional E1 runs on 3 Claude models are the only evidence so far (see [Evaluation](#evaluation)).
+Both versions use only ordinary English words, normal punctuation, numerals, and the allowlisted symbols, so Laconic is designed to be read without a decoder. Four provisional E1 runs on 3 Claude models are the only evidence so far (see [Evaluation](#evaluation)).
 
 ## Measured token savings
 
@@ -82,9 +82,9 @@ Both versions use only ordinary English words, normal punctuation, numerals, and
 
 | Tokenizer | English | Laconic | Saved |
 | --- | --- | --- | --- |
-| o200k_base | 1,027 | 699 | 31.9% |
-| cl100k_base | 1,034 | 699 | 32.4% |
-| Anthropic legacy | 1,054 | 711 | 32.5% |
+| o200k_base | 1,027 | 700 | 31.8% |
+| cl100k_base | 1,034 | 700 | 32.3% |
+| Anthropic legacy | 1,054 | 712 | 32.4% |
 
 o200k_base and cl100k_base are OpenAI encodings, counted here with the `gpt-tokenizer` package. The Anthropic legacy count comes from `@anthropic-ai/tokenizer`.
 
@@ -93,17 +93,17 @@ Per pair on o200k_base:
 | ID | Type | Name | English | Laconic | Saved |
 | --- | --- | --- | --- | --- | --- |
 | P1 | Human prompt | Essay request | 8 | 2 | 75.0% |
-| P2 | Human prompt | Summary request | 27 | 24 | 11.1% |
+| P2 | Human prompt | Summary request | 27 | 22 | 18.5% |
 | S1 | System prompt | Research agent rules | 169 | 118 | 30.2% |
 | S2 | System prompt | Approval and audit rules | 161 | 104 | 35.4% |
 | T1 | Tool description | Knowledge base search | 91 | 66 | 27.5% |
 | M1 | Agent message | Task assignment | 111 | 83 | 25.2% |
 | M2 | Agent message | Result report | 131 | 88 | 32.8% |
-| M3 | Agent message | Status update | 76 | 42 | 44.7% |
+| M3 | Agent message | Status update | 76 | 45 | 40.8% |
 | M4 | Agent message | Blocker and decision request | 121 | 78 | 35.5% |
 | M5 | Agent message | Handoff | 132 | 94 | 28.8% |
 
-P1 is an outlier at 75.0% because its English is only 8 tokens. Across the other 9 pairs, savings ranged from 11.1% on a 1-sentence summary request to 44.7% on a chatty status update. Standing text (system prompts and the tool description) saved 31.6%, and agent messages saved 32.6%.
+P1 is an outlier at 75.0% because its English is only 8 tokens. Across the other 9 pairs, savings ranged from 18.5% on a 1-sentence summary request to 40.8% on a chatty status update. Standing text (system prompts and the tool description) saved 31.6%, and agent messages saved 32.0%.
 
 Read these numbers with 3 cautions:
 
@@ -121,7 +121,7 @@ Token price depends on where the token sits. [docs/background.md](docs/backgroun
 2. **A cached system prompt is cheap to re-read.** Compressing it saves little money, though it frees context. An agent whose calls are further apart than the prompt cache lifetime (5 minutes by default on the Claude API) pays full input price on every call, so prompt compression matters more for that agent.
 3. **Tool calls and code cannot be compressed.** Laconic covers prose only, so the saving scales with the share of an agent's output that is prose.
 
-The worked example in the background doc assumes a token mix for 1 million agent turns at Claude Sonnet 5.5 prices. It also assumes that the fixture rates, counted on o200k_base from hand-written pairs, carry over to agent-written text, and that receivers do not write more in response. Under those assumptions the saving is $811 of $6,000 (about 14%) with a cached system prompt and $3,213 of $13,600 (about 24%) with an uncached one. Run the numbers on your own traffic.
+The worked example in the background doc assumes a token mix for 1 million agent turns at Claude Sonnet 5.5 prices. It also assumes that the fixture rates, counted on o200k_base from hand-written pairs, carry over to agent-written text, and that receivers do not write more in response. Under those assumptions the saving is $798 of $6,000 (about 13%) with a cached system prompt and $3,200 of $13,600 (about 24%) with an uncached one. Run the numbers on your own traffic.
 
 ## Quick start
 
@@ -170,7 +170,7 @@ node tools/count.js --words # whole words vs abbreviations, and the writer card 
 2. **No legend.** Every token is an ordinary English word or an allowlisted symbol, so a reader needs no decoder block.
 3. **Whole words.** Invented abbreviations cost as many tokens as the words they replace, or more.
 4. **Output first.** Output tokens cost more than input tokens on current models, so rules for what agents write come first.
-5. **Light compression.** The target is a 25% to 40% token cut. Past that point a writer is deleting content. The target applies across a set of texts, and a single wordy message can save more (M3 saves 44.7%).
+5. **Light compression.** The target is a 25% to 40% token cut. Past that point a writer is deleting content. The target applies across a set of texts, and a single wordy message can save more (M3 saves 40.8%).
 6. **English is always valid.** A full English sentence is always allowed, and required when a Laconic line could be read 2 ways.
 7. **Uncertainty is content.** Laconic drops filler hedges, so a writer who is unsure says so with a tag: `verified`, `assumed`, or `unknown`.
 
@@ -295,7 +295,7 @@ The `--words` table illustrates the whole-words principle on 11 word pairs chose
 
 ## Evaluation
 
-Laconic passes for a model when 4 tests pass on that model. E1 has been run 3 times on 2026-12-21, on 3 Claude models. By the proposed bar `claude-opus-5-5` met it in its 1 run, `claude-sonnet-5-5` met it in 3 of 3 runs, and `claude-haiku-5-5` missed it in 2 of 3. These results are provisional: no person has checked the judgments, each run expands each fixture once, and the first run's judge did not test modal strength (see [the note on the 3 runs](evals/results/2026-12-21-e1-three-runs.md)). E2 to E4 have not been run. The pass bars are proposals that have not been adopted.
+Laconic passes for a model when 4 tests pass on that model. E1 has been run 4 times on 2026-12-21, on 3 Claude models. The first 3 runs expanded each fixture once. By the proposed bar `claude-opus-5-5` met it in its 1 run of those, `claude-sonnet-5-5` met it in 3 of 3, and `claude-haiku-5-5` missed it in 2 of 3. The 4th run expanded each fixture 5 times and used new atom lists. In that run `claude-haiku-5-5` met the bar, and `claude-opus-5-5` and `claude-sonnet-5-5` each missed it on 1 critical failure. The `claude-sonnet-5-5` failure came from an M3 fixture line that has since been fixed. These results are provisional. No person has checked the judgments, and the first run's judge did not test modal strength (see [the note on the first 3 runs](evals/results/2026-12-21-e1-three-runs.md) and [the note on the 5-expansion run](evals/results/2026-12-21-e1-five-expansions.md)). E2 to E4 have not been run. The pass bars are proposals that have not been adopted.
 
 | ID | Question | Proposed pass bar |
 | --- | --- | --- |
@@ -324,11 +324,11 @@ A writing style for text that AI agents read: system prompts, tool descriptions,
 
 ### How many tokens does Laconic save?
 
-31.9% on o200k_base across this repo's 10 test pairs, from 1,027 tokens to 699. The design target is a 25% to 40% cut. Your prompts may save less, because the test pairs were written by the spec's author.
+31.8% on o200k_base across this repo's 10 test pairs, from 1,027 tokens to 700. The design target is a 25% to 40% cut. Your prompts may save less, because the test pairs were written by the spec's author.
 
 ### Does Laconic work with Claude, GPT, and other LLMs?
 
-Laconic is plain English with a short list of common symbols, and it is designed so that a model that has never seen the spec can read it. That design claim has 1 provisional test behind it. E1 has been run 3 times on 2026-12-21, on 3 Claude models. By the proposed bar `claude-opus-5-5` met it in its 1 run, `claude-sonnet-5-5` met it in 3 of 3 runs, and `claude-haiku-5-5` missed it in 2 of 3. These results are provisional: no person has checked the judgments, each run expands each fixture once, and the first run's judge did not test modal strength (see [the note on the 3 runs](evals/results/2026-12-21-e1-three-runs.md)). E2 to E4 have not been run. Run tests E1 to E4 on your model before you rely on it.
+Laconic is plain English with a short list of common symbols, and it is designed so that a model that has never seen the spec can read it. That design claim has 1 provisional test behind it. E1 has been run 4 times on 2026-12-21, on 3 Claude models. The first 3 runs expanded each fixture once. By the proposed bar `claude-opus-5-5` met it in its 1 run of those, `claude-sonnet-5-5` met it in 3 of 3, and `claude-haiku-5-5` missed it in 2 of 3. The 4th run expanded each fixture 5 times and used new atom lists. In that run `claude-haiku-5-5` met the bar, and `claude-opus-5-5` and `claude-sonnet-5-5` each missed it on 1 critical failure. The `claude-sonnet-5-5` failure came from an M3 fixture line that has since been fixed. These results are provisional. No person has checked the judgments, and the first run's judge did not test modal strength (see [the note on the first 3 runs](evals/results/2026-12-21-e1-three-runs.md) and [the note on the 5-expansion run](evals/results/2026-12-21-e1-five-expansions.md)). E2 to E4 have not been run. Run tests E1 to E4 on your model before you rely on it.
 
 ### Does a model need training or a decoder prompt to read Laconic?
 
@@ -352,7 +352,7 @@ No. The package is private and the tools run from a clone of this repo.
 
 ## Limitations
 
-- Only E1 has been run, 3 times and provisionally, so the effect on agent task success is unknown.
+- Only E1 has been run, 4 times and provisionally, so the effect on agent task success is unknown.
 - Token counts do not come from a current Claude tokenizer.
 - All 10 fixtures were written by the spec's author, which biases them toward text Laconic handles well.
 - Losslessness of the fixtures has been checked only informally.
@@ -369,7 +369,7 @@ No. The package is private and the tools run from a clone of this repo.
 | `cards/writer-card.md` | The block agents carry in their system prompt |
 | `fixtures/pairs.json` | English and Laconic pairs |
 | `fixtures/counts.json` | Token counts for every pair, checked in CI |
-| `fixtures/variants.json` | 7 candidate fixtures: 4 that each test a possible fix for M3, M4, or M5, and 3 unchanged controls; not part of the E1 set or the counts |
+| `fixtures/variants.json` | 2 candidate fixtures: M3-a, which tests a possible fix for M3, and its unchanged control M3-0; not part of the E1 set or the counts |
 | `fixtures/atoms.json` | Curated atom lists for `tools/eval-e1.js --atoms`, reviewed by a model and by no person |
 | `fixtures/abbreviations.json` | Words, abbreviations, and the abbreviated M1 message that `node tools/count.js --words` compares |
 | `fixtures/SHA256SUMS` | Checksums of every fixture file |

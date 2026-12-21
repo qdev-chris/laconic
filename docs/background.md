@@ -23,17 +23,17 @@ USD per million tokens, from the [Claude pricing page](https://platform.claude.c
 
 ### Worked example
 
-1 million agent turns on Claude Sonnet 5.5. The token mix per turn is an assumption for illustration. The savings rates are measured on the fixtures: 31.6% for standing text (S1, S2, T1) and 32.6% for messages (M1 to M5).
+1 million agent turns on Claude Sonnet 5.5. The token mix per turn is an assumption for illustration. The savings rates are measured on the fixtures: 31.6% for standing text (S1, S2, T1) and 32.0% for messages (M1 to M5).
 
 | Token class per turn | Baseline | Saved with Laconic |
 | --- | --- | --- |
 | Standing prompt, 4,000 tokens, cache read | $400 | $126 |
-| Incoming agent message, 300 tokens, fresh input | $600 | $196 |
-| Outgoing prose to agents, 150 tokens, output | $1,500 | $489 |
+| Incoming agent message, 300 tokens, fresh input | $600 | $192 |
+| Outgoing prose to agents, 150 tokens, output | $1,500 | $480 |
 | Tool calls and code, 350 tokens, output | $3,500 | $0 |
-| Total | $6,000 | $811 (14%) |
+| Total | $6,000 | $798 (13%) |
 
-With the standing prompt uncached, its row is $8,000 with $2,528 saved, and the total saving is $3,213 of $13,600 (23.6%).
+With the standing prompt uncached, its row is $8,000 with $2,528 saved, and the total saving is $3,200 of $13,600 (23.5%).
 
 ## Prior art
 
@@ -56,7 +56,7 @@ The 3 preprints were read at abstract level. Their numbers are the authors' own.
 
 | Gap | What closes it |
 | --- | --- |
-| Only E1 has been run, 3 times, on 3 Claude models, and no person has checked its judgments. | Model API access and an agent's own eval set. |
+| Only E1 has been run, 4 times, on 3 Claude models, and no person has checked its judgments. | Model API access and an agent's own eval set. |
 | Token counts do not come from a current Claude tokenizer. | The Claude API token-counting endpoint, per model. |
 | All 10 fixtures were written by the spec's author, which biases them toward text Laconic handles well. | Real system prompts and message logs. |
 | Losslessness of the fixtures is author-checked only. | E1, run by a model and a human who did not write the pairs. |

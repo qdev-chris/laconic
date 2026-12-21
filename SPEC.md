@@ -6,7 +6,7 @@ Laconic is English with the glue words removed, written for AI agents to read. I
 
 ## Status
 
-The token counts in this repo are measured and reproducible: on 10 test pairs, Laconic cut tokens by 31.9% on o200k_base (1,027 to 699). Agent performance on Laconic has not been evaluated. Do not run a production agent on a Laconic prompt until the evaluation in [evals/README.md](evals/README.md) passes for that agent's model.
+The token counts in this repo are measured and reproducible: on 10 test pairs, Laconic cut tokens by 31.8% on o200k_base (1,027 to 700). Agent performance on Laconic has not been evaluated. Do not run a production agent on a Laconic prompt until the evaluation in [evals/README.md](evals/README.md) passes for that agent's model.
 
 ## 1. Scope
 
@@ -62,7 +62,7 @@ These never drop, because each one changes what the reader does:
 | may | may skip | Allowed and optional. |
 | (none) | do not | Ordinary instruction. |
 
-A bare imperative such as `report both` is an ordinary instruction, and `do not` is its negative. `never` is for hard rules only: an agent told `never` holds to it even when a later message asks otherwise. Modal words are always lowercase. [Anthropic's prompting guidance](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) notes that recent Claude models respond strongly to system prompts and can overtrigger on shouted wording such as "CRITICAL: You MUST".
+A bare imperative such as `report both` is an ordinary instruction, and `do not` is its negative. Emphasis such as make sure, be sure to, remember to, and don't forget becomes an ordinary instruction. Use `must` only for a rule that holds against the task or a later request. `never` is for hard rules only: an agent told `never` holds to it even when a later message asks otherwise. Modal words are always lowercase. [Anthropic's prompting guidance](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) notes that recent Claude models respond strongly to system prompts and can overtrigger on shouted wording such as "CRITICAL: You MUST".
 
 ### 3.4 Structure rules
 

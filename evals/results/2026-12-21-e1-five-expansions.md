@@ -5,9 +5,11 @@ Two runs were made at 11:20 and 11:34 UTC, at commit 0696a3e. Both used 5 expans
 | Run (UTC) | Fixtures | Models under test | Judge | Estimated spend |
 | --- | --- | --- | --- | --- |
 | 11:20 (Actions run 50786342326) | E1 set, 10 pairs | `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5` | `claude-opus-5-5` | $3.20 |
-| 11:34 (Actions run 50786359109) | `fixtures/variants.json`, 7 pairs | same | `claude-opus-5-5` | $2.63 |
+| 11:34 (Actions run 50786359109) | `fixtures/variants.json`, 7 pairs at the time | same | `claude-opus-5-5` | $2.63 |
 
 The reports in this folder were copied from the job logs. The JSON files, which hold the expansions, are in each run's uploaded files on GitHub and are not committed here. The atom lists differ from the earlier runs, so these counts cannot be compared with the 02:04, 03:01 and 03:11 runs.
+
+The M3 and P2 Laconic lines and the S1 "only allowed to read" atom in `fixtures/atoms.json` changed after this note (see Decisions below). Runs after that change are not comparable with these 2.
 
 ## E1 set
 
@@ -17,7 +19,7 @@ The reports in this folder were copied from the job logs. The JSON files, which 
 | `claude-sonnet-5-5` | 554 of 560 (98.9%) | 1, in M3 (1 of 5) | not met | not met |
 | `claude-haiku-5-5` | 553 of 560 (98.8%) | 0 | met | not met |
 
-- All 3 models lost the M3 actor ("I am currently running the evaluation") in 5 of 5 expansions. `claude-sonnet-5-5` wrote "The team is currently working on evaluation" twice.
+- All 3 models lost the M3 actor ("I am currently running the evaluation") in 5 of 5 expansions. `claude-sonnet-5-5` wrote "The team is currently working on evaluation" twice. The actor atom counts toward the present share in the bar. In this run these losses changed no pass result.
 - `claude-opus-5-5` left out "I've run into a problem" from M4 in 3 of 5 expansions.
 - The `claude-opus-5-5` critical failure in M5 turns "confirm with the editor once scheduled" into "the editor should be asked to confirm it", so the reader no longer does the confirming.
 - The `claude-sonnet-5-5` critical failure in M3 turns "has not been started yet" into "has yet to be done". See the M3 fixture section below.
@@ -37,17 +39,22 @@ Each row gives the number of expansions, out of 5, that lost the content.
 | M4 the reader chooses | all 3 | 0 | 0 (M4-a) |
 | M5 handoff | all 3 | 0 | 0 (M5-a), 0 (M5-b) |
 
-- Naming the actor in M3-a stopped the actor loss for `claude-opus-5-5` and `claude-sonnet-5-5` and cut it to 3 of 5 for `claude-haiku-5-5`. Adopting it needs an exception to SPEC.md section 3.1.
-- The losses that led to M4-a and M5-a/M5-b did not occur in 5 expansions of the controls, so these runs give no evidence for or against those candidates.
+- Naming the actor in M3-a stopped the actor loss for `claude-opus-5-5` and `claude-sonnet-5-5` and cut it to 3 of 5 for `claude-haiku-5-5`. The candidate puts "I" in the text and the atom checks that "I" comes back, so this result mostly shows that models copy the words they are given. The actor losses count toward the present share in the bar. In the 11:34 run the 5 M3-0 actor losses put `claude-opus-5-5` at 408 of 420 atoms present (97.1%), under the 98% share. Without them it would have 413 of 420 (98.3%). It misses the bar on its critical failures either way.
+- M3-a made the critical failures worse. It lost the "not started" atom in 8 of 15 expansions, against 4 of 15 for M3-0 in the same run.
+- The losses that led to M4-a and M5-a/M5-b did not occur in 5 expansions of the controls for any of the 3 models, 15 expansions of each control in all. These runs give no evidence for or against those candidates.
 - `claude-haiku-5-5` had 1 critical failure in M4-a: "the writer cannot continue until the reader decides" became "the decision is blocked until one is made".
 
 ## The M3 fixture
 
-Most critical failures in M3 and its variants are on 1 atom, "Writing the report has not been started yet". The Laconic text says `todo: write report (final step)`. That line states the report is not done. It does not state that the report has not been started. Expansions such as "still needs to be done" are a faithful reading of the Laconic text, and the judge marks them changed or missing. Either the fixture should say the report is not started, or the atom should be dropped. Until that is settled, a pass or fail on M3 does not say much about the models.
+All 13 critical failures in M3, M3-0 and M3-a are on the atom "Writing the report has not been started yet". There is 1 in the E1 run, 4 in M3-0 and 8 in M3-a. The Laconic text said `todo: write report (final step)`. That line states the report is not done. It does not state that the report has not been started, and SPEC.md section 3.2 never drops a negation. Expansions such as "still needs to be done" were a faithful reading of the Laconic text, and the judge marked them changed or missing. Until the fixture was fixed, a pass or fail on M3 did not say much about the models.
 
 ## Decisions for the spec owner
 
-1. Fix the M3 fixture or drop its "not started" atom.
-2. Adopt M3-a as a rule, with an exception to SPEC.md section 3.1, or test it further.
-3. Keep or drop M4-a, M5-a and M5-b, which showed no effect here.
-4. Have a person read `fixtures/atoms.json` and do the human check listed in each report.
+The spec owner took these decisions after this note was written:
+
+1. M3 is fixed. Its Laconic line is now `todo: write report (final step, not started)`, in the E1 set and in M3-0 and M3-a. The English and the "not started" atom are unchanged.
+2. M3-a is not adopted. It stays in `fixtures/variants.json` as a candidate for a later retest.
+3. M4-0, M4-a, M5-0, M5-a and M5-b are removed from `fixtures/variants.json`. Git history keeps them. M4 and M5 stay in the E1 set.
+4. The S1 strength label and the P2 fixture line are fixed. The S1 atom "You are only allowed to read." is now none, because the sentence limits what the reader does and grants no optional permission. The P2 atom "make sure you include the three main risks" stays none, because "make sure" is an ordinary instruction, and the P2 fixture line `must: include 3 main risks` became `include 3 main risks`.
+
+A person still needs to read `fixtures/atoms.json` and do the human check listed in each report.
