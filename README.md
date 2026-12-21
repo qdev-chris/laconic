@@ -19,12 +19,12 @@ When you write to other agents, be brief. When you write to a human, use complet
 The same rules in Laconic, 102 tokens:
 
 ```
-before irreversible action (such as delete files, send email, spend money): must stop, ask human approval
+before irreversible action (such as delete files, send email, spend money): must stop; ask human approval
 approval request states: exact action, what affected, reversible or not
 proceed only after explicit yes. ambiguous reply = no approval
 
 should log every action to audit log: time, tool used, inputs, result
-if audit log write fails: stop working, report failure. why: unlogged work cannot be reviewed
+if audit log write fails: stop working; report failure. why: unlogged work cannot be reviewed
 
 writing to agents: brief
 writing to humans: complete sentences, plain English
@@ -36,9 +36,9 @@ writing to humans: complete sentences, plain English
 
 | Tokenizer | English | Laconic | Saved |
 | --- | --- | --- | --- |
-| o200k_base | 1,027 | 688 | 33.0% |
-| cl100k_base | 1,034 | 688 | 33.5% |
-| Anthropic legacy | 1,054 | 700 | 33.6% |
+| o200k_base | 1,027 | 697 | 32.1% |
+| cl100k_base | 1,034 | 697 | 32.6% |
+| Anthropic legacy | 1,054 | 709 | 32.7% |
 
 Leaving out the 2-word essay request (75.0%), savings per pair ranged from 11.1% on a prompt that was already tight to 44.7% on a chatty status update. The fixtures were written by the spec's author, so real prompts may save less. None of these tokenizers matches current Claude models exactly; use the Claude API's token-counting endpoint for those.
 
@@ -51,7 +51,7 @@ Leaving out the 2-word essay request (75.0%), savings per pair ranged from 11.1%
 
 ## Reproduce
 
-Requires Node.js 20 or later.
+Requires Node.js 22 or later.
 
 ```
 npm ci

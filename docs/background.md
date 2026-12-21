@@ -23,17 +23,17 @@ USD per million tokens, from the [Claude pricing page](https://platform.claude.c
 
 ### Worked example
 
-1 million agent turns on Claude Sonnet 5.5. The token mix per turn is an assumption for illustration. The savings rates are measured on the fixtures: 32.8% for standing text (S1, S2, T1) and 33.6% for messages (M1 to M5).
+1 million agent turns on Claude Sonnet 5.5. The token mix per turn is an assumption for illustration. The savings rates are measured on the fixtures: 32.1% for standing text (S1, S2, T1) and 32.6% for messages (M1 to M5).
 
 | Token class per turn | Baseline | Saved with Laconic |
 | --- | --- | --- |
-| Standing prompt, 4,000 tokens, cache read | $400 | $131 |
-| Incoming agent message, 300 tokens, fresh input | $600 | $202 |
-| Outgoing prose to agents, 150 tokens, output | $1,500 | $504 |
+| Standing prompt, 4,000 tokens, cache read | $400 | $128 |
+| Incoming agent message, 300 tokens, fresh input | $600 | $196 |
+| Outgoing prose to agents, 150 tokens, output | $1,500 | $489 |
 | Tool calls and code, 350 tokens, output | $3,500 | $0 |
-| Total | $6,000 | $837 (14%) |
+| Total | $6,000 | $813 (14%) |
 
-With the standing prompt uncached, its row is $8,000 with $2,622 saved, and the total saving is $3,328 of $13,600 (24.5%).
+With the standing prompt uncached, its row is $8,000 with $2,568 saved, and the total saving is $3,253 of $13,600 (23.9%).
 
 ## Prior art
 
@@ -63,19 +63,22 @@ The 3 preprints were read at abstract level. Their numbers are the authors' own.
 | 3 sources are preprints read at abstract level, and Mantel Group published no quality scores. | Reading the full papers before citing them publicly. |
 | GitHub's SHA-256 preview is confirmed only through secondary coverage. | Checking the new-repository screen on GitHub. |
 
-## Open questions in the 0.1.0 rules
+## Decisions after the first review
 
-A review of the draft found 5 places where the fixtures and the rules disagree, or where a rule cannot be followed as written. The fixtures and rules are unchanged. Each one needs a decision from the spec owner, and a fixture change needs new token counts and checksums.
+A review of the first draft found places where the fixtures and the rules disagreed, and an informal round-trip read of the fixtures found 5 content changes. The spec owner decided each one on 2026-12-21.
 
-| Question | Where it shows | Options |
+| Finding | Decision | Change |
 | --- | --- | --- |
-| The modal ladder has no plain negative. `never` is defined as a hard rule, but the fixtures use it for an ordinary "do not". | M5 `never: change subject line`, M1 `never estimate`, S1 `never contact anyone`. Only S1's "must never state a number" is a hard rule in the English. | Add a plain negative to the ladder and reword the fixtures, or state that every prohibition is a hard rule. |
-| G5 says `;` joins the parts of 1 instruction, but S2 joins them with commas. | S2 `must stop, ask human approval` and `stop working, report failure`. S1 and M4 use `;`. | Change the 2 commas in S2 to `;`, which leaves every token count as it is, or allow commas between short actions. |
-| G3 says a condition leads its line, but several lines end with one. | The G1 example `never state number unless opened its source page`; T1 `... when question about internal projects`; M5 `... once scheduled`. | Narrow G3 to `if` conditions written as `if X: Y`, or reword those lines. |
-| G8 says to repeat the exact noun, but the fixtures shorten names after first use. | S1 `planner agent`, then `planner`. M2 `AWS Braket`, then `Braket`; `Azure Quantum`, then `Azure`. | Allow a shorter form of the same name, or lengthen the fixtures. |
-| The writer card does not name the 5 message types or their field order, so an agent that carries only the card cannot follow A1. | `cards/writer-card.md` lists 14 keys. Section 4 of the spec uses 14 more, such as `result`, `status`, `ask`, `handoff`, `options`, and `recommend`. | Add the types to the card and recount it, or scope A1 to writers that have the spec. |
+| The modal ladder had no plain negative, so fixtures wrote an ordinary "do not" as `never`, a hard rule. | Add `do not` as the ordinary negative. | Ladder in section 3.3; S1, M1, and M5. S1's "must never state a number" stays `never`. |
+| G5 says `;` joins the parts of 1 instruction, and S2 joined them with commas. | Follow G5. | S2 now reads `must stop; ask human approval` and `stop working; report failure`. |
+| G3 said a condition leads its line, and several lines ended with one. | Narrow G3 to `if` conditions. | G3 text. No fixture changed. |
+| G8 said to repeat the exact noun, and fixtures shortened names after first use. | Allow a shorter form of the same name. | G8 text. No fixture changed. |
+| The writer card did not name the 5 message types. | Add them to the card. | 1 new line in the card. The field order stays in the spec only (see A1). |
+| S1 dropped "always" from "should always prefer", and M2 opened with `result: done` without naming the task. | Restore both. | S1 and M2. |
 
-2 smaller losses also show in the fixtures: S1 drops "always" from "should always prefer primary sources", and M2 opens with `result: done` without naming the task that finished.
+These edits added 9 tokens to the Laconic side on o200k_base, and the saving moved from 33.0% to 32.1%.
+
+2 findings from the round-trip read are still open. In S2, "describe exactly what you are going to do" became the statement `approval request states:`. In M5, `->` puts all 3 remaining steps in strict order, where the English orders only the last one.
 
 ## Name and repo choices
 

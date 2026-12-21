@@ -102,3 +102,32 @@ test('count.js and sums.js exit 2 on bad arguments', () => {
   assert.equal(run('sums.js', []).status, 2);
   assert.equal(run('sums.js', ['--check', '--write']).status, 2);
 });
+
+// The docs quote fixtures and totals. These tests fail when a fixture changes and a doc does not.
+const doc = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
+const pairsById = Object.fromEntries(JSON.parse(doc('fixtures/pairs.json')).map((p) => [p.id, p]));
+const thousands = (n) => n.toLocaleString('en-US');
+const percent = (t) => `${((100 * (t.english - t.laconic)) / t.english).toFixed(1)}%`;
+
+test('README.md quotes fixture S2 exactly', () => {
+  assert.ok(doc('README.md').includes(`\`\`\`\n${pairsById.S2.english}\n\`\`\``));
+  assert.ok(doc('README.md').includes(`\`\`\`\n${pairsById.S2.laconic}\n\`\`\``));
+});
+
+test('SPEC.md quotes fixtures M1 and M2 exactly', () => {
+  assert.ok(doc('SPEC.md').includes(`\`\`\`\n${pairsById.M1.laconic}\n\`\`\``));
+  assert.ok(doc('SPEC.md').includes(`\`\`\`\n${pairsById.M2.laconic}\n\`\`\``));
+});
+
+test('README.md, SPEC.md, and CHANGELOG.md quote the stored totals', () => {
+  const { totals, pairs } = stored();
+  const o = totals.o200k_base;
+  const readme = doc('README.md');
+  assert.ok(readme.includes(`| o200k_base | ${thousands(o.english)} | ${thousands(o.laconic)} | ${percent(o)} |`));
+  assert.ok(readme.includes(`| cl100k_base | ${thousands(totals.cl100k_base.english)} | ${thousands(totals.cl100k_base.laconic)} | ${percent(totals.cl100k_base)} |`));
+  assert.ok(readme.includes(`| Anthropic legacy | ${thousands(totals.anthropic_legacy.english)} | ${thousands(totals.anthropic_legacy.laconic)} | ${percent(totals.anthropic_legacy)} |`));
+  assert.ok(readme.includes(`${pairs.S2.o200k_base.english} tokens on o200k_base`));
+  assert.ok(readme.includes(`${pairs.S2.o200k_base.laconic} tokens:`));
+  assert.ok(doc('SPEC.md').includes(`${percent(o)} on o200k_base (${thousands(o.english)} to ${thousands(o.laconic)})`));
+  assert.ok(doc('CHANGELOG.md').includes(`${percent(o)} fewer tokens on o200k_base`));
+});

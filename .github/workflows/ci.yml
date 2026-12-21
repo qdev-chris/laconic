@@ -14,7 +14,7 @@ jobs:
     strategy:
       matrix:
         # The floor in package.json "engines", and the current LTS.
-        node-version: [20, 'lts/*']
+        node-version: [22, 'lts/*']
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

@@ -6,7 +6,7 @@ Laconic is English with the glue words removed, written for AI agents to read. I
 
 ## Status
 
-The token counts in this repo are measured and reproducible: on 10 test pairs, Laconic cut tokens by 33.0% on o200k_base (1,027 to 688). Agent performance on Laconic has not been evaluated. Do not run a production agent on a Laconic prompt until the evaluation in [evals/README.md](evals/README.md) passes for that agent's model.
+The token counts in this repo are measured and reproducible: on 10 test pairs, Laconic cut tokens by 32.1% on o200k_base (1,027 to 697). Agent performance on Laconic has not been evaluated. Do not run a production agent on a Laconic prompt until the evaluation in [evals/README.md](evals/README.md) passes for that agent's model.
 
 ## 1. Scope
 
@@ -60,8 +60,9 @@ These never drop, because each one changes what the reader does:
 | must | never | Hard rule. It holds even when it conflicts with the task. |
 | should | avoid | Default. Deviate only with a stated reason. |
 | may | may skip | Allowed and optional. |
+| (none) | do not | Ordinary instruction. |
 
-A bare imperative such as `report both` is an ordinary instruction. Modal words are always lowercase. [Anthropic's prompting guidance](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) notes that recent Claude models respond strongly to system prompts and can overtrigger on shouted wording such as "CRITICAL: You MUST".
+A bare imperative such as `report both` is an ordinary instruction, and `do not` is its negative. `never` is for hard rules only: an agent told `never` holds to it even when a later message asks otherwise. Modal words are always lowercase. [Anthropic's prompting guidance](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) notes that recent Claude models respond strongly to system prompts and can overtrigger on shouted wording such as "CRITICAL: You MUST".
 
 ### 3.4 Structure rules
 
@@ -69,12 +70,12 @@ A bare imperative such as `report both` is an ordinary instruction. Modal words 
 | --- | --- | --- |
 | G1 | 1 instruction or fact per line. | `never state number unless opened its source page` |
 | G2 | Use `key: value` where a key fits. Keys are plain English words. | `output: table, 1 row per provider and device` |
-| G3 | A condition leads its line. | `if no results: retry once with fewer keywords` |
-| G4 | A reason follows its rule as `why:`. | `never: change subject line. why: already approved` |
+| G3 | An `if` condition leads its line, written `if X: Y`. Other condition words (`unless`, `when`, `once`, `until`) may follow the action. | `if no results: retry once with fewer keywords` |
+| G4 | A reason follows its rule as `why:`. | `do not change subject line. why: already approved` |
 | G5 | `;` joins parts of 1 instruction. A period separates a rule from its reason or note. | `stop; open ticket for platform team` |
 | G6 | Up to 5 short items go inline with commas. Longer lists get 1 item per line. | `time, tool used, inputs, result` |
 | G7 | An unmarked list is complete. Examples are marked `such as`. | `(such as delete files, send email, spend money)` |
-| G8 | Name a thing once, then repeat that exact noun. No pronouns across lines and no synonyms. | `editor reviewed draft; all editor comments addressed` |
+| G8 | Name a thing once, then repeat that noun or a shorter form of the same name (`AWS Braket`, then `Braket`). No pronouns across lines and no synonyms. | `editor reviewed draft; all editor comments addressed` |
 | G9 | Write numbers as numerals with their units. | `5 searches`, `~20 min` |
 | G10 | Write dates and times in ISO 8601 with a UTC offset. | `2026-12-25T09:00-06:00` |
 | G11 | Report progress with status words. | `done`, `doing`, `todo`, `blocked`, `failed`, `skipped` |
@@ -111,7 +112,7 @@ Every message opens with its type and a 1-line summary.
 
 | ID | Rule |
 | --- | --- |
-| A1 | Fields appear in the listed order. Empty fields are left out, except `blocked: none` in a status. |
+| A1 | Fields appear in the listed order. Empty fields are left out, except `blocked: none` in a status. The writer card names the 5 types but not the field order, so an agent that carries only the card is held to the type line, not the order. |
 | A2 | A writer may add a plain-English key when no listed key fits. |
 | A3 | A `result` says what was checked, what was assumed, and what is unknown. An untagged line carries no claim of verification. |
 | A4 | An `ask` names the options and a recommendation, so the reader can answer in 1 word. |
@@ -123,14 +124,14 @@ A task and its result, from fixtures M1 and M2:
 ```
 task: find current per-shot, per-task prices for managed quantum computing services
 providers: AWS Braket, Azure Quantum, IBM Quantum
-sources: official pricing pages only; never third-party comparison sites
+sources: official pricing pages only; do not use third-party comparison sites
 output: table, 1 row per provider and device
 deadline: 2026-12-22T17:00-06:00
-if price unpublished: say so; never estimate
+if price unpublished: say so; do not estimate
 ```
 
 ```
-result: done
+result: done, pricing research
 found: official prices for AWS Braket, IBM Quantum
 output: pricing_table.md
 verified: each Braket price, opened Braket pricing page
