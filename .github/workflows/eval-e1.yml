@@ -34,6 +34,10 @@ on:
         description: Run only these pair ids, comma-separated (blank for all)
         required: false
         default: ''
+      atoms:
+        description: File of reviewed atom lists the judge scores against. Blank to let the judge write a list for each pair
+        required: false
+        default: fixtures/atoms.json
 
 permissions:
   contents: read
@@ -65,20 +69,23 @@ jobs:
           ONLY: ${{ inputs.only }}
           RUNS: ${{ inputs.runs }}
           PAIRS: ${{ inputs.pairs }}
+          ATOMS: ${{ inputs.atoms }}
+          # Each run writes to a directory of its own, so the artifact holds this run's files and none
+          # of the result files already committed under evals/results.
+          OUT: evals/results/run-${{ github.run_id }}
         run: |
           if [ -z "$ANTHROPIC_API_KEY" ]; then
             echo "::error::Add a repository secret named ANTHROPIC_API_KEY (Settings, Secrets and variables, Actions)."
             exit 2
           fi
-          args=(--models "$MODELS" --judge "$JUDGE" --max-usd "$MAX_USD" --runs "$RUNS" --pairs "$PAIRS" --out evals/results)
+          args=(--models "$MODELS" --judge "$JUDGE" --max-usd "$MAX_USD" --runs "$RUNS" --pairs "$PAIRS" --out "$OUT")
           if [ -n "$ONLY" ]; then args+=(--only "$ONLY"); fi
+          if [ -n "$ATOMS" ]; then args+=(--atoms "$ATOMS"); fi
           node tools/eval-e1.js "${args[@]}"
       # A failed or incomplete evaluation still has results worth keeping.
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: e1-results
-          path: |
-            evals/results/*-e1-*.md
-            evals/results/*-e1-*.json
+          path: evals/results/run-${{ github.run_id }}/
           if-no-files-found: warn

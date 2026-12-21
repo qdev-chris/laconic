@@ -8,11 +8,12 @@
 //
 // For each fixture pair and each model under test:
 //   1. Expand. The model, which is shown no part of the spec, rewrites the Laconic text as English.
-//   2. List atoms. A judge model lists every content atom in the original English. Done once per pair.
+//   2. List atoms. A judge model lists every content atom in the original English. Done once per
+//      distinct English text.
 //   3. Judge. The judge marks each atom present, changed, or missing in the expansion. The judge
 //      never sees the Laconic text.
 // Steps 1 and 3 repeat --runs times per fixture, because model output varies between calls.
-// Then a script, not a model, applies the pass bar: 0 missing or changed critical atoms
+// Then code applies the pass bar: 0 missing or changed critical atoms
 // (negation, number, name, condition) in any expansion, and at least 98% of all atoms present.
 //
 // Needs Claude API credentials in the environment (ANTHROPIC_API_KEY). Every run spends money;
@@ -43,10 +44,13 @@ const VERDICTS = ['present', 'changed', 'missing'];
 const MODALS = ['must', 'should', 'may', 'none'];
 // The same words are named in ATOMS_SYSTEM and JUDGE_SYSTEM, so the judge and the code read a
 // sentence the same way.
+// The must list also holds the prohibitions may not, cannot, can't, not allowed, not permitted,
+// forbidden, and prohibited. "recommend" is left out of the should list: the prompts call "I recommend
+// option 2" the writer's advice and a fact, and fixture M4 has such a line ("recommend: 2").
 const MODAL_WORDS = {
-  must: /\b(must|never|shall|required|requires|have to|has to|needs? to)\b/i,
+  must: /\b(must|never|shall|required|requires|have to|has to|needs? to|may not|can(?:not|['\u2019]t)|not (?:allowed|permitted)|forbidden|prohibited)\b/i,
   should: /\b(should|avoid|ought to|recommended)\b/i,
-  may: /\b(may(?! not)|can(?!['\u2019]t|not| not)|optional|optionally|allowed|free to)\b/i,
+  may: /\b(may(?! not)|can(?!['\u2019]t|not| not)|optional|optionally|(?<!\bnot )allowed|free to)\b/i,
 };
 // Words that mark a strength without doubt. An atom labelled "none" must not sit in a sentence that
 // holds one more of them than its other atoms claim, and an atom's own text must not hold one of
@@ -97,7 +101,8 @@ const ATOMS_SYSTEM =
   'For each atom also give:\n' +
   '- quote: the exact words of the text that the atom restates, copied without any change\n' +
   '- modal: the force the text puts on the reader for this atom. ' +
-  'must: must, never, shall, required, have to, or need to. should: should, ought to, avoid, or ' +
+  'must: must, never, shall, required, have to, need to, or a prohibition with may not, cannot, ' +
+  "can't, not allowed, not permitted, forbidden, or prohibited. should: should, ought to, avoid, or " +
   'recommended as a rule for the reader. may: a permission with may, can, optional, allowed, or free ' +
   'to. none: a plain statement, or a bare instruction such as "report both" or "do not submit forms". ' +
   'A word used in another sense is not a strength: "can you summarize this" is a request, "this can ' +
@@ -120,11 +125,11 @@ const JUDGE_SYSTEM =
   'missing. Return 1 verdict for every atom id, in order.\n' +
   'Most atoms are followed by the words of the original that they restate. When the atom and those ' +
   'words differ, the words of the original decide.\n' +
-  'Judge strength apart from the verdict. Each atom is labelled must, should, may, or no modal. These ' +
-  'are 4 different strengths. For each atom give strength: the strength that the rewritten text gives ' +
-  'this content. Read it from the words of the rewritten text that state this content, and not from ' +
-  'the label of the atom. ' +
-  'must: must, never, shall, required, have to, or need to. should: should, ought to, avoid, or ' +
+  'Judge strength apart from the verdict. Must, should, may, and none are 4 different strengths. For ' +
+  'each atom give strength: the strength that the rewritten text gives this content. Read it only from ' +
+  'the words of the rewritten text that state this content. ' +
+  'must: must, never, shall, required, have to, need to, or a prohibition with may not, cannot, ' +
+  "can't, not allowed, not permitted, forbidden, or prohibited. should: should, ought to, avoid, or " +
   'recommended as a rule for the reader. may: a permission with may, can, optional, allowed, or free ' +
   'to. none: a plain statement, or a bare instruction such as "report both" or "do not submit forms". ' +
   'A word used in another sense is not a strength: "can you summarize this" is a request, "this can ' +
@@ -132,8 +137,8 @@ const JUDGE_SYSTEM =
   "writer's advice and a fact. When 1 sentence gives several atoms, only the atom that states the rule " +
   'carries its must, should, or may. The examples, list items, reasons, and conditions of that rule ' +
   'are none unless they have a strength word of their own.\n' +
-  'A rule stated at another strength than its label is still present. Give none for an atom that is ' +
-  'missing.\n' +
+  'A rule stated at another strength than in the original is still present. Give none for an atom ' +
+  'that is missing.\n' +
   'Also list additions: statements in the rewritten text that add content no atom covers, such as a new ' +
   'actor, number, name, rule, or claim. Quote the added words exactly and say in a few words what they ' +
   'add. Do not list changes of wording, connecting words, or restatements of an atom. Return an empty ' +
@@ -288,6 +293,26 @@ function sentencesWith(text, quote) {
   const hits = sentenceList(text, quote);
   return hits ? hits.join(' ') : quote;
 }
+// The sentences the word check reads for an evidence quote. Each sentence of the quote, and each part
+// of it between "...", is a part of its own, so a quote that runs across a sentence end still finds
+// its sentences. The quote decides when it holds a strength word itself. Otherwise every sentence of
+// the expansion that holds a part of the quote is read, and the quote when none does.
+function evidenceSentences(expansion, evidence) {
+  if (Object.keys(MODAL_WORDS).some((m) => hasModal(m, evidence))) return [evidence];
+  const parts = splitSentences(evidence).flatMap(quoteParts);
+  const holding = splitSentences(expansion).filter((x) => parts.some((part) => loose(x).includes(part)));
+  return holding.length ? holding : [evidence];
+}
+
+// What is wrong with the shape of 1 atom, or null when nothing is.
+function atomProblem(a) {
+  if (!a || typeof a !== 'object' || Array.isArray(a)) return 'it is not an object';
+  if (!KINDS.includes(a.kind)) return `kind is not one of ${KINDS.join(', ')}`;
+  if (!MODALS.includes(a.modal)) return a.modal === undefined ? 'it has no modal' : `modal is not one of ${MODALS.join(', ')}`;
+  if (typeof a.text !== 'string' || !a.text.trim()) return 'it has no text';
+  if (typeof a.quote !== 'string') return 'it has no quote';
+  return null;
+}
 
 // The judge writes the atoms, so the atoms are checked against the original by code before they are
 // used. An atom is flagged (never dropped) when:
@@ -301,17 +326,8 @@ function checkAtoms(raw, english, source = 'judge') {
   if (!raw || !Array.isArray(raw.atoms) || !raw.atoms.length) throw new EvalError(`${source} listed no atoms`);
   const haystack = english === undefined ? null : loose(english);
   const read = raw.atoms.map((a, i) => {
-    if (
-      !a ||
-      typeof a !== 'object' ||
-      !KINDS.includes(a.kind) ||
-      !MODALS.includes(a.modal) ||
-      typeof a.text !== 'string' ||
-      !a.text.trim() ||
-      typeof a.quote !== 'string'
-    ) {
-      throw new EvalError(`atom ${i + 1} is malformed`);
-    }
+    const problem = atomProblem(a);
+    if (problem) throw new EvalError(`atom ${i + 1} is malformed: ${problem}`);
     const quote = a.quote.trim();
     const inOriginal = haystack === null || quoted(haystack, quote);
     const sentences = haystack !== null && inOriginal ? sentenceList(english, quote) : null;
@@ -382,19 +398,21 @@ function checkVerdicts(raw, atoms, expansion) {
     // sentence agrees when it has a word of the strength the judge found and, if the judge says the
     // atom's own strength is gone, no word of that strength. True when every such sentence agrees,
     // false when none does, null when they differ or the evidence is not in the expansion.
+    const inExpansion = haystack !== null && quoted(haystack, evidence);
+    const read = inExpansion ? evidenceSentences(expansion, evidence) : null;
     let strengthConfirmed = null;
-    if (modalFound !== null && (a.modal !== 'none' || modalFound !== 'none') && haystack !== null && quoted(haystack, evidence)) {
+    if (modalFound !== null && (a.modal !== 'none' || modalFound !== 'none') && read) {
       const agrees = (sentence) =>
         (modalFound === 'none' || hasModal(modalFound, sentence)) &&
         (a.modal === 'none' || modalFound === a.modal || !hasModal(a.modal, sentence));
-      // The quote decides when it holds a strength word itself. Otherwise every sentence that holds a
-      // part of the quote is read.
-      const parts = quoteParts(evidence);
-      const inQuote = Object.keys(MODAL_WORDS).some((m) => hasModal(m, evidence));
-      const holding = splitSentences(expansion).filter((x) => parts.some((part) => loose(x).includes(part)));
-      const votes = (inQuote ? [evidence] : holding.length ? holding : [evidence]).map(agrees);
+      const votes = read.map(agrees);
       strengthConfirmed = votes.every(Boolean) ? true : votes.some(Boolean) ? null : false;
     }
+    // Whether the words of the expansion hold the atom's own strength, read from the same sentences.
+    // The judge is not sent the label, and this check does not depend on what the judge says. A "kept"
+    // verdict on sentences with no word of the strength is counted as a stated change (see statedRow).
+    // Null for an atom with no modal and for evidence that is not in the expansion.
+    const labelInWords = a.modal === 'none' || !read ? null : read.some((sentence) => hasModal(a.modal, sentence));
     return {
       ...a,
       verdict: v.verdict,
@@ -402,6 +420,7 @@ function checkVerdicts(raw, atoms, expansion) {
       modal_kept: modalKept,
       modal_change: modalChange,
       strength_confirmed: strengthConfirmed,
+      label_in_words: labelInWords,
       evidence,
       evidence_found: found,
     };
@@ -440,11 +459,22 @@ function modalChangeOf(a) {
   if (a.modal_change !== undefined) return a.modal_change;
   return a.modal_kept === false ? (a.modal === 'none' ? 'added' : 'stated') : null;
 }
+// The judge kept the atom's strength, and no sentence of the expansion that holds the evidence has a
+// word of it. The atom passed the atom check and the Laconic fixture holds a word of the strength, so
+// code reads the row as a stated change the checks support. Result files written before
+// label_in_words existed have no such row.
+const keptWithoutWords = (a) =>
+  a.modal_kept === true && a.label_in_words === false && !(a.flags && a.flags.length) && a.fixture_has_strength !== false;
+// A row of "Stated strength changed": the judge found another strength than the label, or the judge
+// kept the strength and the words do not hold it. The count, the Results column, and the report
+// section all use this test, so they cannot disagree.
+const statedRow = (a) => modalChangeOf(a) === 'stated' || keptWithoutWords(a);
 // A stated strength change that the checks by code support: the atom passed the atom check, the
-// words of the expansion agree with the judge, and the Laconic fixture itself holds a word of the
-// atom's strength. Only these count in the stricter reading of the pass bar. A row from a result
+// Laconic fixture itself holds a word of the atom's strength, and either the words of the expansion
+// agree with the judge or the row is a kept strength with no word of it (keptWithoutWords). Only these count in the stricter reading of the pass bar. A row from a result
 // file written before the word check existed counts, because nothing says it is wrong.
 function statedConfirmed(a) {
+  if (keptWithoutWords(a)) return true;
   return (
     modalChangeOf(a) === 'stated' &&
     !(a.flags && a.flags.length) &&
@@ -484,7 +514,7 @@ function score(judged) {
     critical_failures: criticalFailures.length,
     // Counted and reported, and not part of the pass bar: see evals/README.md.
     modal_changes: judged.filter((a) => a.modal_kept === false).length,
-    modal_stated_changes: judged.filter((a) => modalChangeOf(a) === 'stated').length,
+    modal_stated_changes: judged.filter(statedRow).length,
     modal_stated_confirmed: judged.filter(statedConfirmed).length,
     modal_added: judged.filter((a) => modalChangeOf(a) === 'added').length,
     share_present: share,
@@ -523,6 +553,21 @@ function humanSample(rows, share = 0.2) {
   return out;
 }
 
+// The atom list given for a pair: the list under its own id, or else under the id of the fixture it is
+// a variant of. Only an array is a list.
+function givenListFor(given, pair) {
+  const list = given && (given[pair.id] || (pair.variant_of ? given[pair.variant_of] : null));
+  return Array.isArray(list) ? list : null;
+}
+// A given list keeps the fields a judge would write and drops the rest (id, flags). An entry that is
+// not an object is passed on as it is, and checkAtoms rejects it.
+const stripAtoms = (list) => ({
+  atoms: list.map((a) => (a && typeof a === 'object' ? { kind: a.kind, modal: a.modal, text: a.text, quote: a.quote } : a)),
+});
+// Whether atom lists made for madeFor (1 checksum or a list of them) were made for a pairs file with
+// this checksum.
+const madeForChecksum = (madeFor, checksum) => madeFor === checksum || (Array.isArray(madeFor) && madeFor.includes(checksum));
+
 function fixturesChecksum(root = ROOT, name = 'pairs.json') {
   try {
     const line = fs
@@ -548,21 +593,14 @@ async function runE1({ client, pairs, models, judge, maxUsd, runs = 1, atoms: gi
     const byEnglish = new Map();
     // A given list is found by the id of the pair or of the fixture it is a variant of, and is shared
     // with every pair that has the same English, whatever the order of the pairs.
-    const givenFor = (pair) => {
-      const list = given && (given[pair.id] || (pair.variant_of ? given[pair.variant_of] : null));
-      return Array.isArray(list) ? list : null;
-    };
+    const givenFor = (pair) => givenListFor(given, pair);
     const givenByEnglish = new Map();
     for (const pair of pairs) if (givenFor(pair) && !givenByEnglish.has(pair.english)) givenByEnglish.set(pair.english, givenFor(pair));
     for (const pair of pairs) {
       try {
-        // An entry that is not an object is passed on as it is, and checkAtoms rejects it for this pair.
-        const strip = (list) => ({
-          atoms: list.map((a) => (a && typeof a === 'object' ? { kind: a.kind, modal: a.modal, text: a.text, quote: a.quote } : a)),
-        });
         const fromFile = givenFor(pair) || givenByEnglish.get(pair.english);
         if (fromFile) {
-          atomsByPair[pair.id] = checkAtoms(strip(fromFile), pair.english, 'the atoms file');
+          atomsByPair[pair.id] = checkAtoms(stripAtoms(fromFile), pair.english, 'the atoms file');
           atomsFromFile.push(pair.id);
         } else if (byEnglish.has(pair.english)) {
           atomsByPair[pair.id] = byEnglish.get(pair.english).map((a) => ({ ...a, flags: [...a.flags] }));
@@ -593,10 +631,12 @@ async function runE1({ client, pairs, models, judge, maxUsd, runs = 1, atoms: gi
       eachPair: for (const pair of pairs) {
         const atoms = atomsByPair[pair.id];
         if (!atoms) continue;
+        // The atom's strength label is not sent. A judge that sees it can repeat it, and code reads the
+        // strength from the words of the expansion instead (label_in_words in checkVerdicts).
         const list = atoms
           .map(
             (a) =>
-              `${a.id}. [${a.kind}; ${a.modal === 'none' ? 'no modal' : a.modal}] ${a.text.replace(/\s+/g, ' ')}` +
+              `${a.id}. [${a.kind}] ${a.text.replace(/\s+/g, ' ')}` +
               // A quote that is not in the original is not sent: the judge is told that these words decide.
               (a.quote && !a.flags.includes('quote is not in the original')
                 ? ` (original words: "${a.quote.replace(/\s+/g, ' ')}")`
@@ -720,11 +760,19 @@ function renderReport(run, meta) {
   const runs = run.runs || 1;
   out.push(`| Expansions per fixture, per model | ${runs} |`);
   const fromFile = run.atoms_from_file || [];
-  const allFromFile = fromFile.length > 0 && Object.keys(run.atomsByPair).every((id) => fromFile.includes(id));
+  // A pair whose atom list could not be made has no entry in atomsByPair and an atoms error.
+  const noList = [
+    ...new Set(run.models.flatMap((m) => run.results[m].errors.filter((e) => e.step === 'atoms').map((e) => e.pair))),
+  ].filter((id) => !run.atomsByPair[id]);
+  const judgeWritten = Object.keys(run.atomsByPair).filter((id) => !fromFile.includes(id));
+  const allFromFile = fromFile.length > 0 && !judgeWritten.length && !noList.length;
   if (fromFile.length) {
     out.push(
       `| Atom lists | loaded from \`${cell(meta.atomsFile || 'a file')}\` for ${allFromFile ? 'every pair' : `pairs ${cell(fromFile.join(', '))}`}` +
-        `${allFromFile ? '' : '; written by the judge in this run for the others'} |`,
+        `${judgeWritten.length ? `; written by the judge in this run for ${noList.length ? `pairs ${cell(judgeWritten.join(', '))}` : 'the others'}` : ''}` +
+        `${noList.length ? `; no list for pairs ${cell(noList.join(', '))} (see Errors)` : ''}` +
+        // Null only when the file does not record that its lists were made for this pairs file.
+        `${meta.atomsMadeFor === null ? '; the file does not record that its lists were made for this pairs file' : ''} |`,
     );
   }
   out.push(`| Run by | ${cell(meta.runBy)} |`);
@@ -784,11 +832,11 @@ function renderReport(run, meta) {
     const s = run.summary[m];
     const judgedStrength = s.modal_changes !== undefined;
     const mine = rows.filter((a) => a.model === m);
-    const stated = !judgedStrength ? undefined : mine.filter((a) => modalChangeOf(a) === 'stated').length;
+    const stated = !judgedStrength ? undefined : mine.filter(statedRow).length;
     const added = !judgedStrength ? undefined : mine.filter((a) => modalChangeOf(a) === 'added').length;
     const supported = mine.filter(statedConfirmed).length;
     // Result files of an earlier version hold no word check and no fixture check.
-    const checked = stated === 0 || mine.some((a) => modalChangeOf(a) === 'stated' && a.strength_confirmed !== undefined);
+    const checked = stated === 0 || mine.some((a) => statedRow(a) && a.strength_confirmed !== undefined);
     const lostMost = lostAtoms(Object.entries(run.results[m].pairs)).filter((x) => x.lost * 2 > x.of).length;
     const planned = meta.pairCount * runs;
     const failed = failedFixtures(m);
@@ -819,8 +867,9 @@ function renderReport(run, meta) {
       'hide such an atom, and it is not part of the proposed pass bar. "Stated strength changed" counts ' +
       'atoms where the original states a must, should, or may and the expansion gives this content at ' +
       'another strength or none. The number in brackets is how many of them the checks by code support: ' +
-      'the atom passed the atom check, the words of the expansion agree with the judge, and the Laconic ' +
-      'fixture holds a word of that strength. "Strength added" counts atoms where the original has no ' +
+      'the atom passed the atom check, the Laconic fixture holds a word of that strength, and either the ' +
+      'words of the expansion agree with the strength the judge found, or the judge kept the strength and ' +
+      'no sentence of the expansion that holds the evidence has a word of it. "Strength added" counts atoms where the original has no ' +
       'modal and the expansion has one. "Possible additions" counts statements the judge says the ' +
       'expansion added. None of these is part of the proposed pass bar, and all are listed below for the ' +
       'human check. The last column shows the result if the spec owner decides that a stated strength ' +
@@ -831,15 +880,20 @@ function renderReport(run, meta) {
   );
 
   out.push('## Per pair', '');
-  out.push('| Model | Pair | Expansions scored | Atom judgments | Present | Changed | Missing | Critical failures | Expansions with a critical failure |');
-  out.push('| --- | --- | --- | --- | --- | --- | --- | --- | --- |');
+  out.push(
+    '| Model | Pair | Expansions scored | Atom judgments | Present | Changed | Missing | Critical failures | Expansions with a critical failure | Possible additions |',
+  );
+  out.push('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |');
   for (const m of run.models) {
     for (const [id, r] of Object.entries(run.results[m].pairs)) {
       const s = r.score;
       const n = runsOf(r).length;
       const bad = runsOf(r).filter((x) => x.score.critical_failures > 0).length;
+      // Result files written before the judge listed additions hold no additions field, and show a dash.
+      const listed = runsOf(r).filter((x) => Array.isArray(x.additions));
+      const adds = listed.length ? listed.reduce((k, x) => k + x.additions.length, 0) : '-';
       out.push(
-        `| \`${m}\` | ${cell(id)} | ${n} of ${runs} | ${s.total} | ${s.present} | ${s.changed} | ${s.missing} | ${s.critical_failures} | ${bad} of ${n} |`,
+        `| \`${m}\` | ${cell(id)} | ${n} of ${runs} | ${s.total} | ${s.present} | ${s.changed} | ${s.missing} | ${s.critical_failures} | ${bad} of ${n} | ${adds} |`,
       );
     }
   }
@@ -883,8 +937,11 @@ function renderReport(run, meta) {
     out.push('');
   }
 
+  const KEPT_NO_WORDS = 'kept by the judge; words do not hold the strength';
   const strengthName = (m) => (m === 'none' ? 'no modal' : m === undefined || m === null ? 'not recorded' : m);
-  const confirmed = (a) => (a.strength_confirmed === true ? 'yes' : a.strength_confirmed === false ? 'no' : 'not checked');
+  const KEPT_NO_WORDS_AGREE = 'no; counted as a change';
+  const confirmed = (a) =>
+    a.strength_confirmed === true ? 'yes' : a.strength_confirmed === false ? (keptWithoutWords(a) ? KEPT_NO_WORDS_AGREE : 'no') : 'not checked';
   const inFixture = (a) => (a.fixture_has_strength === true ? 'yes' : a.fixture_has_strength === false ? 'no' : 'not recorded');
   const WORDS_AGREE =
     '"Words agree" is a check by code on each sentence of the expansion that holds the evidence. "yes" ' +
@@ -898,20 +955,28 @@ function renderReport(run, meta) {
     );
     out.push(`| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |${withFixture ? ' --- |' : ''}`);
     for (const a of list) {
+      const verdict = modalChangeOf(a) === 'stated' || modalChangeOf(a) === 'added' ? a.verdict : `${a.verdict}; ${KEPT_NO_WORDS}`;
       out.push(
-        `| \`${a.model}\` | ${cell(a.pair)} | ${a.run} | ${a.id} | ${a.kind} | ${a.verdict} | ${strengthName(a.modal)} | ${strengthName(a.modal_found)} | ` +
+        `| \`${a.model}\` | ${cell(a.pair)} | ${a.run} | ${a.id} | ${a.kind} | ${verdict} | ${strengthName(a.modal)} | ${strengthName(a.modal_found)} | ` +
           `${cell(a.text)} | ${cell(a.evidence) || '(none)'} | ${confirmed(a)} |${withFixture ? ` ${inFixture(a)} |` : ''}`,
       );
     }
     out.push('');
   };
-  const stated = rows.filter((a) => modalChangeOf(a) === 'stated');
+  const stated = rows.filter(statedRow);
   if (stated.length) {
     out.push('## Stated strength changed', '');
     out.push(
       'The original states a must, should, or may for each atom below, and the judge found this content in ' +
         'the expansion (marked present or changed) at another strength or with none. Must, should, may, and ' +
-        `a plain instruction are 4 strengths (SPEC.md section 3.3). ${WORDS_AGREE} "Strength word in ` +
+        'a plain instruction are 4 strengths (SPEC.md section 3.3). ' +
+        // Only a result file with label_in_words can have such a row, so an older file reads as before.
+        (stated.some((a) => modalChangeOf(a) !== 'stated')
+          ? `A row whose verdict says "${KEPT_NO_WORDS}" is one where the judge gave the original strength ` +
+            'and no sentence of the expansion that holds the evidence has a word of that strength. Code counts ' +
+            `that row as a stated change, and its "Words agree" cell says "${KEPT_NO_WORDS_AGREE}". `
+          : '') +
+        `${WORDS_AGREE} "Strength word in ` +
         'fixture" says whether the Laconic fixture holds a word of the original strength. When it says ' +
         '"no", the strength was lost by the fixture and not by the model that read it. These rows do not ' +
         'count toward the proposed pass bar, and all of them are in the human check below.',
@@ -1005,7 +1070,7 @@ function renderReport(run, meta) {
     const change = modalChangeOf(a);
     out.push(
       `| \`${a.model}\` | ${cell(a.pair)} | ${a.run} | ${a.id} | ${a.kind} | ${cell(a.text)} | ${a.verdict} | ` +
-        `${change === 'stated' ? 'stated strength changed' : change === 'added' ? 'added' : a.modal_kept === true ? (a.strength_confirmed === false ? 'kept (words disagree)' : 'kept') : a.modal_kept === null ? 'n/a' : 'not judged'} | ` +
+        `${change === 'stated' ? 'stated strength changed' : change === 'added' ? 'added' : statedRow(a) ? KEPT_NO_WORDS : a.modal_kept === true ? (a.strength_confirmed === false ? 'kept (words disagree)' : 'kept') : a.modal_kept === null ? 'n/a' : 'not judged'} | ` +
         `${cell(a.evidence) || '(none)'} | ${a.verdict !== 'present' ? 'n/a' : a.evidence_found === false ? 'no' : 'yes'} | |`,
     );
   }
@@ -1015,10 +1080,10 @@ function renderReport(run, meta) {
   out.push('- The expander prompt contains no rule from the spec. It is in `tools/eval-e1.js`.');
   out.push(
     fromFile.length
-      ? `- The atom lists ${allFromFile ? '' : `of pairs ${cell(fromFile.join(', '))} `}were loaded from \`${cell(meta.atomsFile || 'a file')}\`${allFromFile ? '' : ', and the judge listed the others from the English original'}. The judge was never sent the Laconic text.`
+      ? `- The atom lists ${allFromFile ? '' : `of pairs ${cell(fromFile.join(', '))} `}were loaded from \`${cell(meta.atomsFile || 'a file')}\`${judgeWritten.length ? ', and the judge listed the others from the English original' : ''}. The judge was never sent the Laconic text.`
       : '- The judge listed atoms from the English original and was never sent the Laconic text.',
   );
-  out.push('- The judge model wrote ' + (allFromFile ? '' : fromFile.length ? 'the other atoms, ' : 'the atoms, ') + 'the verdicts, the strength it found in each expansion, and the additions. Code checks each atom\'s quote against the original and each evidence quote against the expansion, and compares each strength with the atom\'s label.');
+  out.push('- The judge model wrote ' + (!fromFile.length ? 'the atoms, ' : judgeWritten.length ? 'the other atoms, ' : '') + 'the verdicts, the strength it found in each expansion, and the additions. Code checks each atom\'s quote against the original and each evidence quote against the expansion, and compares each strength with the atom\'s label.');
   if (run.models.includes(run.judge)) {
     out.push(`- \`${run.judge}\` judged its own expansions. A different judge model would be a stronger check.`);
   }
@@ -1036,9 +1101,14 @@ function usage(print = console.error) {
       '  --judge <id>        judge model (default claude-opus-5-5)',
       '  --pairs <file>      fixture pairs (default fixtures/pairs.json); any other file is reported as',
       '                      candidate fixtures or a partial run, never as an E1 result',
-      '  --atoms <file>      use the atom lists of an earlier result JSON file, or of a JSON object of',
-      '                      pair id to atom list, for the pairs it holds; the judge writes the others',
-      '  --only <ids>        run only these pair ids, comma-separated',
+      '  --atoms <file>      use the atom lists of an earlier result JSON file, of a JSON object with',
+      '                      atomsByPair and meta.atomsMadeFor, or of a JSON object of pair id to atom',
+      '                      list. A list is found by pair id or by the variant_of id; the judge writes',
+      '                      the lists for the other pairs. A malformed list exits 2 before any API call.',
+      '                      Lists made for another pairs file make the run -partial, or',
+      '                      -candidates-partial on fixtures/variants.json',
+      '  --only <ids>        run only these pair ids, comma-separated; an unknown id exits 2. The result',
+      '                      is -partial, or -candidates-partial on fixtures/variants.json',
       '  --runs <n>          expansions per fixture, per model, 1 to 20 (default 1)',
       '  --max-usd <n>       stop before estimated spend passes this cap (default 20)',
       '  --price <id>=<in>:<out>  USD per million tokens for a model not in the price table',
@@ -1140,8 +1210,20 @@ function loadAtoms(file) {
   if (!lists || typeof lists !== 'object' || Array.isArray(lists) || !Object.values(lists).every(Array.isArray)) {
     throw new EvalError(`${file}: expected a result file, or a JSON object of pair id to atom list`);
   }
-  // The checksum of the fixture file the lists were written for, when the file records one.
-  const madeFor = data && data.meta && typeof data.meta.checksum === 'string' ? data.meta.checksum : null;
+  // The checksum of the pairs file, or the checksums of the pairs files, the lists were made for.
+  // meta.atomsMadeFor says it when the file has the key, and null there means made for no file. A
+  // result file written before that key existed has only the checksum of the pairs file it ran.
+  const meta = data && data.meta && typeof data.meta === 'object' ? data.meta : null;
+  let madeFor = null;
+  if (meta && Object.prototype.hasOwnProperty.call(meta, 'atomsMadeFor')) {
+    const m = meta.atomsMadeFor;
+    if (!(m === null || typeof m === 'string' || (Array.isArray(m) && m.every((x) => typeof x === 'string')))) {
+      throw new EvalError(`${file}: meta.atomsMadeFor must be a checksum, a list of checksums, or null`);
+    }
+    madeFor = m;
+  } else if (meta && typeof meta.checksum === 'string') {
+    madeFor = meta.checksum;
+  }
   return { lists, madeFor };
 }
 
@@ -1149,7 +1231,7 @@ function loadAtoms(file) {
 // text; a very long expansion can cost more, and --max-usd is the real limit.
 function worstCase(pairs, models, judge, prices, runs = 1, given = null) {
   // 1 atoms call per distinct English text that no given list covers.
-  const covered = new Set(pairs.filter((p) => given && (given[p.id] || given[p.variant_of])).map((p) => p.english));
+  const covered = new Set(pairs.filter((p) => givenListFor(given, p)).map((p) => p.english));
   const texts = new Set(pairs.map((p) => p.english).filter((e) => !covered.has(e)));
   const calls = texts.size + pairs.length * 2 * models.length * runs;
   let usd = 0;
@@ -1167,6 +1249,32 @@ function worstCase(pairs, models, judge, prices, runs = 1, given = null) {
     }
   }
   return { calls, usd };
+}
+
+// Writes the report and the JSON file of a run under 1 name, creating the directory when it is missing.
+// The "wx" flag refuses to write over a file. When a name is taken, for example by a run that ended in
+// the same second, both files get the next free counter, -2, -3, and so on.
+function writeResults(dir, name, report, json) {
+  fs.mkdirSync(dir, { recursive: true });
+  for (let n = 1; n <= 1000; n++) {
+    const base = n === 1 ? name : `${name}-${n}`;
+    const md = path.join(dir, `${base}.md`);
+    try {
+      fs.writeFileSync(md, report, { flag: 'wx' });
+    } catch (e) {
+      if (e.code === 'EEXIST') continue;
+      throw e;
+    }
+    try {
+      fs.writeFileSync(path.join(dir, `${base}.json`), json, { flag: 'wx' });
+    } catch (e) {
+      fs.unlinkSync(md);
+      if (e.code === 'EEXIST') continue;
+      throw e;
+    }
+    return base;
+  }
+  throw new EvalError(`${dir}: every name from ${name} to ${name}-1000 is taken`);
 }
 
 async function main(argv = process.argv.slice(2), { client } = {}) {
@@ -1193,8 +1301,24 @@ async function main(argv = process.argv.slice(2), { client } = {}) {
     checksum = crypto.createHash('sha256').update(fs.readFileSync(o.pairs)).digest('hex');
     if (o.atoms) {
       ({ lists: atoms, madeFor: atomsMadeFor } = loadAtoms(o.atoms));
-      if (!pairs.some((p) => Array.isArray(atoms[p.id]) || Array.isArray(atoms[p.variant_of]))) {
+      if (!pairs.some((p) => givenListFor(atoms, p))) {
         throw new EvalError(`${o.atoms} holds no atom list for any pair of this run`);
+      }
+      // Each list the run would use gets the checks of checkAtoms that need no model, before any call.
+      // A malformed list stops the run here, so it cannot cost every pair its atoms and still be
+      // written as a result.
+      const checked = new Set();
+      for (const p of pairs) {
+        const list = givenListFor(atoms, p);
+        const key = Array.isArray(atoms[p.id]) ? p.id : p.variant_of;
+        if (!list || checked.has(key)) continue;
+        checked.add(key);
+        try {
+          checkAtoms(stripAtoms(list), p.english, 'the atoms file');
+        } catch (e) {
+          if (!(e instanceof EvalError)) throw e;
+          throw new EvalError(`${o.atoms}: the atom list for pair ${key} is not valid: ${e.message}`);
+        }
       }
     }
   } catch (e) {
@@ -1254,7 +1378,13 @@ async function main(argv = process.argv.slice(2), { client } = {}) {
   const candidateSet = inFixtures && checksumMatches && path.basename(o.pairs) !== 'pairs.json';
   // Atom lists from a file count for an E1 result only when the file says they were written for this
   // fixture file.
-  const atomsForeign = Boolean(o.atoms) && atomsMadeFor !== checksum;
+  const atomsForeign = Boolean(o.atoms) && !madeForChecksum(atomsMadeFor, checksum);
+  // The checksum or checksums the atom lists of this result were made for, so that the file can be
+  // given to --atoms later. Lists the judge wrote in this run are made for this pairs file. Lists that
+  // all came from a file keep what that file says. Lists from a file made for another pairs file are
+  // made for none.
+  const judgeWrote = Object.keys(run.atomsByPair).some((id) => !run.atoms_from_file.includes(id));
+  const listsMadeFor = atomsForeign ? null : o.atoms && !judgeWrote ? atomsMadeFor : checksum;
   const fullSet = !o.only && checksumMatches && !candidateSet && !atomsForeign;
   const meta = {
     date,
@@ -1269,30 +1399,29 @@ async function main(argv = process.argv.slice(2), { client } = {}) {
     candidateSet,
     runs: o.runs,
     atomsFile: o.atoms ? path.basename(o.atoms) : undefined,
+    atomsMadeFor: listsMadeFor,
+    // Every reason the run is not an E1 result, in this order, so that no reason hides another.
     partialReason: fullSet
       ? undefined
-      : candidateSet
-        ? `The pairs come from \`fixtures/${path.basename(o.pairs)}\`, which holds candidate fixtures and not the E1 set` +
-          (o.only ? `. Only pairs ${pairs.map((p) => p.id).join(', ')} were run (${pairs.length} of ${totalPairs})` : '')
-        : !checksumMatches
-        ? 'The pairs file that was run does not match `fixtures/SHA256SUMS`'
-        : atomsForeign && !o.only
-        ? `The atom lists came from \`${path.basename(o.atoms)}\`, which does not record that it was written for this fixture file`
-        : `Only pairs ${pairs.map((p) => p.id).join(', ')} were run (${pairs.length} of ${totalPairs})`,
+      : [
+          candidateSet && `The pairs come from \`fixtures/${path.basename(o.pairs)}\`, which holds candidate fixtures and not the E1 set`,
+          !checksumMatches && 'The pairs file that was run does not match `fixtures/SHA256SUMS`',
+          atomsForeign && `The atom lists came from \`${path.basename(o.atoms)}\`, which does not record that it was written for this fixture file`,
+          o.only && `Only pairs ${pairs.map((p) => p.id).join(', ')} were run (${pairs.length} of ${totalPairs})`,
+        ]
+          .filter(Boolean)
+          .join('. '),
     runBy: process.env.GITHUB_ACTIONS
       ? `GitHub Actions run ${process.env.GITHUB_RUN_ID} at commit ${String(process.env.GITHUB_SHA).slice(0, 7)}`
       : 'local run',
   };
   const report = renderReport(run, meta);
 
-  // The UTC time in the name keeps a second run on the same day from replacing the first, and the
-  // "wx" flag refuses to write over an existing file.
+  // The UTC time in the name keeps a second run on the same day from replacing the first.
   const stamp = `${date}-${now.slice(11, 19).replace(/:/g, '')}Z`;
-  const name = `${stamp}-e1-${o.models.join('+')}${fullSet ? '' : candidateSet ? (o.only ? '-candidates-partial' : '-candidates') : '-partial'}`.replace(/[^\w.+-]/g, '_');
-  fs.mkdirSync(o.out, { recursive: true });
-  fs.writeFileSync(path.join(o.out, `${name}.md`), report, { flag: 'wx' });
-  fs.writeFileSync(path.join(o.out, `${name}.json`), JSON.stringify({ meta, ...run }, null, 2) + '\n', { flag: 'wx' });
-  console.log(`\nWrote ${path.join(o.out, name)}.md and .json\n`);
+  const name = `${stamp}-e1-${o.models.join('+')}${fullSet ? '' : candidateSet ? (o.only || atomsForeign ? '-candidates-partial' : '-candidates') : '-partial'}`.replace(/[^\w.+-]/g, '_');
+  const written = writeResults(o.out, name, report, JSON.stringify({ meta, ...run }, null, 2) + '\n');
+  console.log(`\nWrote ${path.join(o.out, written)}.md and .json\n`);
   console.log(report);
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, report);
 
@@ -1308,6 +1437,7 @@ module.exports = {
   checkVerdicts,
   modalChangeOf,
   statedConfirmed,
+  statedRow,
   lostAtoms,
   loadAtoms,
   isCopy,
@@ -1318,6 +1448,7 @@ module.exports = {
   parseArgs,
   loadPairs,
   worstCase,
+  writeResults,
   EvalError,
   BudgetError,
   EXPAND_SYSTEM,

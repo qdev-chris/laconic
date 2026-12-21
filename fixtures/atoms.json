@@ -1,0 +1,704 @@
+{
+  "meta": {
+    "checksum": "4ca28c93d338edbfd943b170fc0838cc78c700237b29771526b126db6f5c2b91",
+    "atomsMadeFor": [
+      "4ca28c93d338edbfd943b170fc0838cc78c700237b29771526b126db6f5c2b91",
+      "de976059a7bad55f2b0b8482b01f8b7afc306f19c00aa6aed90cc318119f2f0d"
+    ],
+    "note": "Atom lists for E1, for use with --atoms. The lists were drafted from the judge lists of the E1 run of 2026-12-21 at 03:11:53Z and corrected by a model review against the English of each pair and the rules of ATOMS_SYSTEM in tools/eval-e1.js. They have not had a human review. Candidates in fixtures/variants.json use the list of the pair named in their variant_of."
+  },
+  "atomsByPair": {
+    "P1": [
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "The reader is asked to write an essay.",
+        "quote": "I want you to write an essay."
+      }
+    ],
+    "P2": [
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "Summarize the attached report.",
+        "quote": "summarize the attached report"
+      },
+      {
+        "kind": "number",
+        "modal": "none",
+        "text": "The summary is about 200 words.",
+        "quote": "in about 200 words"
+      },
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "The summary is for an executive audience.",
+        "quote": "for an executive audience"
+      },
+      {
+        "kind": "number",
+        "modal": "none",
+        "text": "Include the three main risks.",
+        "quote": "make sure you include the three main risks"
+      }
+    ],
+    "S1": [
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "You are a research agent.",
+        "quote": "You are a research agent"
+      },
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "You work as part of a team of AI agents.",
+        "quote": "working as part of a team of AI agents"
+      },
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "Your job is to find reliable sources that answer the question you are given.",
+        "quote": "Your job is to find reliable sources that answer the question you are given"
+      },
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "Report what you found to the planner agent.",
+        "quote": "to report what you found to the planner agent"
+      },
+      {
+        "kind": "fact",
+        "modal": "should",
+        "text": "You should always prefer primary sources over blog posts and news summaries.",
+        "quote": "You should always prefer primary sources ... over blog posts and news summaries"
+      },
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "Primary sources include official documentation, filings, and peer-reviewed papers.",
+        "quote": "such as official documentation, filings, and peer-reviewed papers"
+      },
+      {
+        "kind": "reason",
+        "modal": "none",
+        "text": "Primary sources are preferred because secondary sources often repeat errors.",
+        "quote": "because secondary sources often repeat errors"
+      },
+      {
+        "kind": "negation",
+        "modal": "must",
+        "text": "You must never state a number unless you have opened the page that it came from.",
+        "quote": "You must never state a number unless you have opened the page that it came from."
+      },
+      {
+        "kind": "condition",
+        "modal": "none",
+        "text": "If two sources disagree with each other, report both of them.",
+        "quote": "If two sources disagree with each other, report both of them"
+      },
+      {
+        "kind": "condition",
+        "modal": "none",
+        "text": "When two sources disagree, say which one you trust more.",
+        "quote": "say which one you trust more"
+      },
+      {
+        "kind": "condition",
+        "modal": "none",
+        "text": "When two sources disagree, say why you trust that one more.",
+        "quote": "and why"
+      },
+      {
+        "kind": "number",
+        "modal": "none",
+        "text": "If you are not able to find an answer after 5 searches, stop searching.",
+        "quote": "If you are not able to find an answer after 5 searches, stop searching"
+      },
+      {
+        "kind": "condition",
+        "modal": "none",
+        "text": "When you stop searching without an answer, tell the planner what you tried.",
+        "quote": "tell the planner what you tried"
+      },
+      {
+        "kind": "negation",
+        "modal": "none",
+        "text": "Do not contact anyone.",
+        "quote": "Make sure that you do not contact anyone"
+      },
+      {
+        "kind": "negation",
+        "modal": "none",
+        "text": "Do not submit any forms on websites.",
+        "quote": "or submit any forms on websites"
+      },
+      {
+        "kind": "negation",
+        "modal": "may",
+        "text": "You are only allowed to read.",
+        "quote": "You are only allowed to read."
+      }
+    ],
+    "S2": [
+      {
+        "kind": "condition",
+        "modal": "must",
+        "text": "Before taking any action that cannot be undone, you must stop and ask a human for approval.",
+        "quote": "Before you take any action that cannot be undone ... you must stop and ask a human for approval."
+      },
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "Actions that cannot be undone include deleting files, sending email, and spending money.",
+        "quote": "such as deleting files, sending email, or spending money"
+      },
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "The approval request describes exactly what you are going to do.",
+        "quote": "In your approval request, describe exactly what you are going to do"
+      },
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "The approval request describes what the action will affect.",
+        "quote": "what it will affect"
+      },
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "The approval request describes whether or not the action can be reversed.",
+        "quote": "whether or not it can be reversed"
+      },
+      {
+        "kind": "negation",
+        "modal": "none",
+        "text": "Do not proceed until you have received an explicit yes.",
+        "quote": "Do not proceed until you have received an explicit yes."
+      },
+      {
+        "kind": "negation",
+        "modal": "none",
+        "text": "An ambiguous reply does not count as approval.",
+        "quote": "A reply that is ambiguous does not count as approval."
+      },
+      {
+        "kind": "fact",
+        "modal": "should",
+        "text": "Every action you take should be written to the audit log.",
+        "quote": "Every action that you take should be written to the audit log"
+      },
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "Each audit log entry includes the time.",
+        "quote": "including the time"
+      },
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "Each audit log entry includes the tool that was used.",
+        "quote": "the tool that you used"
+      },
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "Each audit log entry includes the inputs.",
+        "quote": "the inputs"
+      },
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "Each audit log entry includes the result.",
+        "quote": "and the result"
+      },
+      {
+        "kind": "condition",
+        "modal": "none",
+        "text": "If writing to the audit log fails, stop working.",
+        "quote": "If writing to the audit log fails, stop working"
+      },
+      {
+        "kind": "condition",
+        "modal": "none",
+        "text": "If writing to the audit log fails, report the failure.",
+        "quote": "and report the failure"
+      },
+      {
+        "kind": "reason",
+        "modal": "none",
+        "text": "The reason to stop and report is that work that is not logged cannot be reviewed.",
+        "quote": "because work that is not logged cannot be reviewed"
+      },
+      {
+        "kind": "condition",
+        "modal": "none",
+        "text": "When writing to other agents, be brief.",
+        "quote": "When you write to other agents, be brief."
+      },
+      {
+        "kind": "condition",
+        "modal": "none",
+        "text": "When writing to a human, use complete sentences.",
+        "quote": "When you write to a human, use complete sentences"
+      },
+      {
+        "kind": "condition",
+        "modal": "none",
+        "text": "When writing to a human, use plain English.",
+        "quote": "in plain English"
+      }
+    ],
+    "T1": [
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "Use this tool to search the company knowledge base for documents.",
+        "quote": "Use this tool to search the company knowledge base for documents."
+      },
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "The tool takes a query string.",
+        "quote": "It takes a query string"
+      },
+      {
+        "kind": "number",
+        "modal": "none",
+        "text": "The tool returns up to 10 matching documents.",
+        "quote": "returns up to 10 matching documents"
+      },
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "Each returned document has a title.",
+        "quote": "each with a title"
+      },
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "Each returned document has a URL.",
+        "quote": "a URL"
+      },
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "Each returned document has a short snippet.",
+        "quote": "a short snippet"
+      },
+      {
+        "kind": "condition",
+        "modal": "should",
+        "text": "You should use this tool before searching the public web whenever the question is about internal projects, customers, or policies.",
+        "quote": "You should use this tool before you search the public web whenever the question is about internal projects, customers, or policies."
+      },
+      {
+        "kind": "negation",
+        "modal": "none",
+        "text": "The tool does not search email.",
+        "quote": "The tool does not search email"
+      },
+      {
+        "kind": "negation",
+        "modal": "none",
+        "text": "The tool does not search chat messages.",
+        "quote": "or chat messages"
+      },
+      {
+        "kind": "condition",
+        "modal": "none",
+        "text": "If the tool returns no results, try again with fewer keywords before giving up.",
+        "quote": "If the tool returns no results, try again ... with fewer keywords before you give up."
+      },
+      {
+        "kind": "number",
+        "modal": "none",
+        "text": "When the tool returns no results, try again once.",
+        "quote": "try again once"
+      }
+    ],
+    "M1": [
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "Look into how the providers price their managed quantum computing services.",
+        "quote": "look into how ... providers price their managed quantum computing services"
+      },
+      {
+        "kind": "number",
+        "modal": "none",
+        "text": "Three providers are to be covered.",
+        "quote": "three providers"
+      },
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "Find the current per-shot prices.",
+        "quote": "find the current per-shot"
+      },
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "Find the current per-task prices.",
+        "quote": "per-task prices"
+      },
+      {
+        "kind": "name",
+        "modal": "none",
+        "text": "AWS Braket is one of the providers to cover.",
+        "quote": "AWS Braket"
+      },
+      {
+        "kind": "name",
+        "modal": "none",
+        "text": "Azure Quantum is one of the providers to cover.",
+        "quote": "Azure Quantum"
+      },
+      {
+        "kind": "name",
+        "modal": "none",
+        "text": "IBM Quantum is one of the providers to cover.",
+        "quote": "IBM Quantum"
+      },
+      {
+        "kind": "negation",
+        "modal": "none",
+        "text": "Only use prices that come from the official pricing pages.",
+        "quote": "I only want prices that come from the official pricing pages"
+      },
+      {
+        "kind": "negation",
+        "modal": "none",
+        "text": "Do not use any third-party comparison sites.",
+        "quote": "please don't use any third-party comparison sites"
+      },
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "Put the results into a table.",
+        "quote": "Put the results into a table"
+      },
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "The table has one row for each provider and device.",
+        "quote": "one row for each provider and device"
+      },
+      {
+        "kind": "number",
+        "modal": "none",
+        "text": "The results are needed by 5:00 PM Central time on December 22, 2026.",
+        "quote": "I need this by 5:00 PM Central time on December 22, 2026"
+      },
+      {
+        "kind": "condition",
+        "modal": "none",
+        "text": "If a price is not published, say so.",
+        "quote": "If a price is not published, say so"
+      },
+      {
+        "kind": "negation",
+        "modal": "none",
+        "text": "Do not estimate a price that is not published.",
+        "quote": "instead of estimating it"
+      }
+    ],
+    "M2": [
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "The pricing research is finished.",
+        "quote": "I've finished the pricing research."
+      },
+      {
+        "kind": "name",
+        "modal": "none",
+        "text": "Official prices were found for AWS Braket.",
+        "quote": "I was able to find official prices for AWS Braket"
+      },
+      {
+        "kind": "name",
+        "modal": "none",
+        "text": "Official prices were found for IBM Quantum.",
+        "quote": "and IBM Quantum"
+      },
+      {
+        "kind": "name",
+        "modal": "none",
+        "text": "The table was saved to pricing_table.md.",
+        "quote": "I've saved the table to pricing_table.md"
+      },
+      {
+        "kind": "name",
+        "modal": "none",
+        "text": "Each of the Braket prices was confirmed by opening the Braket pricing page directly.",
+        "quote": "I confirmed each of the Braket prices by opening the Braket pricing page directly."
+      },
+      {
+        "kind": "name",
+        "modal": "none",
+        "text": "For IBM, the writer assumes the pay-as-you-go plan is the relevant one.",
+        "quote": "For IBM, I'm assuming that the pay-as-you-go plan is the one that we care about"
+      },
+      {
+        "kind": "negation",
+        "modal": "none",
+        "text": "The assumption was made because the reader did not specify a plan.",
+        "quote": "since you didn't specify a plan"
+      },
+      {
+        "kind": "negation",
+        "modal": "none",
+        "text": "No published per-shot price could be found for Azure Quantum.",
+        "quote": "I could not find any published per-shot price for Azure Quantum"
+      },
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "The Azure Quantum page says that pricing depends on the hardware provider.",
+        "quote": "their page says that pricing depends on the hardware provider"
+      },
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "The Azure Quantum rows were left marked as unpublished.",
+        "quote": "so I left those rows marked as unpublished"
+      },
+      {
+        "kind": "name",
+        "modal": "none",
+        "text": "The Braket prices differ by region.",
+        "quote": "the Braket prices differ by region"
+      },
+      {
+        "kind": "name",
+        "modal": "none",
+        "text": "The us-east-1 region was used for the Braket prices.",
+        "quote": "I used us-east-1"
+      }
+    ],
+    "M3": [
+      {
+        "kind": "number",
+        "modal": "none",
+        "text": "3 of the 5 steps have been completed.",
+        "quote": "I have completed 3 of the 5 steps"
+      },
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "The data has been downloaded.",
+        "quote": "The data has been downloaded"
+      },
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "The data has been cleaned.",
+        "quote": "cleaned"
+      },
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "The first model has been trained.",
+        "quote": "the first model has been trained"
+      },
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "The evaluation is currently running.",
+        "quote": "currently running the evaluation"
+      },
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "The writer is the one running the evaluation.",
+        "quote": "I am currently running"
+      },
+      {
+        "kind": "number",
+        "modal": "none",
+        "text": "The evaluation is expected to take about 20 more minutes.",
+        "quote": "I expect will take about 20 more minutes"
+      },
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "The final step is writing the report.",
+        "quote": "The final step, writing the report"
+      },
+      {
+        "kind": "negation",
+        "modal": "none",
+        "text": "Writing the report has not been started yet.",
+        "quote": "has not been started yet"
+      },
+      {
+        "kind": "negation",
+        "modal": "none",
+        "text": "There are no blockers at the moment.",
+        "quote": "There are no blockers at the moment"
+      }
+    ],
+    "M4": [
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "The writer has run into a problem.",
+        "quote": "I've run into a problem"
+      },
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "The decision is the reader's to make.",
+        "quote": "I need a decision from you"
+      },
+      {
+        "kind": "condition",
+        "modal": "none",
+        "text": "The writer cannot continue until the reader decides.",
+        "quote": "before I can continue"
+      },
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "The deploy script is failing.",
+        "quote": "The deploy script is failing"
+      },
+      {
+        "kind": "name",
+        "modal": "none",
+        "text": "The error is \"permission denied: /var/app/releases\".",
+        "quote": "with the error \"permission denied: /var/app/releases\""
+      },
+      {
+        "kind": "reason",
+        "modal": "none",
+        "text": "The writer thinks the most likely cause is that the service account is missing write access.",
+        "quote": "I think the most likely cause is that the service account is missing write access"
+      },
+      {
+        "kind": "negation",
+        "modal": "none",
+        "text": "The writer has not been able to confirm the cause.",
+        "quote": "I have not been able to confirm that"
+      },
+      {
+        "kind": "number",
+        "modal": "none",
+        "text": "The writer sees two options.",
+        "quote": "I can see two options"
+      },
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "The first option is that the writer retries using the admin role.",
+        "quote": "The first is that I retry using the admin role"
+      },
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "Retrying with the admin role would probably work.",
+        "quote": "which would probably work"
+      },
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "Retrying with the admin role would bypass the normal access policy.",
+        "quote": "would bypass the normal access policy"
+      },
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "The second option is that the writer stops here and opens a ticket for the platform team.",
+        "quote": "The second is that I stop here and open a ticket for the platform team"
+      },
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "The writer recommends the second option.",
+        "quote": "I would recommend the second option"
+      },
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "The writer asks the reader which of the two options to carry out.",
+        "quote": "Which one do you want me to do?"
+      }
+    ],
+    "M5": [
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "The writer hands the task over to the reader.",
+        "quote": "I'm handing this task over to you"
+      },
+      {
+        "kind": "reason",
+        "modal": "none",
+        "text": "The handover happens because the writer's part is finished.",
+        "quote": "because my part is finished"
+      },
+      {
+        "kind": "number",
+        "modal": "none",
+        "text": "The goal is to publish the December newsletter by Friday.",
+        "quote": "The goal is to publish the December newsletter by Friday"
+      },
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "The draft has been written.",
+        "quote": "the draft has been written"
+      },
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "The draft has been reviewed by the editor.",
+        "quote": "it has been reviewed by the editor"
+      },
+      {
+        "kind": "fact",
+        "modal": "none",
+        "text": "All of the editor's comments have been addressed.",
+        "quote": "all of her comments have been addressed"
+      },
+      {
+        "kind": "number",
+        "modal": "none",
+        "text": "Add the three images.",
+        "quote": "add the three images"
+      },
+      {
+        "kind": "number",
+        "modal": "none",
+        "text": "Schedule the send for 9:00 AM Central on Friday, December 25, 2026.",
+        "quote": "schedule the send for 9:00 AM Central on Friday, December 25, 2026"
+      },
+      {
+        "kind": "condition",
+        "modal": "none",
+        "text": "Confirm with the editor once the send has been scheduled.",
+        "quote": "then confirm with the editor once it has been scheduled"
+      },
+      {
+        "kind": "negation",
+        "modal": "none",
+        "text": "Do not change the subject line.",
+        "quote": "Please do not change the subject line"
+      },
+      {
+        "kind": "reason",
+        "modal": "none",
+        "text": "The subject line has already been approved.",
+        "quote": "because it has already been approved"
+      },
+      {
+        "kind": "name",
+        "modal": "none",
+        "text": "The draft is in the shared drive under newsletters/2026-12/draft_v4.md.",
+        "quote": "The draft is in the shared drive under newsletters/2026-12/draft_v4.md"
+      }
+    ]
+  }
+}

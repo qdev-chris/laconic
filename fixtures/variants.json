@@ -40,12 +40,21 @@
     "variant_of": "M5",
     "kind": "Agent message",
     "name": "Handoff, as in the E1 set",
-    "tests": "Control: the fixture unchanged, run under the same prompt, judge, and number of expansions as M5-a.",
+    "tests": "Control: the fixture unchanged, run under the same prompt, judge, and number of expansions as M5-a and M5-b.",
     "english": "I'm handing this task over to you because my part is finished. The goal is to publish the December newsletter by Friday. So far, the draft has been written and it has been reviewed by the editor, and all of her comments have been addressed. What is left for you to do is to add the three images, schedule the send for 9:00 AM Central on Friday, December 25, 2026, and then confirm with the editor once it has been scheduled. Please do not change the subject line, because it has already been approved. The draft is in the shared drive under newsletters/2026-12/draft_v4.md.",
     "laconic": "handoff: my part finished\ngoal: publish December newsletter by Friday 2026-12-25\ndone: draft written; editor reviewed draft; all editor comments addressed\ntodo: add 3 images; schedule send 2026-12-25T09:00-06:00 -> confirm with editor once scheduled\ndo not change subject line. why: already approved\nfile: shared drive, newsletters/2026-12/draft_v4.md"
   },
   {
     "id": "M5-a",
+    "variant_of": "M5",
+    "kind": "Agent message",
+    "name": "Handoff, stated after the reason",
+    "tests": "Whether stating the handoff in the value, after the reason, stops a reader from dropping it. 1 change: \"task is now yours\" is added after the reason.",
+    "english": "I'm handing this task over to you because my part is finished. The goal is to publish the December newsletter by Friday. So far, the draft has been written and it has been reviewed by the editor, and all of her comments have been addressed. What is left for you to do is to add the three images, schedule the send for 9:00 AM Central on Friday, December 25, 2026, and then confirm with the editor once it has been scheduled. Please do not change the subject line, because it has already been approved. The draft is in the shared drive under newsletters/2026-12/draft_v4.md.",
+    "laconic": "handoff: my part finished. task is now yours\ngoal: publish December newsletter by Friday 2026-12-25\ndone: draft written; editor reviewed draft; all editor comments addressed\ntodo: add 3 images; schedule send 2026-12-25T09:00-06:00 -> confirm with editor once scheduled\ndo not change subject line. why: already approved\nfile: shared drive, newsletters/2026-12/draft_v4.md"
+  },
+  {
+    "id": "M5-b",
     "variant_of": "M5",
     "kind": "Agent message",
     "name": "Handoff, stated in the value",

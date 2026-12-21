@@ -16,7 +16,7 @@ const RESULTS = path.join(ROOT, 'evals', 'results');
 const HAIKU = 'claude-haiku-5-5';
 const SONNET = 'claude-sonnet-5-5';
 const OPUS = 'claude-opus-5-5';
-const VARIANT_IDS = ['M3-0', 'M3-a', 'M4-0', 'M4-a', 'M5-0', 'M5-a'];
+const VARIANT_IDS = ['M3-0', 'M3-a', 'M4-0', 'M4-a', 'M5-0', 'M5-a', 'M5-b'];
 
 const PAIRS = [
   { id: 'A', english: 'Never send email. Retry 3 times.', laconic: 'never send email\nretry 3 times' },
@@ -33,11 +33,27 @@ const wrapped = (p) => `<text>\n${p.laconic}\n</text>`;
 const pairOfText = (user) => PAIRS.find((p) => user === wrapped(p));
 // What the stand-in expander writes: a marker that names the model and the pair, and no Laconic text.
 // The second and later expansions of a pair by a model also say which one they are ("Take 2.").
-const marker = (model, pair, n = 1) => `Rewrite by ${model} of pair ${pair.id}.${n > 1 ? ` Take ${n}.` : ''}`;
+// It holds a must word, so a judge that keeps the must of pair A atom 1 is supported by the words of
+// the rewrite. A plain marker leaves the word out, for a test where the must is lost.
+const marker = (model, pair, n = 1, plain = false) =>
+  `Rewrite by ${model}${plain ? '' : ', which must hold,'} of pair ${pair.id}.${n > 1 ? ` Take ${n}.` : ''}`;
+
+// The judge is not sent the strength labels. A stand-in judge finds the label of each atom it is sent
+// by the atom's number and text in the atom lists it knows, and takes an atom it cannot find as one
+// with no modal.
+const oneLine = (s) => String(s).replace(/\s+/g, ' ').trim();
+function labelsSent(user, lists) {
+  const known = Object.values(lists).filter(Array.isArray);
+  return [...user.matchAll(/^(\d+)\. \[(\w+)\] (.*?)(?: \(original words: ".*"\))?$/gm)].map((m) => {
+    const id = Number(m[1]);
+    const list = known.find((l) => l[id - 1] && typeof l[id - 1].text === 'string' && oneLine(l[id - 1].text) === m[3]);
+    return [id, list ? list[id - 1].modal : 'none'];
+  });
+}
 
 // A stand-in for the SDK client. It answers by the system prompt it is sent and records every request.
 // The stand-in judge gives each atom the strength of its label unless strengthFor says otherwise.
-function fakeClient({ verdictFor = () => 'present', strengthFor = (id, user, label) => label, additions = [], atoms = ATOMS, evidence = 'Rewrite by', usage, onCall } = {}) {
+function fakeClient({ verdictFor = () => 'present', strengthFor = (id, user, label) => label, additions = [], atoms = ATOMS, evidence = 'Rewrite by', plain = false, usage, onCall } = {}) {
   const calls = [];
   const options = [];
   const reply = (text, extra = {}) => ({
@@ -63,7 +79,7 @@ function fakeClient({ verdictFor = () => 'present', strengthFor = (id, user, lab
           return reply(JSON.stringify({ atoms: atoms[pair.id] }));
         }
         if (params.system.startsWith('You check whether')) {
-          const listed = [...user.matchAll(/^(\d+)\. \[\w+; (must|should|may|no modal)\]/gm)].map((m) => [Number(m[1]), m[2] === 'no modal' ? 'none' : m[2]]);
+          const listed = labelsSent(user, atoms);
           return reply(
             JSON.stringify({
               verdicts: listed.map(([id, label]) => ({ id, verdict: verdictFor(id, user), strength: strengthFor(id, user, label), evidence })),
@@ -72,7 +88,7 @@ function fakeClient({ verdictFor = () => 'present', strengthFor = (id, user, lab
           );
         }
         const n = calls.filter((c) => c.model === params.model && c.system === params.system && c.messages[0].content === user).length;
-        return reply(marker(params.model, pairOfText(user), n));
+        return reply(marker(params.model, pairOfText(user), n, plain));
       },
     },
   };
@@ -182,6 +198,8 @@ test('checkAtoms numbers atoms and rejects malformed ones', () => {
   ]) {
     assert.throws(() => e1.checkAtoms(bad), e1.EvalError, JSON.stringify(bad));
   }
+  // The message names the problem.
+  assert.throws(() => e1.checkAtoms({ atoms: [ok, { ...ok, text: ' ' }] }), { message: 'atom 2 is malformed: it has no text' });
 });
 
 test('checkVerdicts needs exactly 1 valid verdict per known atom', () => {
@@ -403,6 +421,7 @@ test('runE1 reports strength changes, additions, and flagged atoms without faili
     // Pair A: the must becomes a should (stated), and the plain instruction gains a should (added).
     strengthFor: (id, user, label) => (user.includes('pair A') ? 'should' : label),
     additions: [{ quote: 'Rewrite by', note: 'a new claim' }, { quote: 'not there', note: '' }, { quote: '', note: 'none' }],
+    plain: true,
   });
   const out = await run(client, { models: [HAIKU, SONNET] });
   const s = out.summary[HAIKU];
@@ -431,11 +450,11 @@ test('runE1 reports strength changes, additions, and flagged atoms without faili
     { quote: 'Rewrite by', note: 'a new claim', quote_found: true },
     { quote: 'not there', note: '', quote_found: false },
   ]);
-  // The judge is told each atom's strength and the words of the original that the atom restates.
-  // Atom 2 quotes words that are not in the original, so its quote is not sent.
+  // The judge is told each atom's kind and the words of the original that the atom restates, and not
+  // its strength label. Atom 2 quotes words that are not in the original, so its quote is not sent.
   const judgeCall = client.calls.find((c) => isJudge(c) && c.messages[0].content.includes('pair A'));
-  assert.match(judgeCall.messages[0].content, /^1\. \[negation; must\] never send email \(original words: "Never send email\."\)$/m);
-  assert.match(judgeCall.messages[0].content, /^2\. \[number; no modal\] retry 3 times$/m);
+  assert.match(judgeCall.messages[0].content, /^1\. \[negation\] never send email \(original words: "Never send email\."\)$/m);
+  assert.match(judgeCall.messages[0].content, /^2\. \[number\] retry 3 times$/m);
   assert.ok(!judgeCall.messages[0].content.includes('Retry three times'));
   const report = e1.renderReport(out, META);
   assert.match(report, /\| `claude-haiku-5-5` \| 3 \| 2 \(66\.7%\) \| 1 \| 0 \| 1 \| A \(1 of 1\) \| 1 \| 1 \(0 supported by the checks\) \| 1 \| 4 \| 0 \| 0 critical; >= 98% all \| no \| no \|/);
@@ -471,7 +490,7 @@ test('runE1 reports strength changes, additions, and flagged atoms without faili
 
 test('a stated strength change alone keeps the pass bar and fails the stricter reading', async () => {
   // Pair A, atom 1 is a must in the original. The expansion states it with no strength.
-  const out = await run(fakeClient({ strengthFor: (id, user, label) => (user.includes('pair A') && id === 1 ? 'none' : label) }));
+  const out = await run(fakeClient({ plain: true, strengthFor: (id, user, label) => (user.includes('pair A') && id === 1 ? 'none' : label) }));
   const s = out.summary[HAIKU];
   assert.deepStrictEqual(
     [s.modal_changes, s.modal_stated_changes, s.modal_stated_confirmed, s.modal_added, s.pass, s.pass_modal_counted],
@@ -825,7 +844,7 @@ test('the judge gets the atoms and the expansion, and never the Laconic text or 
     }
     assert.doesNotMatch(c.system, /Laconic/);
   });
-  assert.match(judges[1].messages[0].content, /^1\. \[fact; no modal\] use the search tool \(original words: "Use the search tool\."\)\n2\. \[fact; no modal\] cite every source \(original words: "Cite every source\."\)$/m);
+  assert.match(judges[1].messages[0].content, /^1\. \[fact\] use the search tool \(original words: "Use the search tool\."\)\n2\. \[fact\] cite every source \(original words: "Cite every source\."\)$/m);
 });
 
 test('request shape: model, max_tokens, effort, structured output, and nothing a current model rejects', async () => {
@@ -1135,12 +1154,12 @@ test('runE1 with --runs 3 expands and judges every fixture 3 times and pools the
   assert.match(report, /\| `claude-haiku-5-5` \| 9 \| 9 \(100\.0%\) \| 0 \| 0 \| 0 \| none \| 0 \| 0 \(0 supported by the checks\) \| 0 \| 0 \| 0 \| 0 critical; >= 98% all \| yes \| yes \|/);
   assert.match(report, /Each fixture was expanded 3 times per model, and every count pools all expansions\./);
   assert.match(report, /- Model output varies between calls\. Each fixture was expanded 3 times per model\./);
-  assert.match(section(report, '## Per pair'), /\| `claude-haiku-5-5` \| A \| 3 of 3 \| 6 \| 6 \| 0 \| 0 \| 0 \| 0 of 3 \|/);
-  assert.match(section(report, '## Per pair'), /\| `claude-haiku-5-5` \| B \| 3 of 3 \| 3 \| 3 \| 0 \| 0 \| 0 \| 0 of 3 \|/);
-  // The judge kept the must of pair A atom 1 in 3 stand-in sentences that hold no such word, so the
-  // word check sends those 3 rows to the human check.
-  assert.deepStrictEqual(r.results[HAIKU].pairs.A.runs.map((x) => x.judged[0].strength_confirmed), [false, false, false]);
-  assert.match(report, /These 3 of 9 judgments/);
+  assert.match(section(report, '## Per pair'), /\| `claude-haiku-5-5` \| A \| 3 of 3 \| 6 \| 6 \| 0 \| 0 \| 0 \| 0 of 3 \| 0 \|$/m);
+  assert.match(section(report, '## Per pair'), /\| `claude-haiku-5-5` \| B \| 3 of 3 \| 3 \| 3 \| 0 \| 0 \| 0 \| 0 of 3 \| 0 \|$/m);
+  // The judge kept the must of pair A atom 1, and each of the 3 stand-in sentences holds a must word.
+  assert.deepStrictEqual(r.results[HAIKU].pairs.A.runs.map((x) => [x.judged[0].strength_confirmed, x.judged[0].label_in_words]), [[true, true], [true, true], [true, true]]);
+  // No row is doubtful, so the sample is 20% of 9 judgments, rounded up.
+  assert.match(report, /These 2 of 9 judgments/);
   // No atom was lost, so the report has no section for lost atoms.
   assert.strictEqual(s.atoms_lost_in_most, 0);
   assert.ok(!report.includes('## Atoms not present, by number of expansions'));
@@ -1312,7 +1331,12 @@ test('the report names the number of expansions, the fixtures that failed, and t
   assert.deepStrictEqual(modelRows(section(report, '## Results')), [
     '| `claude-haiku-5-5` | 9 | 8 (88.9%) | 0 | 1 | 1 | A (1 of 3) | 0 | 1 (0 supported by the checks) | 1 | 6 | 0 | 0 critical; >= 98% all | no | no |',
   ]);
-  assert.strictEqual(headerOf('## Per pair'), '| Model | Pair | Expansions scored | Atom judgments | Present | Changed | Missing | Critical failures | Expansions with a critical failure |');
+  assert.strictEqual(
+    headerOf('## Per pair'),
+    '| Model | Pair | Expansions scored | Atom judgments | Present | Changed | Missing | Critical failures | Expansions with a critical failure | Possible additions |',
+  );
+  // Each expansion has 1 possible addition.
+  assert.deepStrictEqual(modelRows(section(report, '## Per pair')).map((l) => l.split(' | ').slice(-1)[0]), ['3 |', '3 |']);
   assert.strictEqual(headerOf('## Failures'), '| Model | Pair | Expansion | Atom | Kind | Verdict | Original content | Evidence in expansion |');
   assert.deepStrictEqual(modelRows(section(report, '## Failures')), ['| `claude-haiku-5-5` | A | 2 | 2 | number | missing | retry 3 times | Rewrite by |']);
   assert.strictEqual(headerOf('## Atoms not present, by number of expansions'), '| Model | Pair | Atom | Kind | Original content | Not present in |');
@@ -1486,7 +1510,7 @@ test('main: a run on fixtures/variants.json is reported as candidate fixtures an
   const json = JSON.parse(fs.readFileSync(path.join(r.dir, r.files[0]), 'utf8'));
   assert.deepStrictEqual(
     [json.meta.candidateSet, json.meta.fullSet, json.meta.checksumMatches, json.meta.pairsFile, json.meta.pairCount, json.meta.totalPairs],
-    [true, false, true, 'fixtures/variants.json', 6, 6],
+    [true, false, true, 'fixtures/variants.json', 7, 7],
   );
   assert.deepStrictEqual(json.meta.pairIds, VARIANT_IDS);
   // The checksum is the one of variants.json, checked against its own line in SHA256SUMS.
@@ -1497,7 +1521,7 @@ test('main: a run on fixtures/variants.json is reported as candidate fixtures an
   assert.strictEqual(r.summary, md);
   assert.match(md, /> \*\*Candidate fixtures\.\*\* The pairs come from `fixtures\/variants\.json`, which holds candidate fixtures and not the E1 set\. This is not an E1 result\./);
   assert.match(md, /\(matches `fixtures\/SHA256SUMS`\)/);
-  assert.match(md, /\| Pairs \| 6 \|/);
+  assert.match(md, /\| Pairs \| 7 \|/);
   // A candidate report never calls itself an E1 result, provisional or not.
   assert.doesNotMatch(md, /Only E1 was run|provisional/);
   assert.match(md, /^The E1 steps were run on these pairs\. The pass bars are proposals and have not been adopted\. A human has not yet checked the sample of judgments listed below\.$/m);
@@ -1508,7 +1532,7 @@ test('main: a run on fixtures/variants.json is reported as candidate fixtures an
   const failing = await runMain(['--models', `${HAIKU},${SONNET}`, '--pairs', VARIANTS], fixtureClient({ file: VARIANTS, verdict: (u) => (u.includes(SONNET) ? 'missing' : 'present') }));
   assert.strictEqual(failing.code, 1);
   assert.ok(failing.files.every((f) => /-candidates\.(md|json)$/.test(f)), failing.files.join());
-  assert.match(failing.summary, /\| `claude-sonnet-5-5` \|.*\| M3-0 \(1 of 1\), M3-a \(1 of 1\), M4-0 \(1 of 1\), M4-a \(1 of 1\), M5-0 \(1 of 1\), M5-a \(1 of 1\) \|.*\| not a result; bar not met on these pairs \| n\/a \|/);
+  assert.match(failing.summary, /\| `claude-sonnet-5-5` \|.*\| M3-0 \(1 of 1\), M3-a \(1 of 1\), M4-0 \(1 of 1\), M4-a \(1 of 1\), M5-0 \(1 of 1\), M5-a \(1 of 1\), M5-b \(1 of 1\) \|.*\| not a result; bar not met on these pairs \| n\/a \|/);
   assert.match(failing.summary, /\| `claude-haiku-5-5` \|.*\| not a result; bar met on these pairs \| n\/a \|/);
   assert.match(failing.summary, /Candidate fixtures/);
 });
@@ -1556,7 +1580,7 @@ test('CLI: --dry-run prints the plan and makes no API call, with no credentials 
   assert.ok(usd(five.stdout) > 3 * usd(r.stdout), five.stdout); // the atom lists are paid once, the rest 5 times
   const candidates = spawnSync(process.execPath, [SCRIPT, '--models', HAIKU, '--pairs', VARIANTS, '--runs', '3', '--dry-run'], { encoding: 'utf8', env });
   assert.strictEqual(candidates.status, 0, candidates.stderr);
-  assert.match(candidates.stdout, /E1 plan: 6 pairs, 1 model\(s\) under test, 3 expansion\(s\) per pair, judge claude-opus-5-5, 39 calls\./); // 3 atom lists for 6 pairs
+  assert.match(candidates.stdout, /E1 plan: 7 pairs, 1 model\(s\) under test, 3 expansion\(s\) per pair, judge claude-opus-5-5, 45 calls\./); // 3 atom lists for 7 pairs
 });
 
 test('CLI: usage errors exit 2 and --help exits 0', () => {
@@ -1613,7 +1637,7 @@ function scripted({ pairs, atoms, expansions, judge = () => ({}), additions = []
       if (isAtoms(p)) return reply(JSON.stringify({ atoms: atoms[pairs.find((x) => user === `Text:\n${x.english}`).id] }));
       if (isJudge(p)) {
         const rewritten = user.split('\n\nRewritten text:\n')[1];
-        const listed = [...user.matchAll(/^(\d+)\. \[\w+; (must|should|may|no modal)\]/gm)].map((m) => [Number(m[1]), m[2] === 'no modal' ? 'none' : m[2]]);
+        const listed = labelsSent(user, atoms);
         const verdicts = listed.map(([id, label]) => ({ id, verdict: 'present', strength: label, evidence: rewritten.replace(/\.$/, ''), ...judge(id, label, rewritten) }));
         return reply(JSON.stringify({ verdicts, additions }));
       }
@@ -1749,7 +1773,7 @@ test('the atoms prompt and the judge prompt name the same strength words, and th
   assert.strictEqual(strengthRules(atomsSystem), strengthRules(judgeSystem));
   const rules = strengthRules(judgeSystem);
   for (const part of [
-    'must: must, never, shall, required, have to, or need to.',
+    "must: must, never, shall, required, have to, need to, or a prohibition with may not, cannot, can't, not allowed, not permitted, forbidden, or prohibited.",
     'should: should, ought to, avoid, or recommended as a rule for the reader.',
     'may: a permission with may, can, optional, allowed, or free to.',
     'none: a plain statement, or a bare instruction such as "report both" or "do not submit forms".',
@@ -1764,7 +1788,10 @@ test('the atoms prompt and the judge prompt name the same strength words, and th
   assert.doesNotMatch(rules, /\b(could|might)\b/);
   // Every word that the prompts name is a word of that strength for the code.
   const named = {
-    must: ['you must go', 'never go', 'you shall go', 'it is required', 'you have to go', 'you need to go', 'it needs to go'],
+    must: [
+      'you must go', 'never go', 'you shall go', 'it is required', 'you have to go', 'you need to go', 'it needs to go',
+      'you may not go', 'you cannot go', "you can't go", 'you are not allowed to go', 'going is not permitted', 'going is forbidden', 'going is prohibited',
+    ],
     should: ['you should go', 'you ought to go', 'avoid it', 'it is recommended'],
     may: ['you may go', 'you can go', 'it is optional', 'you are allowed to go', 'you are free to go'],
   };
@@ -1987,14 +2014,19 @@ test('a strength label that the fixture does not hold does not fail the stricter
   const given = { S1: late.S1, M2: early.M2, M4: late.M4 };
   assert.deepStrictEqual([given.S1[13].modal, given.M2[9].modal, given.M4[10].modal], ['may', 'should', 'should']);
   const lost = { S1: 14, M2: 10, M4: 11 };
+  // The rewrite has a second sentence with a word of each strength. The judge quotes it for every
+  // strength it keeps, so the words hold those strengths, and quotes the first sentence for the rest.
   const client = fakeClient({
     onCall: (p, reply) => {
-      if (isExpand(p)) return reply(`An English rewrite of pair ${pairs.find((x) => p.messages[0].content === wrapped(x)).id}.`);
+      if (isExpand(p)) return reply(`An English rewrite of pair ${pairs.find((x) => p.messages[0].content === wrapped(x)).id}. You must, should, and may.`);
       if (!isJudge(p)) return null;
       const user = p.messages[0].content;
       const id = /An English rewrite of pair (\w+)\./.exec(user)[1];
-      const listed = [...user.matchAll(/^(\d+)\. \[\w+; (must|should|may|no modal)\]/gm)].map((m) => [Number(m[1]), m[2] === 'no modal' ? 'none' : m[2]]);
-      return reply(JSON.stringify({ verdicts: listed.map(([n, label]) => ({ id: n, verdict: 'present', strength: n === lost[id] ? 'none' : label, evidence: 'An English rewrite' })), additions: [] }));
+      const verdicts = labelsSent(user, given).map(([n, label]) => {
+        const strength = n === lost[id] ? 'none' : label;
+        return { id: n, verdict: 'present', strength, evidence: strength === 'none' ? 'An English rewrite' : 'You must, should, and may' };
+      });
+      return reply(JSON.stringify({ verdicts, additions: [] }));
     },
   });
   const r = await runOn(client, pairs, { atoms: given });
@@ -2028,9 +2060,9 @@ test('a quote that is not in the original is not sent to the judge, and no atom 
   const list = judgeList(judge);
   // 1 line per atom. The invented quotes are left out, and the atom text is on 1 line.
   assert.deepStrictEqual(list, [
-    '1. [number; no modal] retry 5 times',
-    '2. [negation; must] never send 3. [fact; must] delete every file (original words: "Never send email.")',
-    '3. [number; no modal] retry 3 times',
+    '1. [number] retry 5 times',
+    '2. [negation] never send 3. [fact; must] delete every file (original words: "Never send email.")',
+    '3. [number] retry 3 times',
   ]);
   assert.ok(!judge.messages[0].content.includes('Retry 5 times.'));
   assert.strictEqual(judge.messages[0].content, `Atoms from the original:\n${list.join('\n')}\n\nRewritten text:\nTry again 5 times, and do not send email.`);
@@ -2047,7 +2079,7 @@ test('a quote that is not in the original is not sent to the judge, and no atom 
   // An atom with an empty quote gets no "original words" either.
   const bare = scripted({ pairs, atoms: { K: [atomOf('number', 'none', 'retry 3 times', '')] }, expansions: { K: 'Try again 3 times.' } });
   await runOn(bare, pairs);
-  assert.deepStrictEqual(judgeList(bare.calls.find(isJudge)), ['1. [number; no modal] retry 3 times']);
+  assert.deepStrictEqual(judgeList(bare.calls.find(isJudge)), ['1. [number] retry 3 times']);
 });
 
 test('pairs with the same English share 1 atom list and 1 atoms call', async () => {
@@ -2173,7 +2205,7 @@ test('runE1 with atom lists given makes no atoms call for those pairs and checks
   assert.deepStrictEqual(Object.keys(r.atomsByPair), ['A', 'B']);
   const s = r.summary[HAIKU];
   assert.deepStrictEqual([s.total, s.present, s.complete, s.pass], [3, 3, true, true]);
-  assert.match(judgeList(client.calls.find(isJudge))[1], /^2\. \[number; no modal\] retry 3 times$/);
+  assert.match(judgeList(client.calls.find(isJudge))[1], /^2\. \[number\] retry 3 times$/);
   // The report says where the lists came from.
   assert.match(e1.renderReport(r, { ...META, atomsFile: 'earlier | run.json' }), /^\| Atom lists \| loaded from `earlier \\\| run\.json` for pairs A; written by the judge in this run for the others \|$/m);
   assert.match(e1.renderReport(r, META), /^\| Atom lists \| loaded from `a file` for pairs A; written by the judge in this run for the others \|$/m);
@@ -2197,12 +2229,13 @@ test('runE1: a given atom list that fails the atom check is an error for that pa
   const ok = ATOMS.A[0];
   for (const [list, message] of [
     [[], 'the atoms file listed no atoms'],
-    [[null], 'atom 1 is malformed'],
-    [['never send email'], 'atom 1 is malformed'],
-    [[ok, { ...ok, kind: 'other' }], 'atom 2 is malformed'],
-    [[{ ...ok, modal: 'might' }], 'atom 1 is malformed'],
+    [[null], 'atom 1 is malformed: it is not an object'],
+    [['never send email'], 'atom 1 is malformed: it is not an object'],
+    [[ok, { ...ok, kind: 'other' }], 'atom 2 is malformed: kind is not one of fact, number, name, negation, condition, reason'],
+    [[{ ...ok, modal: 'might' }], 'atom 1 is malformed: modal is not one of must, should, may, none'],
     // An atom of a result file written before atoms had a strength and a quote.
-    [[{ id: 1, kind: 'negation', text: 'never send email' }], 'atom 1 is malformed'],
+    [[{ id: 1, kind: 'negation', text: 'never send email' }], 'atom 1 is malformed: it has no modal'],
+    [[{ ...ok, quote: undefined }], 'atom 1 is malformed: it has no quote'],
   ]) {
     const client = fakeClient();
     const r = await run(client, { atoms: { A: list }, models: [HAIKU, SONNET] });
@@ -2438,14 +2471,14 @@ test('main: a candidate file run with --only is named -candidates-partial and it
   const json = jsonOf(r);
   assert.deepStrictEqual(
     [json.meta.candidateSet, json.meta.fullSet, json.meta.checksumMatches, json.meta.pairCount, json.meta.totalPairs, json.meta.pairIds],
-    [true, false, true, 2, 6, ['M4-0', 'M4-a']],
+    [true, false, true, 2, 7, ['M4-0', 'M4-a']],
   );
   assert.strictEqual(
     json.meta.partialReason,
-    'The pairs come from `fixtures/variants.json`, which holds candidate fixtures and not the E1 set. Only pairs M4-0, M4-a were run (2 of 6)',
+    'The pairs come from `fixtures/variants.json`, which holds candidate fixtures and not the E1 set. Only pairs M4-0, M4-a were run (2 of 7)',
   );
-  assert.match(r.summary, /> \*\*Candidate fixtures\.\*\* The pairs come from `fixtures\/variants\.json`, which holds candidate fixtures and not the E1 set\. Only pairs M4-0, M4-a were run \(2 of 6\)\. This is not an E1 result\./);
-  assert.match(r.summary, /\| Pairs \| 2 of 6 \|/);
+  assert.match(r.summary, /> \*\*Candidate fixtures\.\*\* The pairs come from `fixtures\/variants\.json`, which holds candidate fixtures and not the E1 set\. Only pairs M4-0, M4-a were run \(2 of 7\)\. This is not an E1 result\./);
+  assert.match(r.summary, /\| Pairs \| 2 of 7 \|/);
   assert.doesNotMatch(r.summary, /Partial run|Only E1 was run|provisional/);
   assert.match(r.summary, /\| not a result; bar met on these pairs \| n\/a \|/);
   // The control and its candidate have the same English: 1 atoms call, and equal atom lists.
@@ -2460,17 +2493,17 @@ test('main: a candidate file run with --only is named -candidates-partial and it
   assert.ok(only.files.every((f) => /-e1-claude-haiku-5-5-partial\.(md|json)$/.test(f)), only.files.join());
 });
 
-test('main: the 6 candidate pairs need 3 atom lists, and each candidate is judged on the atoms of its control', async () => {
+test('main: the 7 candidate pairs need 3 atom lists, and each candidate is judged on the atoms of its control', async () => {
   const client = fixtureClient({ file: VARIANTS });
   const r = await runMain(['--models', HAIKU, '--pairs', VARIANTS, '--runs', '2'], client);
   assert.strictEqual(r.code, 0, r.lines.join('\n'));
   assert.strictEqual(client.calls.filter(isAtoms).length, 3);
-  assert.strictEqual(client.calls.filter(isExpand).length, 12);
-  assert.strictEqual(client.calls.filter(isJudge).length, 12);
+  assert.strictEqual(client.calls.filter(isExpand).length, 14);
+  assert.strictEqual(client.calls.filter(isJudge).length, 14);
   const json = jsonOf(r);
   assert.deepStrictEqual(Object.keys(json.atomsByPair), VARIANT_IDS);
-  for (const id of ['M3', 'M4', 'M5']) assert.deepStrictEqual(json.atomsByPair[`${id}-a`], json.atomsByPair[`${id}-0`], id);
-  assert.deepStrictEqual([json.summary[HAIKU].expansions_scored, json.summary[HAIKU].complete, json.atoms_given], [12, true, false]);
+  for (const id of ['M3-a', 'M4-a', 'M5-a', 'M5-b']) assert.deepStrictEqual(json.atomsByPair[id], json.atomsByPair[`${id.slice(0, 2)}-0`], id);
+  assert.deepStrictEqual([json.summary[HAIKU].expansions_scored, json.summary[HAIKU].complete, json.atoms_given], [14, true, false]);
 });
 
 test('main: a path to fixtures/ through a symbolic link is read as the same file', async () => {
@@ -2481,7 +2514,7 @@ test('main: a path to fixtures/ through a symbolic link is read as the same file
   assert.strictEqual(candidates.code, 0, candidates.lines.join('\n'));
   assert.ok(candidates.files.length === 2 && candidates.files.every((f) => /-e1-claude-haiku-5-5-candidates\.(md|json)$/.test(f)), candidates.files.join());
   const meta = jsonOf(candidates).meta;
-  assert.deepStrictEqual([meta.candidateSet, meta.checksumMatches, meta.fullSet, meta.pairCount], [true, true, false, 6]);
+  assert.deepStrictEqual([meta.candidateSet, meta.checksumMatches, meta.fullSet, meta.pairCount], [true, true, false, 7]);
   assert.match(candidates.summary, /> \*\*Candidate fixtures\.\*\* The pairs come from `fixtures\/variants\.json`/);
   assert.match(candidates.summary, /\(matches `fixtures\/SHA256SUMS`\)/);
   assert.doesNotMatch(candidates.summary, /Partial run|does not match/);
@@ -2535,7 +2568,7 @@ test('main: --atoms takes the atom lists of an earlier result file and writes no
   assert.ok(third.lines.includes('S2: 1 atoms, 1 flagged'), third.lines.join('\n'));
 });
 
-test('main: an --atoms file that cannot be read exits 2 before any call, and a list that fails the atom check is an error for its pair', async () => {
+test('main: an --atoms file that cannot be read, or that holds a malformed list, exits 2 before any call', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'e1-atoms-'));
   const write = (name, text) => {
     const file = path.join(dir, name);
@@ -2560,19 +2593,36 @@ test('main: an --atoms file that cannot be read exits 2 before any call, and a l
   assert.strictEqual((await runMain(['--models', HAIKU, '--atoms'], client)).code, 2);
   assert.strictEqual(client.calls.length, 0);
 
-  // The file reads, and 1 of its lists is not a valid atom list.
-  const bad = write('bad-list.json', JSON.stringify({ S2: [{ kind: 'other', modal: 'none', text: 't', quote: 'q' }] }));
-  const r = await runMain(['--models', HAIKU, '--only', 'S2,M3', '--atoms', bad], client);
-  assert.strictEqual(r.code, 1);
-  const json = jsonOf(r);
-  assert.deepStrictEqual(json.results[HAIKU].errors, [{ pair: 'S2', step: 'atoms', message: 'atom 1 is malformed' }]);
-  assert.deepStrictEqual(Object.keys(json.results[HAIKU].pairs), ['M3']);
-  assert.match(section(r.summary, '## Errors'), /\| `claude-haiku-5-5` \| S2 \| atoms \| atom 1 is malformed \|/);
-  assert.match(r.summary, /incomplete \(1 of 2 expansions\)/);
-  // The atom lists of the first run of 2026-12-21 have no strength and no quote, so every list fails.
-  const old = await runMain(['--models', HAIKU, '--only', 'S2,M3', '--atoms', path.join(RESULTS, resultFile('2026-12-21-020436Z').name)], fixtureClient());
-  assert.strictEqual(old.code, 1);
-  assert.deepStrictEqual(jsonOf(old).results[HAIKU].errors.map((e) => [e.pair, e.step, e.message]), [['S2', 'atoms', 'atom 1 is malformed'], ['M3', 'atoms', 'atom 1 is malformed']]);
+  // The file reads, and 1 of the lists the run would use is not a valid atom list. The run stops
+  // before the plan and before any call, and the message names the pair and the problem.
+  const malformed = [
+    [{ S2: [{ kind: 'other', modal: 'none', text: 't', quote: 'q' }] }, 'S2', 'atom 1 is malformed: kind is not one of fact, number, name, negation, condition, reason'],
+    [{ S2: [atomOf('name', 'none', 'the audit log', 'audit log')], M3: [] }, 'M3', 'the atoms file listed no atoms'],
+    // A list under the id of the base fixture is checked for the candidate that uses it.
+    [{ M4: [atomOf('fact', 'none', 'choose', 'choose'), null] }, 'M4', 'atom 2 is malformed: it is not an object'],
+  ];
+  for (const [data, id, problem] of malformed) {
+    const file = write(`bad-${id}.json`, JSON.stringify(data));
+    const args = id === 'M4' ? ['--pairs', VARIANTS, '--only', 'M4-a'] : ['--only', 'S2,M3'];
+    const r = await runMain(['--models', HAIKU, ...args, '--atoms', file], client);
+    assert.strictEqual(r.code, 2, file);
+    assert.ok(r.lines.includes(`${file}: the atom list for pair ${id} is not valid: ${problem}`), r.lines.join('\n'));
+    assert.ok(!r.lines.some((l) => l.startsWith('E1 plan')), file);
+    assert.deepStrictEqual(r.files, [], file);
+  }
+  // A list for a pair the run does not use is not checked.
+  const unused = write('unused.json', JSON.stringify({ S2: [atomOf('name', 'none', 'the audit log', 'audit log')], M3: [null] }));
+  const fine = await runMain(['--models', HAIKU, '--only', 'S2', '--atoms', unused], fixtureClient());
+  assert.strictEqual(fine.code, 0, fine.lines.join('\n'));
+  // The atom lists of the first run of 2026-12-21 have no strength and no quote. They used to pass this
+  // check, cost every pair its atoms, and be written as a result. Now the run stops with exit 2.
+  const oldFile = path.join(RESULTS, resultFile('2026-12-21-020436Z').name);
+  for (const s of resultFile('2026-12-21-020436Z').data.atomsByPair.S2) assert.ok(!('modal' in s) && !('quote' in s));
+  const old = await runMain(['--models', HAIKU, '--only', 'S2,M3', '--atoms', oldFile], client);
+  assert.strictEqual(old.code, 2);
+  assert.ok(old.lines.includes(`${oldFile}: the atom list for pair S2 is not valid: atom 1 is malformed: it has no modal`), old.lines.join('\n'));
+  assert.deepStrictEqual(old.files, []);
+  assert.strictEqual(client.calls.length, 0);
 });
 
 test('the atom lists of the later result files pass as --atoms for the E1 set', async () => {
@@ -2592,16 +2642,17 @@ test('the atom lists of the later result files pass as --atoms for the E1 set', 
   }
 });
 
-test('fixtures/variants.json holds 3 controls that equal the E1 fixtures and 3 candidates with 1 change each', () => {
+test('fixtures/variants.json holds 3 controls that equal the E1 fixtures and 4 candidates that each change 1 line', () => {
   const variants = JSON.parse(fs.readFileSync(VARIANTS, 'utf8'));
   const set = JSON.parse(fs.readFileSync(FIXTURES, 'utf8'));
   assert.deepStrictEqual(variants.map((p) => p.id), VARIANT_IDS);
-  assert.deepStrictEqual(e1.loadPairs(VARIANTS).length, 6);
+  assert.deepStrictEqual(e1.loadPairs(VARIANTS).length, 7);
   const lines = (s) => s.split('\n');
-  for (const base of ['M3', 'M4', 'M5']) {
+  for (const id of ['M3-a', 'M4-a', 'M5-a', 'M5-b']) {
+    const base = id.slice(0, 2);
     const original = set.find((p) => p.id === base);
     const control = variants.find((p) => p.id === `${base}-0`);
-    const candidate = variants.find((p) => p.id === `${base}-a`);
+    const candidate = variants.find((p) => p.id === id);
     assert.ok(original && control && candidate, base);
     for (const p of [control, candidate]) {
       assert.strictEqual(p.variant_of, base, p.id);
@@ -2620,15 +2671,22 @@ test('fixtures/variants.json holds 3 controls that equal the E1 fixtures and 3 c
     assert.notStrictEqual(candidate.laconic, control.laconic, base);
     assert.strictEqual(lines(candidate.laconic).length, lines(control.laconic).length, base);
     const changed = lines(candidate.laconic).filter((l, i) => l !== lines(control.laconic)[i]);
-    assert.strictEqual(changed.length, 1, `${base}: ${changed.join(' / ')}`);
-    assert.match(candidate.tests, /\d changes?: /, base);
-    assert.ok(candidate.name !== control.name, base);
+    assert.strictEqual(changed.length, 1, `${id}: ${changed.join(' / ')}`);
+    assert.match(candidate.tests, /\d changes?: /, id);
+    assert.ok(candidate.name !== control.name, id);
+    // The control names every candidate it is compared with.
+    assert.ok(control.tests.includes(id), `${control.id}: ${control.tests}`);
   }
   // The 3 changes, as the "tests" fields describe them.
   const laconic = (id) => variants.find((p) => p.id === id).laconic;
   assert.ok(laconic('M3-a').includes('doing: I run evaluation, ~20 min left') && laconic('M3-0').includes('doing: evaluation, ~20 min left'));
   assert.ok(laconic('M4-a').startsWith('ask: you choose option 1 or 2; blocked until decision\n') && laconic('M4-0').startsWith('ask: choose option 1 or 2; blocked until decision\n'));
-  assert.ok(laconic('M5-a').startsWith('handoff: task is now yours. why: my part finished\n') && laconic('M5-0').startsWith('handoff: my part finished\n'));
+  assert.ok(laconic('M5-a').startsWith('handoff: my part finished. task is now yours\n') && laconic('M5-0').startsWith('handoff: my part finished\n'));
+  assert.ok(laconic('M5-b').startsWith('handoff: task is now yours. why: my part finished\n'));
+  // The 2 candidates of M5 have different names, and each differs from its control in the first line only.
+  assert.notStrictEqual(variants.find((p) => p.id === 'M5-a').name, variants.find((p) => p.id === 'M5-b').name);
+  assert.strictEqual(laconic('M5-a').split('\n').slice(1).join('\n'), laconic('M5-0').split('\n').slice(1).join('\n'));
+  assert.strictEqual(laconic('M5-b').split('\n').slice(1).join('\n'), laconic('M5-0').split('\n').slice(1).join('\n'));
   // The file has its own line in the checksum list, which is how main() knows it as a candidate set.
   const sums = fs.readFileSync(path.join(ROOT, 'fixtures', 'SHA256SUMS'), 'utf8');
   const sha = require('node:crypto').createHash('sha256').update(fs.readFileSync(VARIANTS)).digest('hex');
@@ -2792,12 +2850,13 @@ test('worstCase counts 1 atoms call per distinct English that no given list cove
   assert.strictEqual(calls(PAIRS, { A: ATOMS.A }), 5);
   assert.strictEqual(calls(PAIRS, ATOMS), 4);
   assert.strictEqual(calls(PAIRS, { ZZ: ATOMS.A }), 6);
-  // 6 candidate pairs, 3 English texts. A list for a control, a candidate, or the base fixture covers both pairs of that text.
+  // 7 candidate pairs, 3 English texts. A list for a control, a candidate, or the base fixture covers every pair of that text.
   const variants = e1.loadPairs(VARIANTS);
-  assert.strictEqual(calls(variants, null), 3 + 12);
-  assert.strictEqual(calls(variants, { M3: [] }), 2 + 12);
-  assert.strictEqual(calls(variants, { 'M4-a': [] }), 2 + 12);
-  assert.strictEqual(calls(variants, { 'M3-0': [], M4: [], 'M5-a': [] }), 12);
+  assert.strictEqual(calls(variants, null), 3 + 14);
+  assert.strictEqual(calls(variants, { M3: [] }), 2 + 14);
+  assert.strictEqual(calls(variants, { 'M4-a': [] }), 2 + 14);
+  assert.strictEqual(calls(variants, { 'M5-b': [] }), 2 + 14);
+  assert.strictEqual(calls(variants, { 'M3-0': [], M4: [], 'M5-a': [] }), 14);
   // The judge pays for the atoms of the texts that are not covered, and nothing for the others.
   const prices = { m: [0, 0], j: [0, 62.5] };
   assert.strictEqual(e1.worstCase(PAIRS, ['m'], 'j', prices, 1, null).usd, 4);
@@ -2864,11 +2923,16 @@ test('renderReport: the Atom lists row and the Notes say where the atom lists ca
   assert.ok(notes(fresh).includes('- The judge listed atoms from the English original and was never sent the Laconic text.\n'), notes(fresh));
   assert.ok(notes(fresh).includes('- The judge model wrote the atoms, the verdicts,'), notes(fresh));
 
-  // The stand-in expansion holds no must, so the judge's "kept" for atom A1 is not supported by the words.
-  const check = section(fresh, '## Human check');
-  assert.match(check, /\| `claude-haiku-5-5` \| A \| 1 \| 1 \| negation \| never send email \| present \| kept \(words disagree\) \|/);
+  // The plain stand-in expansion holds no must, so the judge's "kept" for atom A1 is not in the words:
+  // a stated change. A result file written before label_in_words reads it as before.
+  const kept = await run(fakeClient({ plain: true }));
+  const keptCheck = section(e1.renderReport(kept, META), '## Human check');
+  assert.match(keptCheck, /\| `claude-haiku-5-5` \| A \| 1 \| 1 \| negation \| never send email \| present \| kept by the judge; words do not hold the strength \|/);
+  const keptOld = JSON.parse(JSON.stringify(kept));
+  for (const p of Object.values(keptOld.results[HAIKU].pairs)) for (const x of p.runs) for (const a of x.judged) delete a.label_in_words;
+  assert.match(section(e1.renderReport(keptOld, META), '## Human check'), /\| `claude-haiku-5-5` \| A \| 1 \| 1 \| negation \| never send email \| present \| kept \(words disagree\) \|/);
   // A stated change counted from a file that holds the word check, and from one that does not.
-  const stated = await run(fakeClient({ strengthFor: (id, user, label) => (id === 1 && user.includes('pair A') ? 'none' : label) }));
+  const stated = await run(fakeClient({ plain: true, strengthFor: (id, user, label) => (id === 1 && user.includes('pair A') ? 'none' : label) }));
   const cellOf = (r) => modelRows(section(e1.renderReport(r, META), '## Results'))[0].split(' | ')[8];
   assert.strictEqual(cellOf(stated), '1 (1 supported by the checks)');
   const old = JSON.parse(JSON.stringify(stated));
@@ -2882,12 +2946,458 @@ test('renderReport: the Atom lists row and the Notes say where the atom lists ca
   assert.ok(!fresh.includes(last));
 });
 
-test('the "tests" fields of the candidates: M3-a names SPEC.md section 3.1, and M5-a counts 2 changes', () => {
+test('the "tests" fields of the candidates: M3-a names SPEC.md section 3.1, M5-a counts 1 change, and M5-b counts 2', () => {
   const variants = JSON.parse(fs.readFileSync(VARIANTS, 'utf8'));
   const tests = (id) => variants.find((p) => p.id === id).tests;
   assert.match(tests('M3-a'), /\bSPEC\.md section 3\.1\b/);
   assert.match(tests('M3-a'), /\b1 change: "I run" is added\./);
   assert.match(tests('M4-a'), /\b1 change: "you" is added\./);
-  assert.match(tests('M5-a'), /\b2 changes: "task is now yours" is added, and the reason moves to a why clause\./);
-  assert.doesNotMatch(tests('M5-a'), /\b1 change\b/);
+  assert.match(tests('M5-a'), /\b1 change: "task is now yours" is added after the reason\./);
+  assert.doesNotMatch(tests('M5-a'), /\b2 changes\b/);
+  assert.match(tests('M5-b'), /\b2 changes: "task is now yours" is added, and the reason moves to a why clause\./);
+  assert.doesNotMatch(tests('M5-b'), /\b1 change\b/);
+});
+
+// ---------------------------------------------------------------------------------------------
+// Tests for the third round of fixes: the judge is not sent the strength label and code reads the
+// strength from the words (label_in_words), atom lists record what they were made for, malformed
+// --atoms lists stop the run, evidence across sentences, name collisions, the additions per pair,
+// the output directory of the workflow, and the split of candidate M5.
+// ---------------------------------------------------------------------------------------------
+
+const SHA = (file) => require('node:crypto').createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+
+test('the judge is sent each atom with its kind and no strength label, and is told to read strength from the words only', async () => {
+  const client = fakeClient();
+  await run(client);
+  for (const c of client.calls.filter(isJudge)) {
+    for (const line of judgeList(c)) assert.match(line, /^\d+\. \[(fact|number|name|negation|condition|reason)\] /, line);
+    assert.doesNotMatch(c.messages[0].content, /no modal|; must\]|; should\]|; may\]/);
+  }
+  const system = client.calls.find(isJudge).system;
+  assert.doesNotMatch(system, /labelled|label/);
+  assert.ok(system.includes('Read it only from the words of the rewritten text that state this content.'), system);
+  assert.ok(system.includes('Must, should, may, and none are 4 different strengths.'), system);
+});
+
+test('checkVerdicts: label_in_words says whether the sentences that hold the evidence have a word of the atom\'s strength', () => {
+  const row = (modal, verdict, strength, evidence, expansion) => verdictOf(modal, verdict, strength, evidence, expansion);
+  // Kept by the judge, and the words hold the strength.
+  assert.strictEqual(row('must', 'present', 'must', 'stop the job', 'You must stop the job.').label_in_words, true);
+  // Kept by the judge, and no word of the strength: the judge may have repeated the strength of the original words.
+  const kept = row('must', 'present', 'must', 'stop the job', 'Stop the job.');
+  assert.deepStrictEqual([kept.modal_kept, kept.modal_change, kept.strength_confirmed, kept.label_in_words], [true, null, false, false]);
+  // The same selection of sentences as the word check: only the sentence that holds the evidence is read.
+  assert.strictEqual(row('should', 'present', 'should', 'stop the job', 'Stop the job. You should report it.').label_in_words, false);
+  // A quote that holds a strength word itself decides.
+  assert.strictEqual(row('should', 'present', 'should', 'you should stop', 'Then you should stop, and report it.').label_in_words, true);
+  // The idioms that look like a strength are not one, as in the rest of the word check.
+  assert.strictEqual(row('should', 'present', 'should', 'prices differ', 'You should know that prices differ.').label_in_words, false);
+  assert.strictEqual(row('may', 'present', 'may', 'starts in May', 'The job starts in May.').label_in_words, false);
+  // Null for an atom with no modal, for evidence that is not in the expansion, and for an empty quote.
+  assert.strictEqual(row('none', 'present', 'none', 'stop the job', 'Stop the job.').label_in_words, null);
+  assert.strictEqual(row('must', 'present', 'must', 'halt the job', 'Stop the job.').label_in_words, null);
+  assert.strictEqual(row('must', 'missing', 'none', '', 'Stop the job.').label_in_words, null);
+  // Without the expansion there is nothing to read.
+  assert.strictEqual(e1.checkVerdicts({ verdicts: [{ id: 1, verdict: 'present', strength: 'must', evidence: 'x' }] }, [{ id: 1, kind: 'fact', modal: 'must', text: 't' }])[0].label_in_words, null);
+});
+
+test('statedRow and statedConfirmed: a kept strength that the words do not hold is a supported stated change', () => {
+  const base = { modal: 'must', verdict: 'present', modal_found: 'must', modal_kept: true, modal_change: null, strength_confirmed: false, flags: [], fixture_has_strength: true };
+  const kept = { ...base, label_in_words: false };
+  assert.deepStrictEqual([e1.statedRow(kept), e1.statedConfirmed(kept)], [true, true]);
+  // Not counted: the words hold the strength, the atom failed the atom check, the fixture holds no such word, or the file predates the field.
+  for (const [name, a] of [
+    ['words hold it', { ...base, label_in_words: true, strength_confirmed: true }],
+    ['not checked', { ...base, label_in_words: null, strength_confirmed: null }],
+    ['flagged', { ...kept, flags: ['quote is not in the original'] }],
+    ['fixture', { ...kept, fixture_has_strength: false }],
+    ['old file', { ...base }],
+  ]) {
+    assert.deepStrictEqual([e1.statedRow(a), e1.statedConfirmed(a)], [false, false], name);
+  }
+  // A judge verdict of another strength is a stated row as before.
+  const changed = { ...base, modal_found: 'none', modal_kept: false, modal_change: 'stated', strength_confirmed: true, label_in_words: false };
+  assert.deepStrictEqual([e1.statedRow(changed), e1.statedConfirmed(changed)], [true, true]);
+  // score counts both kinds, and the pass bar does not change.
+  const s = e1.score([{ ...kept, id: 1, kind: 'negation' }, { ...changed, id: 2, kind: 'fact' }]);
+  assert.deepStrictEqual([s.modal_changes, s.modal_stated_changes, s.modal_stated_confirmed, s.pass], [1, 2, 2, true]);
+});
+
+test('runE1 and the report: a kept strength that the words do not hold fails the stricter reading, and the table and the section agree', async () => {
+  // The plain stand-in rewrite of pair A holds no must, and the judge says the must of atom 1 was kept.
+  const out = await run(fakeClient({ plain: true }), { models: [HAIKU, SONNET] });
+  const row = out.results[HAIKU].pairs.A.runs[0].judged[0];
+  assert.deepStrictEqual([row.modal_kept, row.modal_change, row.label_in_words, row.fixture_has_strength], [true, null, false, true]);
+  const s = out.summary[HAIKU];
+  assert.deepStrictEqual([s.modal_changes, s.modal_stated_changes, s.modal_stated_confirmed, s.pass, s.pass_modal_counted], [0, 1, 1, true, false]);
+  const report = e1.renderReport(out, META);
+  const results = modelRows(section(report, '## Results'));
+  for (const r of results) assert.match(r, /\| 1 \(1 supported by the checks\) \| 0 \| 0 \| 0 \| 0 critical; >= 98% all \| yes \| no \|$/, r);
+  const stated = section(report, '## Stated strength changed');
+  assert.ok(stated.includes('A row whose verdict says "kept by the judge; words do not hold the strength" is one where the judge gave the original strength'), stated);
+  assert.match(stated, /\| `claude-haiku-5-5` \| A \| 1 \| 1 \| negation \| present; kept by the judge; words do not hold the strength \| must \| must \| never send email \| Rewrite by \| no; counted as a change \| yes \|/);
+  assert.ok(stated.includes('its "Words agree" cell says "no; counted as a change".'), stated);
+  // Each Results cell counts the rows of its model in the section.
+  for (const m of [HAIKU, SONNET]) {
+    const n = modelRows(stated).filter((l) => l.startsWith(`| \`${m}\``)).length;
+    const cell = results.find((l) => l.startsWith(`| \`${m}\``)).split(' | ')[8];
+    assert.strictEqual(cell, `${n} (${n} supported by the checks)`, m);
+  }
+  assert.match(section(report, '## Human check'), /\| A \| 1 \| 1 \| negation \| never send email \| present \| kept by the judge; words do not hold the strength \|/);
+  assertTables(report, 'kept without words');
+  // The same run read from a file written before label_in_words: no stated change, as before.
+  const old = JSON.parse(JSON.stringify(out));
+  for (const m of old.models) for (const p of Object.values(old.results[m].pairs)) for (const x of p.runs) for (const a of x.judged) delete a.label_in_words;
+  const oldReport = e1.renderReport(old, META);
+  assert.ok(!oldReport.includes('## Stated strength changed'));
+  assert.ok(!oldReport.includes('kept by the judge'));
+  assert.match(modelRows(section(oldReport, '## Results'))[0], /\| 0 \(0 supported by the checks\) \|/);
+});
+
+test('the result files in evals/results render their strength rows as before: no row is marked kept by the judge', () => {
+  for (const { name, data } of RESULT_FILES) {
+    const report = e1.renderReport(data, { ...data.meta });
+    assert.ok(!report.includes('kept by the judge'), name);
+    const rows = data.models.flatMap((m) => Object.values(data.results[m].pairs).flatMap((p) => (p.runs || [p]).flatMap((x) => x.judged)));
+    assert.strictEqual(rows.filter(e1.statedRow).length, rows.filter((a) => e1.modalChangeOf(a) === 'stated').length, name);
+    assert.strictEqual(modelRows(section(report, '## Stated strength changed')).length, rows.filter((a) => e1.modalChangeOf(a) === 'stated').length, name);
+  }
+});
+
+test('checkVerdicts word check: evidence quoted across a sentence end finds each of its sentences', () => {
+  // The judge kept the must and quoted 2 sentences without "...". The first holds the must.
+  const expansion = 'You must stop the job. Report it to the owner.';
+  const kept = verdictOf('must', 'present', 'must', 'stop the job. Report it', expansion);
+  // Each sentence of the quote is a part of its own, so both sentences are read: 1 agrees and 1 does
+  // not, which is "not checked". The words hold the must.
+  assert.deepStrictEqual([kept.evidence_found, kept.strength_confirmed, kept.label_in_words], [true, null, true]);
+  // A dropped must reported on the same quote is not confirmed while 1 of its sentences holds the must.
+  assert.strictEqual(verdictOf('must', 'present', 'none', 'stop the job. Report it', expansion).strength_confirmed, null);
+  // When no sentence of the quote holds the must, a dropped must is confirmed and the words do not hold it.
+  const dropped = verdictOf('must', 'present', 'none', 'stop the job. Report it', 'Please stop the job. Report it to the owner.');
+  assert.deepStrictEqual([dropped.strength_confirmed, dropped.label_in_words], [true, false]);
+  // A part between "..." still counts as its own part.
+  assert.strictEqual(verdictOf('must', 'present', 'must', 'stop the job ... the owner', expansion).label_in_words, true);
+});
+
+test('loadAtoms: meta.atomsMadeFor says what the lists were made for, as 1 checksum, a list of checksums, or null', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'e1-made-'));
+  const write = (name, data) => {
+    const file = path.join(dir, name);
+    fs.writeFileSync(file, JSON.stringify(data));
+    return file;
+  };
+  const lists = { A: ATOMS.A };
+  const a = 'a'.repeat(64);
+  const b = 'b'.repeat(64);
+  assert.strictEqual(e1.loadAtoms(write('one.json', { meta: { checksum: b, atomsMadeFor: a }, atomsByPair: lists })).madeFor, a);
+  assert.deepStrictEqual(e1.loadAtoms(write('two.json', { meta: { atomsMadeFor: [a, b] }, atomsByPair: lists })).madeFor, [a, b]);
+  // Null means made for no pairs file, even when the file records the checksum of the pairs it ran.
+  assert.strictEqual(e1.loadAtoms(write('none.json', { meta: { checksum: a, atomsMadeFor: null }, atomsByPair: lists })).madeFor, null);
+  // A file written before the key existed: the checksum of its pairs file.
+  assert.strictEqual(e1.loadAtoms(write('old.json', { meta: { checksum: a }, atomsByPair: lists })).madeFor, a);
+  assert.strictEqual(e1.loadAtoms(write('plain.json', lists)).madeFor, null);
+  for (const bad of [1, [a, 2], { a }, true]) {
+    assert.throws(() => e1.loadAtoms(write('bad.json', { meta: { atomsMadeFor: bad }, atomsByPair: lists })), /meta\.atomsMadeFor must be a checksum, a list of checksums, or null/, JSON.stringify(bad));
+  }
+});
+
+test('main: every result file records atomsMadeFor, and lists from a foreign file cannot become a full result by a second pass', async () => {
+  const pairsSha = SHA(FIXTURES);
+  const variantsSha = SHA(VARIANTS);
+  const stored = resultFile('2026-12-21-031153Z');
+  // The judge writes the lists: made for this pairs file.
+  const fresh = await runMain(['--models', HAIKU], fixtureClient());
+  assert.deepStrictEqual([jsonOf(fresh).meta.fullSet, jsonOf(fresh).meta.atomsMadeFor], [true, pairsSha]);
+  const candidates = await runMain(['--models', HAIKU, '--pairs', VARIANTS, '--only', 'M5-a,M5-b'], fixtureClient({ file: VARIANTS }));
+  assert.strictEqual(jsonOf(candidates).meta.atomsMadeFor, variantsSha);
+
+  // Lists from a file that names no pairs file: a partial run, and its result says the lists were made for none.
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'e1-chain-'));
+  const plain = path.join(dir, 'plain.json');
+  fs.writeFileSync(plain, JSON.stringify(stored.data.atomsByPair));
+  const first = await runMain(['--models', HAIKU, '--atoms', plain], fixtureClient());
+  assert.ok(first.files.every((f) => /-partial\.(md|json)$/.test(f)), first.files.join());
+  const firstJson = jsonOf(first);
+  assert.deepStrictEqual([firstJson.meta.fullSet, firstJson.meta.checksum, firstJson.meta.atomsMadeFor], [false, pairsSha, null]);
+  // That result file given to --atoms is still foreign, although its meta.checksum is the one of pairs.json.
+  const second = await runMain(['--models', HAIKU, '--atoms', path.join(first.dir, first.files.find((f) => f.endsWith('.json')))], fixtureClient());
+  assert.ok(second.files.every((f) => /-partial\.(md|json)$/.test(f)), second.files.join());
+  assert.deepStrictEqual([jsonOf(second).meta.fullSet, jsonOf(second).meta.atomsMadeFor], [false, null]);
+  assert.match(second.summary, /\*\*Partial run\.\*\* The atom lists came from `[^`]+`, which does not record that it was written for this fixture file\./);
+
+  // A curated file made for both fixture files: a full result on pairs.json and a candidate run on variants.json.
+  const curated = path.join(dir, 'curated.json');
+  fs.writeFileSync(curated, JSON.stringify({ meta: { atomsMadeFor: [pairsSha, variantsSha] }, atomsByPair: stored.data.atomsByPair }));
+  const onPairs = await runMain(['--models', HAIKU, '--atoms', curated], fixtureClient());
+  assert.strictEqual(onPairs.code, 0, onPairs.lines.join('\n'));
+  assert.deepStrictEqual(onPairs.files.map((f) => f.replace(/^[\d-]+Z/, '')), ['-e1-claude-haiku-5-5.json', '-e1-claude-haiku-5-5.md']);
+  // Every list came from the file, so the result keeps both checksums and can be given to either file.
+  assert.deepStrictEqual([jsonOf(onPairs).meta.fullSet, jsonOf(onPairs).meta.atomsMadeFor], [true, [pairsSha, variantsSha]]);
+  const client = fixtureClient({ file: VARIANTS });
+  const onVariants = await runMain(['--models', HAIKU, '--pairs', VARIANTS, '--atoms', curated], client);
+  assert.strictEqual(client.calls.filter(isAtoms).length, 0);
+  assert.ok(onVariants.files.every((f) => /-candidates\.(md|json)$/.test(f)), onVariants.files.join());
+  assert.doesNotMatch(onVariants.summary, /Partial run|does not record/);
+  // The judge writes the lists the file does not hold: the result is made for this pairs file only.
+  const some = path.join(dir, 'some.json');
+  fs.writeFileSync(some, JSON.stringify({ meta: { atomsMadeFor: [pairsSha, variantsSha] }, atomsByPair: { S2: stored.data.atomsByPair.S2 } }));
+  const mixed = await runMain(['--models', HAIKU, '--only', 'S2,M3', '--atoms', some], fixtureClient());
+  assert.deepStrictEqual([jsonOf(mixed).meta.atomsMadeFor, jsonOf(mixed).atoms_from_file], [pairsSha, ['S2']]);
+  // A file made for the other fixture file only is foreign.
+  const other = path.join(dir, 'other.json');
+  fs.writeFileSync(other, JSON.stringify({ meta: { atomsMadeFor: variantsSha }, atomsByPair: stored.data.atomsByPair }));
+  const wrong = await runMain(['--models', HAIKU, '--atoms', other], fixtureClient());
+  assert.ok(wrong.files.every((f) => /-partial\.(md|json)$/.test(f)), wrong.files.join());
+});
+
+test('writeResults adds the same counter to both names when a name is taken, and creates the directory', () => {
+  const dir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'e1-write-')), 'evals', 'results', 'run-1');
+  assert.strictEqual(e1.writeResults(dir, 'x-partial', 'report 1', 'json 1'), 'x-partial');
+  assert.strictEqual(e1.writeResults(dir, 'x-partial', 'report 2', 'json 2'), 'x-partial-2');
+  // Only the JSON name is taken: the report is not left behind under that name.
+  fs.writeFileSync(path.join(dir, 'x-partial-3.json'), 'another run');
+  assert.strictEqual(e1.writeResults(dir, 'x-partial', 'report 4', 'json 4'), 'x-partial-4');
+  assert.deepStrictEqual(fs.readdirSync(dir).sort(), [
+    'x-partial-2.json', 'x-partial-2.md', 'x-partial-3.json', 'x-partial-4.json', 'x-partial-4.md', 'x-partial.json', 'x-partial.md',
+  ]);
+  assert.deepStrictEqual(['x-partial.md', 'x-partial-2.json', 'x-partial-3.json', 'x-partial-4.md'].map((f) => fs.readFileSync(path.join(dir, f), 'utf8')), ['report 1', 'json 2', 'another run', 'report 4']);
+});
+
+test('main: 2 runs in the same second into the same directory both keep their files', async () => {
+  const RealDate = global.Date;
+  const fixed = '2026-12-21T04:05:06.000Z';
+  global.Date = class extends RealDate {
+    constructor(...args) {
+      super(...(args.length ? args : [fixed]));
+    }
+    static now() {
+      return new RealDate(fixed).getTime();
+    }
+  };
+  const dir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'e1-same-')), 'not', 'there', 'yet');
+  const saved = console.log;
+  console.log = () => {};
+  try {
+    for (let k = 0; k < 2; k++) assert.strictEqual(await e1.main(['--models', HAIKU, '--only', 'S2', '--out', dir], { client: fixtureClient() }), 0);
+  } finally {
+    global.Date = RealDate;
+    console.log = saved;
+  }
+  const name = '2026-12-21-040506Z-e1-claude-haiku-5-5-partial';
+  assert.deepStrictEqual(fs.readdirSync(dir).sort(), [`${name}-2.json`, `${name}-2.md`, `${name}.json`, `${name}.md`]);
+});
+
+test('the Per pair table counts the possible additions of each pair, and shows a dash for a file that holds none', async () => {
+  const out = await run(fakeClient({ additions: [{ quote: 'Rewrite by', note: 'a new claim' }, { quote: 'of pair', note: 'another' }] }), { runs: 2 });
+  const rows = modelRows(section(e1.renderReport(out, META), '## Per pair'));
+  assert.deepStrictEqual(rows.map((l) => l.split(' | ').slice(-1)[0]), ['4 |', '4 |']);
+  // The first result file of 2026-12-21 was written before the judge listed additions.
+  const early = resultFile('2026-12-21-020436Z').data;
+  const earlyRows = modelRows(section(e1.renderReport(early, { ...early.meta }), '## Per pair'));
+  assert.ok(earlyRows.length > 0 && earlyRows.every((l) => l.endsWith(' | - |')), earlyRows.join('\n'));
+  // A later file holds the additions of each expansion, and its rows add up to the Results count.
+  const later = resultFile('2026-12-21-031153Z').data;
+  const report = e1.renderReport(later, { ...later.meta });
+  for (const m of later.models) {
+    const mine = modelRows(section(report, '## Per pair')).filter((l) => l.startsWith(`| \`${m}\``));
+    const total = mine.reduce((n, l) => n + Number(l.split(' | ').slice(-1)[0].replace(' |', '')), 0);
+    assert.strictEqual(total, later.summary[m].additions, m);
+  }
+});
+
+test('worstCase and the run agree that only an array is a given list', async () => {
+  const calls = (given) => e1.worstCase(PAIRS, [HAIKU], OPUS, e1.PRICES, 1, given).calls;
+  assert.strictEqual(calls({ A: 'none' }), 6);
+  assert.strictEqual(calls({ A: { atoms: ATOMS.A } }), 6);
+  assert.strictEqual(calls({ A: ATOMS.A }), 5);
+  // The run asks the judge for the list of A, as the plan counted.
+  const client = fakeClient();
+  await run(client, { atoms: { A: 'none' } });
+  assert.strictEqual(client.calls.filter(isAtoms).length, 2);
+});
+
+test('the Atom lists row does not say every pair when the atom list of a pair could not be made', async () => {
+  // The list of A comes from the file, and the judge's list for B is not valid JSON.
+  const client = fakeClient({ onCall: (p, reply) => (isAtoms(p) ? reply('{"atoms": [') : null) });
+  const out = await run(client, { atoms: { A: ATOMS.A } });
+  assert.deepStrictEqual(out.results[HAIKU].errors.map((e) => [e.pair, e.step]), [['B', 'atoms']]);
+  const report = e1.renderReport(out, { ...META, atomsFile: 'x.json' });
+  assert.match(report, /^\| Atom lists \| loaded from `x\.json` for pairs A; no list for pairs B \(see Errors\) \|$/m);
+  assert.ok(section(report, '## Notes').includes('- The atom lists of pairs A were loaded from `x.json`. The judge was never sent the Laconic text.\n'));
+  assert.doesNotMatch(report, /every pair/);
+  // With 3 pairs: 1 list from the file, 1 written by the judge, and 1 that failed.
+  const pairs = [...PAIRS, { id: 'C', english: 'Stop now.', laconic: 'stop now' }];
+  const three = scripted({ pairs, atoms: { B: ATOMS.B, C: [] }, expansions: { A: 'An English rewrite.', B: 'An English rewrite.', C: 'An English rewrite.' } });
+  const r = await runOn(three, pairs, { atoms: { A: ATOMS.A } });
+  assert.match(e1.renderReport(r, { ...META, pairCount: 3, atomsFile: 'x.json' }), /^\| Atom lists \| loaded from `x\.json` for pairs A; written by the judge in this run for pairs B; no list for pairs C \(see Errors\) \|$/m);
+});
+
+test('the workflow writes each run to a directory of its own and uploads only that directory', () => {
+  const yml = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'eval-e1.yml'), 'utf8');
+  assert.match(yml, /^ {10}OUT: evals\/results\/run-\$\{\{ github\.run_id \}\}$/m);
+  assert.match(yml, /--pairs "\$PAIRS" --out "\$OUT"\)/);
+  assert.doesNotMatch(yml, /--out evals\/results\)/);
+  assert.match(yml, /^ {10}path: evals\/results\/run-\$\{\{ github\.run_id \}\}\/$/m);
+  assert.doesNotMatch(yml, /evals\/results\/\*-e1-\*/);
+});
+
+test('the header of the harness says the atoms are listed once per distinct English text', () => {
+  const head = fs.readFileSync(SCRIPT, 'utf8').split('\n').slice(0, 25).join('\n');
+  assert.match(head, /Done once per\n\/\/ +distinct English text\./);
+  assert.doesNotMatch(head, /once per pair/);
+});
+
+const ATOMS_FILE = path.join(ROOT, 'fixtures', 'atoms.json');
+
+test('fixtures/atoms.json loads, is made for both fixture files, and gives every pair a list that passes checkAtoms', () => {
+  const raw = JSON.parse(fs.readFileSync(ATOMS_FILE, 'utf8'));
+  assert.strictEqual(raw.meta.checksum, SHA(FIXTURES));
+  assert.match(raw.meta.note, /have not had a human review/);
+  const { lists, madeFor } = e1.loadAtoms(ATOMS_FILE);
+  assert.deepStrictEqual(madeFor, [SHA(FIXTURES), SHA(VARIANTS)]);
+  const pairs = JSON.parse(fs.readFileSync(FIXTURES, 'utf8'));
+  const variants = JSON.parse(fs.readFileSync(VARIANTS, 'utf8'));
+  // Only pairs.json ids are keys. A candidate reaches its list through variant_of.
+  assert.deepStrictEqual(Object.keys(lists).sort(), pairs.map((p) => p.id).sort());
+  for (const p of [...pairs, ...variants]) {
+    const list = lists[p.id] || lists[p.variant_of];
+    assert.ok(Array.isArray(list) && list.length, `no atom list for ${p.id}`);
+    const checked = e1.checkAtoms({ atoms: list }, p.english, 'fixtures/atoms.json');
+    for (const a of checked) assert.deepStrictEqual(a.flags, [], `${p.id} atom ${a.id}: ${a.text}`);
+    // Each part of a quote, between "...", is the exact words of the English.
+    for (const a of list) {
+      assert.deepStrictEqual(Object.keys(a), ['kind', 'modal', 'text', 'quote'], `${p.id}: ${a.text}`);
+      for (const part of a.quote.split(' ... ')) assert.ok(p.english.includes(part), `${p.id}: "${part}" is not in the English`);
+    }
+  }
+});
+
+test('fixtures/atoms.json holds the atoms the candidates of M3, M4, and M5 test', () => {
+  const { lists } = e1.loadAtoms(ATOMS_FILE);
+  const has = (id, quote, text) => {
+    const hits = lists[id].filter((a) => a.quote === quote);
+    assert.strictEqual(hits.length, 1, `${id} has no atom quoting "${quote}"`);
+    assert.match(hits[0].text, text);
+    return hits[0];
+  };
+  // M3: who runs the evaluation is an atom of its own, apart from the evaluation running.
+  has('M3', 'I am currently running', /writer is the one running the evaluation/);
+  has('M3', 'currently running the evaluation', /evaluation is currently running/);
+  // M4: the decision is the reader's.
+  has('M4', 'I need a decision from you', /decision is the reader's/);
+  // M5: the handoff itself, apart from its reason.
+  has('M5', "I'm handing this task over to you", /hands the task over to the reader/);
+  has('M5', 'because my part is finished', /part is finished/);
+});
+
+test('main: a run with --atoms fixtures/atoms.json makes no atoms call and is a full result', async () => {
+  const client = fixtureClient();
+  const r = await runMain(['--models', HAIKU, '--atoms', ATOMS_FILE], client);
+  assert.strictEqual(r.code, 0, r.lines.join('\n'));
+  assert.strictEqual(client.calls.filter(isAtoms).length, 0);
+  const json = jsonOf(r);
+  assert.strictEqual(json.meta.fullSet, true);
+  assert.strictEqual(json.atoms_from_file.length, JSON.parse(fs.readFileSync(FIXTURES, 'utf8')).length);
+  const onVariants = fixtureClient({ file: VARIANTS });
+  const v = await runMain(['--models', HAIKU, '--pairs', VARIANTS, '--atoms', ATOMS_FILE], onVariants);
+  assert.strictEqual(onVariants.calls.filter(isAtoms).length, 0);
+  assert.deepStrictEqual(jsonOf(v).atoms_from_file, VARIANT_IDS);
+  assert.doesNotMatch(v.summary, /Partial run|does not record/);
+});
+
+test('the workflow passes fixtures/atoms.json by default, and no --atoms when the input is blank', () => {
+  const yml = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'eval-e1.yml'), 'utf8');
+  assert.match(yml, /^ {6}atoms:\n(?: {8}.*\n)*? {8}default: fixtures\/atoms\.json$/m);
+  assert.match(yml, /^ {10}ATOMS: \$\{\{ inputs\.atoms \}\}$/m);
+  assert.match(yml, /^ {10}if \[ -n "\$ATOMS" \]; then args\+=\(--atoms "\$ATOMS"\); fi$/m);
+  // The input reaches the script only through the environment.
+  assert.strictEqual(yml.split('\n').filter((l) => l.includes('inputs.atoms')).length, 1);
+});
+
+// ---------------------------------------------------------------------------------------------
+// Tests for the fourth round of fixes: prohibitions in the word check, the Results note on rows kept
+// by the judge, and atom lists made for another file on a candidate run.
+// ---------------------------------------------------------------------------------------------
+
+test('checkVerdicts: a must stated as a prohibition is kept in the words', () => {
+  for (const expansion of [
+    'You may not send email.',
+    'You cannot send email.',
+    "You can't send email.",
+    'Sending email is forbidden.',
+    'Sending email is prohibited.',
+    'You are not allowed to send email.',
+    'Sending email is not permitted.',
+    'You must never send email.',
+  ]) {
+    const a = verdictOf('must', 'present', 'must', expansion.replace(/\.$/, ''), expansion);
+    assert.deepStrictEqual([a.modal_kept, a.strength_confirmed, a.label_in_words], [true, true, true], expansion);
+    const row = { ...a, kind: 'negation', flags: [], fixture_has_strength: true };
+    assert.deepStrictEqual([e1.statedRow(row), e1.statedConfirmed(row)], [false, false], expansion);
+    assert.strictEqual(e1.score([row]).modal_stated_confirmed, 0, expansion);
+  }
+  // A plain "do not" holds no must word, so a must the judge says was kept is still read as a change.
+  const plain = { ...verdictOf('must', 'present', 'must', 'Do not send email', 'Do not send email.'), kind: 'negation', flags: [], fixture_has_strength: true };
+  assert.deepStrictEqual([plain.label_in_words, e1.statedRow(plain), e1.statedConfirmed(plain)], [false, true, true]);
+  // "recommend" is the writer's advice for the prompts and the code, so a should written that way is read as a change.
+  const advice = { ...verdictOf('should', 'present', 'should', 'We recommend the search tool', 'We recommend the search tool.'), kind: 'name', flags: [], fixture_has_strength: true };
+  assert.deepStrictEqual([advice.label_in_words, e1.statedRow(advice)], [false, true]);
+  // A prohibition is not a permission: the judge's "may" on it disagrees with the words.
+  assert.strictEqual(verdictOf('none', 'present', 'may', 'You are not allowed to send email', 'You are not allowed to send email.').strength_confirmed, false);
+  assert.strictEqual(verdictOf('none', 'present', 'may', 'You are allowed to send email', 'You are allowed to send email.').strength_confirmed, true);
+  // A must the judge says became none, on a prohibition, disagrees with the words.
+  assert.strictEqual(verdictOf('must', 'present', 'none', 'You may not send email', 'You may not send email.').strength_confirmed, false);
+  // An atom that claims a must on a prohibition passes the atom check.
+  assert.deepStrictEqual(flagsAlone('must', 'You may not send email.'), []);
+});
+
+test('renderReport: the Results note names both kinds of supported stated change', async () => {
+  const out = await run(fakeClient({ plain: true }));
+  const results = section(e1.renderReport(out, META), '## Results');
+  assert.ok(
+    results.includes(
+      'the atom passed the atom check, the Laconic fixture holds a word of that strength, and either the words of the expansion agree with ' +
+        'the strength the judge found, or the judge kept the strength and no sentence of the expansion that holds the evidence has a word of it.',
+    ),
+    results,
+  );
+  assert.doesNotMatch(results, /the words of the expansion agree with the judge, and/);
+});
+
+test('main: atom lists not made for fixtures/variants.json make a candidate run -candidates-partial, and every reason is in the banner', async () => {
+  const pairsSha = SHA(FIXTURES);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'e1-foreign-'));
+  const { lists } = e1.loadAtoms(ATOMS_FILE);
+  const write = (name, madeFor) => {
+    const file = path.join(dir, name);
+    fs.writeFileSync(file, JSON.stringify({ meta: { atomsMadeFor: madeFor }, atomsByPair: lists }));
+    return file;
+  };
+  const reason = (name) => `The atom lists came from \`${name}\`, which does not record that it was written for this fixture file`;
+  const candidates = 'The pairs come from `fixtures/variants.json`, which holds candidate fixtures and not the E1 set';
+  for (const [name, madeFor] of [['pairs-only.json', pairsSha], ['dummy.json', '0'.repeat(64)]]) {
+    const r = await runMain(['--models', HAIKU, '--pairs', VARIANTS, '--atoms', write(name, madeFor)], fixtureClient({ file: VARIANTS }));
+    assert.strictEqual(r.code, 0, r.lines.join('\n'));
+    assert.ok(r.files.length === 2 && r.files.every((f) => /-e1-claude-haiku-5-5-candidates-partial\.(md|json)$/.test(f)), `${name}: ${r.files.join()}`);
+    const json = jsonOf(r);
+    assert.deepStrictEqual([json.meta.fullSet, json.meta.candidateSet, json.meta.atomsMadeFor], [false, true, null], name);
+    assert.strictEqual(json.meta.partialReason, `${candidates}. ${reason(name)}`, name);
+    assert.ok(r.summary.includes(`> **Candidate fixtures.** ${candidates}. ${reason(name)}. This is not an E1 result.`), name);
+    assert.match(r.summary, /^\| Atom lists \| loaded from `[^`]+` for every pair; the file does not record that its lists were made for this pairs file \|$/m);
+  }
+  // With --only, on the E1 set: both reasons, and the Atom lists row says it too.
+  const only = await runMain(['--models', HAIKU, '--only', 'P1,S2', '--atoms', write('none.json', '0'.repeat(64))], fixtureClient());
+  assert.ok(only.files.every((f) => /-e1-claude-haiku-5-5-partial\.(md|json)$/.test(f)), only.files.join());
+  const total = JSON.parse(fs.readFileSync(FIXTURES, 'utf8')).length;
+  const both = `${reason('none.json')}. Only pairs P1, S2 were run (2 of ${total})`;
+  assert.strictEqual(jsonOf(only).meta.partialReason, both);
+  assert.ok(only.summary.includes(`> **Partial run.** ${both}. This is not an E1 result.`), only.summary);
+  assert.match(only.summary, /^\| Atom lists \| loaded from `none\.json` for every pair; the file does not record that its lists were made for this pairs file \|$/m);
+  // With lists made for both files the candidate run is full, and the row has no caveat.
+  const variantsSha = SHA(VARIANTS);
+  const ok = await runMain(['--models', HAIKU, '--pairs', VARIANTS, '--atoms', write('both.json', [pairsSha, variantsSha])], fixtureClient({ file: VARIANTS }));
+  assert.ok(ok.files.every((f) => /-e1-claude-haiku-5-5-candidates\.(md|json)$/.test(f)), ok.files.join());
+  assert.doesNotMatch(ok.summary, /does not record/);
 });
