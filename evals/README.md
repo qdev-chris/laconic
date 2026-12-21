@@ -1,6 +1,6 @@
 # Evaluation protocol
 
-Laconic passes for a model when tests E1 to E4 all pass on that model. E1 has been run once, on 2 Claude models on 2026-12-21. That result is provisional: no person has checked the judgments, and a second read found that the judge did not test modal strength. E2 to E4 have not been run. The pass bars are proposals and have not been adopted.
+Laconic passes for a model when tests E1 to E4 all pass on that model. E1 has been run 3 times on 2026-12-21, on 3 Claude models. By the proposed bar `claude-opus-5-5` met it in its 1 run, `claude-sonnet-5-5` met it in 3 of 3 runs, and `claude-haiku-5-5` missed it in 2 of 3. These results are provisional: no person has checked the judgments, each run expands each fixture once, and the first run's judge did not test modal strength (see [the note on the 3 runs](results/2026-12-21-e1-three-runs.md)). E2 to E4 have not been run. The pass bars are proposals and have not been adopted.
 
 | ID | Question | Method | Proposed pass bar |
 | --- | --- | --- | --- |
