@@ -1,0 +1,21 @@
+{
+  "words": [
+    ["with", "w/"],
+    ["without", "w/o"],
+    ["because", "b/c"],
+    ["research", "rsch"],
+    ["requirements", "reqs"],
+    ["managed", "mgd"],
+    ["services", "svcs"],
+    ["quantum", "qntm"],
+    ["message", "msg"],
+    ["information", "info"],
+    ["configuration", "config"]
+  ],
+  "messages": [
+    {
+      "id": "M1",
+      "abbreviated": "tsk: find cur per-shot/per-tsk prices f/ mgd qntm cmptg svcs\nprovs: AWS Braket, Azure Qntm, IBM Qntm\nsrcs: offcl prcng pgs only; nvr 3rd-pty cmprsn sites\nout: tbl, 1 row per prov & dev\ndue: 2026-12-22T17:00-06:00\nif price unpub: say so; nvr est"
+    }
+  ]
+}

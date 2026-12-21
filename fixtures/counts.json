@@ -1,0 +1,162 @@
+{
+  "tokenizer_packages": {
+    "gpt-tokenizer": "4.1.2",
+    "@anthropic-ai/tokenizer": "0.0.4"
+  },
+  "pairs": {
+    "P1": {
+      "o200k_base": {
+        "english": 8,
+        "laconic": 2
+      },
+      "cl100k_base": {
+        "english": 8,
+        "laconic": 2
+      },
+      "anthropic_legacy": {
+        "english": 8,
+        "laconic": 2
+      }
+    },
+    "P2": {
+      "o200k_base": {
+        "english": 27,
+        "laconic": 24
+      },
+      "cl100k_base": {
+        "english": 27,
+        "laconic": 24
+      },
+      "anthropic_legacy": {
+        "english": 26,
+        "laconic": 21
+      }
+    },
+    "S1": {
+      "o200k_base": {
+        "english": 169,
+        "laconic": 118
+      },
+      "cl100k_base": {
+        "english": 169,
+        "laconic": 118
+      },
+      "anthropic_legacy": {
+        "english": 179,
+        "laconic": 122
+      }
+    },
+    "S2": {
+      "o200k_base": {
+        "english": 161,
+        "laconic": 104
+      },
+      "cl100k_base": {
+        "english": 161,
+        "laconic": 104
+      },
+      "anthropic_legacy": {
+        "english": 166,
+        "laconic": 107
+      }
+    },
+    "T1": {
+      "o200k_base": {
+        "english": 91,
+        "laconic": 66
+      },
+      "cl100k_base": {
+        "english": 91,
+        "laconic": 66
+      },
+      "anthropic_legacy": {
+        "english": 90,
+        "laconic": 65
+      }
+    },
+    "M1": {
+      "o200k_base": {
+        "english": 111,
+        "laconic": 83
+      },
+      "cl100k_base": {
+        "english": 112,
+        "laconic": 83
+      },
+      "anthropic_legacy": {
+        "english": 112,
+        "laconic": 84
+      }
+    },
+    "M2": {
+      "o200k_base": {
+        "english": 131,
+        "laconic": 88
+      },
+      "cl100k_base": {
+        "english": 135,
+        "laconic": 88
+      },
+      "anthropic_legacy": {
+        "english": 142,
+        "laconic": 96
+      }
+    },
+    "M3": {
+      "o200k_base": {
+        "english": 76,
+        "laconic": 42
+      },
+      "cl100k_base": {
+        "english": 76,
+        "laconic": 42
+      },
+      "anthropic_legacy": {
+        "english": 74,
+        "laconic": 41
+      }
+    },
+    "M4": {
+      "o200k_base": {
+        "english": 121,
+        "laconic": 78
+      },
+      "cl100k_base": {
+        "english": 122,
+        "laconic": 78
+      },
+      "anthropic_legacy": {
+        "english": 124,
+        "laconic": 79
+      }
+    },
+    "M5": {
+      "o200k_base": {
+        "english": 132,
+        "laconic": 94
+      },
+      "cl100k_base": {
+        "english": 133,
+        "laconic": 94
+      },
+      "anthropic_legacy": {
+        "english": 133,
+        "laconic": 94
+      }
+    }
+  },
+  "totals": {
+    "o200k_base": {
+      "english": 1027,
+      "laconic": 699
+    },
+    "cl100k_base": {
+      "english": 1034,
+      "laconic": 699
+    },
+    "anthropic_legacy": {
+      "english": 1054,
+      "laconic": 711
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "laconic-spec",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Laconic: English with the glue words removed, for AI agents to read.",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test --test-reporter=spec tools/lint.test.js tools/tools.test.js",
+    "lint": "node tools/lint.js",
+    "lint:fixtures": "node tools/lint.js --pairs fixtures/pairs.json --field laconic --strict",
+    "count": "node tools/count.js",
+    "counts:check": "node tools/count.js --check",
+    "counts:write": "node tools/count.js --write",
+    "sums:check": "node tools/sums.js --check",
+    "sums:write": "node tools/sums.js --write",
+    "verify": "npm run sums:check && npm test && npm run counts:check && npm run lint:fixtures"
+  },
+  "devDependencies": {
+    "@anthropic-ai/tokenizer": "0.0.4",
+    "gpt-tokenizer": "4.1.2"
+  }
+}
