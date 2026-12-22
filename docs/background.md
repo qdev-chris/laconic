@@ -23,17 +23,17 @@ USD per million tokens, from the [Claude pricing page](https://platform.claude.c
 
 ### Worked example
 
-1 million agent turns on Claude Sonnet 5.5. The token mix per turn is an assumption for illustration. The savings rates are measured on the fixtures: 31.6% for standing text (S1, S2, T1) and 31.7% for messages (M1 to M5).
+1 million agent turns on Claude Sonnet 5.5. The token mix per turn is an assumption for illustration. The savings rates are measured on the fixtures with Sonnet 5.5's own token counts: 27.3% for standing text (S1, S2, T1) and 25.7% for messages (M1 to M5).
 
 | Token class per turn | Baseline | Saved with Laconic |
 | --- | --- | --- |
-| Standing prompt, 4,000 tokens, cache read | $400 | $126 |
-| Incoming agent message, 300 tokens, fresh input | $600 | $190 |
-| Outgoing prose to agents, 150 tokens, output | $1,500 | $476 |
+| Standing prompt, 4,000 tokens, cache read | $400 | $109 |
+| Incoming agent message, 300 tokens, fresh input | $600 | $154 |
+| Outgoing prose to agents, 150 tokens, output | $1,500 | $386 |
 | Tool calls and code, 350 tokens, output | $3,500 | $0 |
-| Total | $6,000 | $792 (13%) |
+| Total | $6,000 | $649 (10.8%) |
 
-With the standing prompt uncached, its row is $8,000 with $2,528 saved, and the total saving is $3,194 of $13,600 (23.5%).
+With the standing prompt uncached, its row is $8,000 with $2,182 saved, and the total saving is $2,722 of $13,600 (20.0%).
 
 ## Prior art
 
@@ -56,10 +56,10 @@ The 3 preprints were read at abstract level. Their numbers are the authors' own.
 
 | Gap | What closes it |
 | --- | --- |
-| Only E1 has been run, 5 times, on 3 Claude models, and no person has checked its judgments. | Model API access and an agent's own eval set. |
+| Only E1 has been run on Laconic, 5 times, on 3 Claude models, and no person has checked its judgments. E2 has run on the English texts only. | Model API access and an agent's own eval set. |
 | The `count` command does not use a current Claude tokenizer, and the fixtures have been counted on Claude Haiku 5.5 and Sonnet 5.5 only. | The Claude API token-counting endpoint, per model. |
 | All 10 fixtures were written by the spec's author, which biases them toward text Laconic handles well. | Real system prompts and message logs. |
-| Losslessness of the fixtures is author-checked only. | E1, run by a model and a human who did not write the pairs. |
+| Losslessness of the fixtures has been checked by their author and by models, and by no other person. | E1, run by a model and a human who did not write the pairs. |
 | 3 sources are preprints read at abstract level, and Mantel Group published no quality scores. | Reading the full papers before citing them publicly. |
 | GitHub's SHA-256 preview is confirmed only through secondary coverage. | Checking the new-repository screen on GitHub. |
 

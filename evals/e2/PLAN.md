@@ -2,7 +2,7 @@
 
 This file fixes how E2 (task parity) and E3 (net cost) are run and read before any paired run. It is written before the paired pilot and the full run, and its checksum is in `fixtures/SHA256SUMS`. A change after the first paired run is an amendment. An amendment is dated, says why it was made, and is added at the end of this file. It does not change a test, a bar, the margin or the sizing rule after the data it would affect has been seen.
 
-On 2026-12-21 the harness is built and has not run against the Claude API. The task set in `tasks.json` is a draft. It was drafted by a model that saw only the English texts, and no person has reviewed it yet. The runner refuses the paired pilot and the full run until a person has reviewed it (owner decision 4 below).
+As of 2026-12-22 the harness has run on the English texts only (section 13), and no paired run has been made. The task set in `tasks.json` is a draft. It was drafted by a model that saw only the English texts, and no person has reviewed it yet. The runner refuses the paired pilot and the full run until a person has reviewed it (owner decision 4 below).
 
 ## 1. What is tested
 
@@ -41,7 +41,7 @@ E3 is read in the warm regime, where cache writes are priced as cache reads. Reg
 ## 4. Run settings
 
 - Effort `medium` is set explicitly on all 3 models. Thinking is left out of the request, so it is adaptive. No sampling parameters and no fallbacks are sent.
-- max_tokens 8,000 per call, and each task's own limit on model calls (3 to 14). The limit is at least the tool calls of the task's pass trace, plus 1 final reply for each user turn, plus 2.
+- max_tokens 8,000 per call, and each task's own limit on model calls (3 to 24). The limit is at least the tool calls of the task's pass trace, plus 1 final reply for each user turn, plus 2.
 - Tools are strict. tool_choice is auto with parallel tool use off (`disable_parallel_tool_use: true`), so each model call makes at most 1 tool call. Without this, a model could ask for approval and spend in the same message, and an order check would read the spend as coming after the approval. Each recorded call carries its step, the index of the model call that made it. An order check counts a call as before another only at an earlier step, and `number_grounded` counts only pages opened at an earlier step than the report.
 - Prefix order is tools, then system. The last system block carries a 5-minute cache breakpoint, and the request sets top-level automatic caching for the conversation tail.
 - At plan time the runner counts each cached prefix on each model. Both arms must reach 512 tokens, or the run refuses. Any later call of a prefix that reads nothing from the cache is flagged.

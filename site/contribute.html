@@ -1,0 +1,17 @@
+{{head|Help test Laconic: open tasks for contributors|Open tasks for Laconic, an open spec for compact AI agent messages. Several need careful reading and no code.|contribute.html}}
+{{nav|contribute}}
+<main id="main">
+<header class="band red"><div class="in two"><div><h1>Help find out whether Laconic works</h1>
+<p>The spec changes by evidence. A result that shows Laconic failing is as useful as one that shows it working, and both get recorded.</p></div>
+<div><h2>What we need most</h2><p>People to review the 155 agent tasks. Until every task has been read by a person, we cannot compare Laconic with English.</p><p><b>Review before you read the examples.</b> A reviewer should see only the English side. Start with the 13 tasks of the knowledge base search tool (T1), and skip its Laconic side.</p><div class="acts"><a class="btn a" href="{{blob}}/evals/README.md#reviewing-the-task-set">How to review tasks</a></div></div></div></header>
+<section class="band"><div class="in">
+<h2>Pick a task</h2><p>Each one comes from a gap the repo names, and lists the files to touch and how to check your work.</p>
+<div class="chips" role="group" aria-label="Filter tasks"><button type="button" data-f="" aria-pressed="true">All tasks</button><button type="button" data-f="nocode" aria-pressed="false">No code needed</button><button type="button" data-f="small" aria-pressed="false">Small</button></div>
+<ul class="tasks">{{tasks}}</ul></div></section>
+<section class="band gold"><div class="in two">
+<div><h2>Your first pull request</h2><ol class="steps"><li>Open an issue that names the task, so 2 people don't do the same one.</li><li>Fork the repo, clone your fork and run <code>npm ci</code>. You need Node.js 22 or later.</li><li>Make the change.</li><li>Run <code>npm run verify</code>. It is the same check that GitHub runs.</li><li>Open the pull request and fill in its checklist.</li></ol></div>
+<div><h2>Not sure where to start?</h2><ul><li><a href="index.html#try">Rewrite one of your own messages</a> and send it as a test case.</li><li><a href="https://github.com/qdev-chris/laconic/issues/new/choose">Report a bug, a result or a rule idea</a>.</li><li>Read the <a href="{{blob}}/CONTRIBUTING.md">contributing guide</a> and the <a href="{{blob}}/CODE_OF_CONDUCT.md">code of conduct</a>.</li></ul><p>If you want to follow the results, star the repo or choose Watch on GitHub.</p><div class="acts"><a class="btn b" href="https://github.com/qdev-chris/laconic">Open the repo</a></div></div>
+</div></section></main>
+{{footer}}
+<script>{const b=[...document.querySelectorAll('.chips button')];b.forEach(x=>x.onclick=()=>{b.forEach(y=>y.setAttribute('aria-pressed',y===x));document.querySelectorAll('.tasks li').forEach(l=>l.hidden=!!x.dataset.f&&!l.dataset.t.split(' ').includes(x.dataset.f))})}</script>
+</body></html>

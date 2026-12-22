@@ -12,7 +12,8 @@ repository-code: "https://github.com/qdev-chris/laconic"
 abstract: >-
   Laconic is a rule-based prompt compression style for AI agents: English with the
   glue words removed, for system prompts, tool descriptions, and agent-to-agent
-  messages. On the repo's 10 test pairs it cuts about 32% of the tokens, and the
+  messages. On the repo's 10 test pairs it cuts about 27% to 32% of the tokens,
+  depending on the tokenizer, and the
   evaluation of whether agents lose content or perform worse is in progress.
 keywords:
   - agent-communication

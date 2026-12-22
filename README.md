@@ -3,49 +3,13 @@
 [![ci](https://github.com/qdev-chris/laconic/actions/workflows/ci.yml/badge.svg)](https://github.com/qdev-chris/laconic/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-Laconic is English with the glue words removed, written for AI agents to read. It is a rule-based prompt compression style, applied by the writer with no compression model, for LLM system prompts, tool descriptions, and agent-to-agent messages in multi-agent systems. On this repo's 10 test pairs it cuts about 32% of the tokens. The rules require every fact, number, condition, and reason to survive, and on these pairs that has been checked only informally.
+Laconic is English with the glue words removed, written for AI agents to read. It is a rule-based prompt compression style, applied by the writer with no compression model, for LLM system prompts, tool descriptions, and agent-to-agent messages in multi-agent systems. On this repo's 10 test pairs it cuts about 32% of the tokens on 2 OpenAI tokenizers and about 27% on Claude Haiku 5.5 and Sonnet 5.5. The rules require every fact, number, condition, and reason to survive. Tests of that on these pairs were judged by a model and are provisional, and a few small losses in the pairs are known.
 
 This repo holds the specification, a writer card to paste into system prompts, a linter, a token counter, the test pairs, and an evaluation protocol.
 
-> **Status: draft 0.1.0.** The token savings are measured. Agent performance on Laconic has not been evaluated yet, so run the [evaluation](evals/README.md) before you put a Laconic prompt in production.
+> **Status: draft 0.1.0.** The token savings are measured. Whether agents perform as well on Laconic has not been tested. Only test E1 of the [evaluation](evals/README.md) can be run in full from this repo today, so test a Laconic prompt on your own tasks before you put it in production.
 
-## Try it
-
-Lint a text or count its tokens without cloning the repo. These commands fetch the tools from GitHub and need Node.js 22 or later:
-
-```sh
-npx github:qdev-chris/laconic lint prompt.txt
-```
-
-`lint` checks the rules a script can test, and `count` prints the token count on 3 tokenizers, none of them a current Claude tokenizer. `lint` installs no other package. `count` needs 2 tokenizer packages (about 57 MB), so name them in the `npx` command:
-
-```sh
-npx -p github:qdev-chris/laconic -p gpt-tokenizer@4.1.2 -p @anthropic-ai/tokenizer@0.0.4 laconic-spec count prompt.txt
-```
-
-After the first npm release, `npx laconic-spec lint prompt.txt` will work, and `count` will take `-p laconic-spec` in place of the GitHub path. The package has not been published yet.
-
-To help build Laconic, read [CONTRIBUTING.md](CONTRIBUTING.md), pick a task from [GOOD_FIRST_ISSUES.md](GOOD_FIRST_ISSUES.md), or open an issue with one of the [issue forms](https://github.com/qdev-chris/laconic/issues/new/choose).
-
-## Contents
-
-- [Try it](#try-it)
-- [Before and after: a system prompt and an agent message](#before-and-after-a-system-prompt-and-an-agent-message)
-- [Measured token savings](#measured-token-savings)
-- [Where Laconic should lower LLM API cost](#where-laconic-should-lower-llm-api-cost)
-- [Quick start](#quick-start)
-- [The rules in brief](#the-rules-in-brief)
-- [Agent message format](#agent-message-format)
-- [Linter for Laconic prompts](#linter-for-laconic-prompts)
-- [Token counter](#token-counter)
-- [Evaluation](#evaluation)
-- [How Laconic compares with other prompt compression methods](#how-laconic-compares-with-other-prompt-compression-methods)
-- [FAQ](#faq)
-- [Limitations](#limitations)
-- [Repo map](#repo-map)
-- [Contributing](#contributing)
-- [Name](#name)
-- [License](#license)
+**Help test it:** the [project site](https://qdev-chris.github.io/laconic/) has a linter you can try in the browser, the open questions, and [tasks to pick up](https://qdev-chris.github.io/laconic/contribute.html), including some that need no code.
 
 ## Before and after: a system prompt and an agent message
 
@@ -95,6 +59,24 @@ blocked: none
 
 Both versions use only ordinary English words, normal punctuation, numerals, and the allowlisted symbols, so Laconic is designed to be read without a decoder. Five provisional E1 runs on 3 Claude models are the only evidence so far (see [Evaluation](#evaluation)).
 
+## Try it
+
+Lint a text or count its tokens without cloning the repo. These commands fetch the tools from GitHub and need Node.js 22 or later:
+
+```sh
+npx github:qdev-chris/laconic lint prompt.txt
+```
+
+`lint` checks the rules a script can test, and `count` prints the token count on 3 tokenizers, none of them a current Claude tokenizer. `lint` installs no other package. `count` needs 2 tokenizer packages (about 57 MB), so name them in the `npx` command:
+
+```sh
+npx -p github:qdev-chris/laconic -p gpt-tokenizer@4.1.2 -p @anthropic-ai/tokenizer@0.0.4 laconic-spec count prompt.txt
+```
+
+After the first npm release, `npx laconic-spec lint prompt.txt` will work, and `count` will take `-p laconic-spec` in place of the GitHub path. The package has not been published yet.
+
+To help build Laconic, read [CONTRIBUTING.md](CONTRIBUTING.md), pick a task from [GOOD_FIRST_ISSUES.md](GOOD_FIRST_ISSUES.md), or open an issue with one of the [issue forms](https://github.com/qdev-chris/laconic/issues/new/choose).
+
 ## Measured token savings
 
 10 English and Laconic pairs covering 2 human prompts, 2 system prompts, a tool description, and 5 kinds of agent message:
@@ -104,9 +86,9 @@ Both versions use only ordinary English words, normal punctuation, numerals, and
 | o200k_base | 1,027 | 702 | 31.6% |
 | cl100k_base | 1,034 | 702 | 32.1% |
 | Anthropic legacy | 1,054 | 714 | 32.3% |
-| Claude Haiku 5.5 and Sonnet 5.5 | 1,399 | 1,026 | 26.7% |
+| Claude Haiku 5.5 and Sonnet 5.5 | 1,399 | 1,028 | 26.5% |
 
-o200k_base and cl100k_base are OpenAI encodings, counted here with the `gpt-tokenizer` package. The Anthropic legacy count comes from `@anthropic-ai/tokenizer`. The Claude 5.5 count comes from the Claude API token-counting endpoint on 2026-12-21, stored in `fixtures/counts-claude.json`; both models gave the same count on every pair. It was taken before fixture M3 gained 2 words, so the current total is slightly higher. On those models the saving is 5 points smaller than on o200k_base.
+o200k_base and cl100k_base are OpenAI encodings, counted here with the `gpt-tokenizer` package. The Anthropic legacy count comes from `@anthropic-ai/tokenizer`. The Claude 5.5 count comes from the Claude API token-counting endpoint on 2026-12-22, stored in `fixtures/counts-claude.json`; both models gave the same count on every pair. On those models the saving is 5 points smaller than on o200k_base.
 
 Per pair on o200k_base:
 
@@ -141,7 +123,7 @@ Token price depends on where the token sits. [docs/background.md](docs/backgroun
 2. **A cached system prompt is cheap to re-read.** Compressing it saves little money, though it frees context. An agent whose calls are further apart than the prompt cache lifetime (5 minutes by default on the Claude API) pays full input price on every call, so prompt compression matters more for that agent.
 3. **Tool calls and code cannot be compressed.** Laconic covers prose only, so the saving scales with the share of an agent's output that is prose.
 
-The worked example in the background doc assumes a token mix for 1 million agent turns at Claude Sonnet 5.5 prices. It also assumes that the fixture rates, counted on o200k_base from hand-written pairs, carry over to agent-written text, and that receivers do not write more in response. Under those assumptions the saving is $792 of $6,000 (about 13%) with a cached system prompt and $3,194 of $13,600 (about 23.5%) with an uncached one. Run the numbers on your own traffic.
+The worked example in the background doc assumes a token mix for 1 million agent turns at Claude Sonnet 5.5 prices. It also assumes that the fixture rates, counted on Sonnet 5.5 from hand-written pairs, carry over to agent-written text, and that receivers do not write more in response. Under those assumptions the saving is $649 of $6,000 (about 11%) with a cached system prompt and $2,722 of $13,600 (about 20%) with an uncached one. Run the numbers on your own traffic.
 
 ## Quick start
 
@@ -150,7 +132,7 @@ The worked example in the background doc assumes a token mix for 1 million agent
 1. Paste the [writer card](cards/writer-card.md) into the system prompt of each agent that writes to other agents. Put it in the cached part of the prompt.
 2. Write system prompts and tool descriptions by the rules in [SPEC.md](SPEC.md), and keep the English original next to each one. A human approves the English, and the Laconic ships.
 3. Lint what you write: `node tools/lint.js prompt.txt`
-4. Run the [evaluation](evals/README.md) on your model before production.
+4. Run E1 and your own task tests on your model before production ([evaluation protocol](evals/README.md)).
 
 The writer card costs 174 tokens on o200k_base:
 
@@ -316,16 +298,18 @@ The `--words` table illustrates the whole-words principle on 11 word pairs chose
 
 ## Evaluation
 
-Laconic passes for a model when 4 tests pass on that model. E1 has been run 5 times on 2026-12-21, on 3 Claude models. The first 3 runs expanded each fixture once. By the proposed bar `claude-opus-5-5` met it in its 1 run of those, `claude-sonnet-5-5` met it in 3 of 3, and `claude-haiku-5-5` missed it in 2 of 3. The 4th run expanded each fixture 5 times and used new atom lists. In that run `claude-haiku-5-5` met the bar, and `claude-opus-5-5` and `claude-sonnet-5-5` each missed it on 1 critical failure. The `claude-sonnet-5-5` failure came from an M3 fixture line that has since been fixed. The 5th run used the fixed fixtures, and all 3 models met the bar, each with 555 of 560 atoms present and 0 critical failures; every loss was the M3 actor. Fixture M3 changed on 2026-12-22 to name the actor, and the full E1 set has not been rerun since. These results are provisional. No person has checked the judgments, and the first run's judge did not test modal strength (see [the note on the first 3 runs](evals/results/2026-12-21-e1-three-runs.md), [the note on the 5-expansion run](evals/results/2026-12-21-e1-five-expansions.md), and [the note on the run on the fixed fixtures](evals/results/2026-12-21-e1-fixed-fixtures.md)). E2 to E4 have not been run. The E2 and E3 harness is built, and its task set awaits a person's review. The pass bars are proposals that have not been adopted.
+Laconic passes for a model when 4 tests pass on that model. E1 has been run 5 times, on 3 Claude models, and the results are provisional. Some models missed the proposed bar in the first 4 runs. In the 5th, all 3 met it, each with 555 of 560 atoms present and 0 critical failures; every loss was the M3 actor. Under a stricter reading, where a changed must, should, or may also fails, no model passed that run. `claude-opus-5-5` was the judge, so it judged its own expansions. Fixture M3 changed on 2026-12-22 to name the actor, and the full E1 set has not been rerun since. No person has checked the judgments. [evals/README.md](evals/README.md) has the history of the runs.
 
-| ID | Question | Proposed pass bar |
+E2 has run on the English texts only, to calibrate its tasks. No paired run of Laconic against English has been made, and E4 has not been run. The E1 and E4 pass bars are proposals that have not been adopted. The owner fixed the E2 and E3 bars on 2026-12-21, before any paired run ([evals/e2/PLAN.md](evals/e2/PLAN.md), sections 2, 3 and 11).
+
+| ID | Question | Pass bar |
 | --- | --- | --- |
 | E1 | Round trip: did any content get lost? | 0 missing or changed negations, numbers, names, or conditions; at least 98% of all content atoms present |
-| E2 | Task parity: do agents perform the same? | Task success no more than 2 points below English |
+| E2 | Task parity: do agents perform the same? | Lower bound of the 95% confidence interval for the change in task success above -2 points |
 | E3 | Net cost: does the total bill go down? | Lower dollars per completed task; receiver output tokens up no more than 5% |
 | E4 | Register: does the style leak to people? | 50 of 50 sampled human-facing outputs in complete English sentences |
 
-Methods, sample sizes, and the results format are in [evals/README.md](evals/README.md). `tools/eval-e1.js` runs E1 against the Claude API, from your machine or from the `eval-e1` GitHub Actions workflow, and [evals/README.md](evals/README.md#running-e1) has the steps. A model hosted on Amazon Bedrock, such as the open-weight Amazon Ergo, can be a model under test with a Claude judge. Name it `bedrock:<model-id>` with the ID from the Bedrock console, and give its price and region with `--price bedrock:<model-id>=<input>,<output> --aws-region <region>` ([Models on Amazon Bedrock](evals/README.md#models-on-amazon-bedrock)). `tools/eval-e2.js` runs E2 and E3 together on 155 agent tasks built from fixtures S1 to M5, from your machine or from the `eval-e2` GitHub Actions workflow. The E2 and E3 harness is built and has not been run. Its task set was drafted by a model that saw only the English texts, and it awaits a person's review before any paired run ([evals/README.md](evals/README.md#running-e2-and-e3), [evals/e2/PLAN.md](evals/e2/PLAN.md)). E4 has no harness here. 2 informal round-trip reads of the fixtures were done by 1 model with no human check. The first found 5 content changes, which were fixed, and the second found none. They do not replace E1.
+Methods, sample sizes, and the results format are in [evals/README.md](evals/README.md). `tools/eval-e1.js` runs E1 against the Claude API, from your machine or from the `eval-e1` GitHub Actions workflow, and [evals/README.md](evals/README.md#running-e1) has the steps. A model hosted on Amazon Bedrock, such as the open-weight Amazon Ergo, can be a model under test with a Claude judge. Name it `bedrock:<model-id>` with the ID from the Bedrock console, and give its price and region with `--price bedrock:<model-id>=<input>,<output> --aws-region <region>` ([Models on Amazon Bedrock](evals/README.md#models-on-amazon-bedrock)). `tools/eval-e2.js` runs E2 and E3 together on 155 agent tasks built from fixtures S1 to M5, from your machine or from the `eval-e2` GitHub Actions workflow. The E2 and E3 harness has run on the English texts only, to calibrate the tasks. Its task set was drafted by a model that saw only the English texts, and it awaits a person's review before any paired run ([evals/README.md](evals/README.md#running-e2-and-e3), [evals/e2/PLAN.md](evals/e2/PLAN.md)). E4 has no harness here. 2 informal round-trip reads of the fixtures were done by 1 model with no human check. The first found 5 content changes, which were fixed, and the second found none. They do not replace E1.
 
 ## How Laconic compares with other prompt compression methods
 
@@ -345,11 +329,11 @@ A writing style for text that AI agents read: system prompts, tool descriptions,
 
 ### How many tokens does Laconic save?
 
-31.6% on o200k_base across this repo's 10 test pairs, from 1,027 tokens to 702. On Claude Haiku 5.5 and Sonnet 5.5 it was 26.7%, from 1,399 to 1,026, counted before fixture M3 gained 2 words. The design target is a 25% to 40% cut. Your prompts may save less, because the test pairs were written by the spec's author.
+31.6% on o200k_base across this repo's 10 test pairs, from 1,027 tokens to 702. On Claude Haiku 5.5 and Sonnet 5.5 it was 26.5%, from 1,399 to 1,028. The design target is a 25% to 40% cut. Your prompts may save less, because the test pairs were written by the spec's author.
 
 ### Does Laconic work with Claude, GPT, and other LLMs?
 
-Laconic is plain English with a short list of common symbols, and it is designed so that a model that has never seen the spec can read it. That design claim has 1 provisional test behind it. E1 has been run 5 times on 2026-12-21, on 3 Claude models. The first 3 runs expanded each fixture once. By the proposed bar `claude-opus-5-5` met it in its 1 run of those, `claude-sonnet-5-5` met it in 3 of 3, and `claude-haiku-5-5` missed it in 2 of 3. The 4th run expanded each fixture 5 times and used new atom lists. In that run `claude-haiku-5-5` met the bar, and `claude-opus-5-5` and `claude-sonnet-5-5` each missed it on 1 critical failure. The `claude-sonnet-5-5` failure came from an M3 fixture line that has since been fixed. The 5th run used the fixed fixtures, and all 3 models met the bar, each with 555 of 560 atoms present and 0 critical failures; every loss was the M3 actor. Fixture M3 changed on 2026-12-22 to name the actor, and the full E1 set has not been rerun since. These results are provisional. No person has checked the judgments, and the first run's judge did not test modal strength (see [the note on the first 3 runs](evals/results/2026-12-21-e1-three-runs.md), [the note on the 5-expansion run](evals/results/2026-12-21-e1-five-expansions.md), and [the note on the run on the fixed fixtures](evals/results/2026-12-21-e1-fixed-fixtures.md)). E2 to E4 have not been run. Run tests E1 to E4 on your model before you rely on it.
+Laconic is plain English with a short list of common symbols, and it is designed so that a model that has never seen the spec can read it. The only evidence for that so far is E1, run 5 times on 3 Claude models, with provisional results that no person has checked (see [Evaluation](#evaluation)). No model from another company has been tested. Run E1 and your own task tests on your model before you rely on it.
 
 ### Does a model need training or a decoder prompt to read Laconic?
 
@@ -369,14 +353,14 @@ No. Human-facing text, code, tool-call arguments, and quoted material are out of
 
 ### Is there an npm package?
 
-Not yet. `npx github:qdev-chris/laconic lint <file>` and `npx github:qdev-chris/laconic count <file>` run the linter and the token counter from GitHub now (see [Try it](#try-it)). The npm package `laconic-spec` is planned and has not been published. The fixture checks and the E1 harness run from a clone of this repo.
+Not yet. `npx github:qdev-chris/laconic lint <file>` runs the linter from GitHub now. `count` also needs 2 tokenizer packages named in the command (see [Try it](#try-it)). The npm package `laconic-spec` is planned and has not been published. The fixture checks and the E1 harness run from a clone of this repo.
 
 ## Limitations
 
-- Only E1 has been run, 5 times and provisionally, so the effect on agent task success is unknown.
-- The per-pair token counts and the `count` command do not use a current Claude tokenizer. Only the fixture totals have been counted on Claude Haiku 5.5 and Sonnet 5.5.
+- Only E1 has been run in full, 5 times and provisionally. E2 has run on the English texts only, so the effect on agent task success is unknown.
+- The per-pair token counts and the `count` command do not use a current Claude tokenizer. Per-pair counts for Claude Haiku 5.5 and Sonnet 5.5 are in `fixtures/counts-claude.json`.
 - All 10 fixtures were written by the spec's author, which biases them toward text Laconic handles well.
-- Losslessness of the fixtures has been checked only informally.
+- Losslessness of the fixtures has been checked only by their author and by models, and a few small losses are known (task 9 in [GOOD_FIRST_ISSUES.md](GOOD_FIRST_ISSUES.md)).
 - The linter checks less than the rules say.
 
 [docs/background.md](docs/background.md) lists each gap with what closes it.
@@ -399,15 +383,21 @@ Not yet. `npx github:qdev-chris/laconic lint <file>` and `npx github:qdev-chris/
 | `tools/lint.js` | Linter for the rules a script can test |
 | `tools/sums.js` | Writes and checks fixture checksums |
 | `tools/eval-e1.js` | Runs evaluation E1 (round trip) against the Claude API, with models under test on the Claude API or Amazon Bedrock |
-| `tools/lint.test.js`, `tools/tools.test.js`, `tools/eval-e1.test.js`, `tools/cli.test.js` | Tests for the linter, the counter, the checksum tool, the E1 harness, and the command-line entry |
+| `tools/lint.test.js`, `tools/tools.test.js`, `tools/eval-e1.test.js`, `tools/cli.test.js`, `tools/count-claude.test.js`, `tools/eval-e2.test.js`, `tools/e2/e2.test.js`, `tools/site.test.js` | Tests for the linter, the counters, the checksum tool, the evaluation harnesses, the command-line entry, and the site |
+| `tools/eval-e2.js`, `tools/e2/` | Runs evaluations E2 and E3, with their checks, stub simulator, statistics, and prices |
+| `tools/count-claude.js` | Counts the fixtures with the Claude API token-counting endpoint |
+| `fixtures/counts-claude.json` | Token counts on Claude Haiku 5.5 and Sonnet 5.5 |
 | `evals/` | Evaluation protocol and results |
+| `evals/e2/` | Pre-registration, task set, and agent profiles for E2 and E3 |
+| `site/`, `tools/site.js` | The [project site](https://qdev-chris.github.io/laconic/) and its build script |
+| `.github/workflows/` | CI, the site deployment, and the workflows that run E1 and E2 with E3 |
 | `CHANGELOG.md` | Changes by version |
 | `CONTRIBUTING.md` | How to propose a rule or fixture change |
 | `GOOD_FIRST_ISSUES.md` | Starter tasks, each drawn from a gap the repo names |
 | `CODE_OF_CONDUCT.md` | Contributor Covenant 2.1 |
 | `SECURITY.md` | How to report a security problem |
 | `CITATION.cff` | Citation metadata |
-| `.github/ISSUE_TEMPLATE/` | Issue forms for rule proposals, fixtures, evaluation results, and bugs |
+| `.github/ISSUE_TEMPLATE/` | Issue forms for rule proposals, fixtures, evaluation results, research questions, and bugs |
 
 ## Contributing
 
