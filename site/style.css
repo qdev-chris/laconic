@@ -80,3 +80,4 @@ details{border-bottom:1px solid var(--line);padding:14px 0}summary{cursor:pointe
 .set pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0;padding:12px 14px;background:var(--panel);color:var(--ink);border-radius:4px}.set code{overflow-wrap:anywhere}.set q{color:var(--soft)}
 .task{border-top:2px solid var(--ink);margin-top:34px;padding-top:18px}.task details{margin-top:10px}.task fieldset{border:0;padding:0;margin:20px 0 10px}.task legend{font-weight:700}.task fieldset label{display:inline-flex;gap:8px;align-items:center;margin:8px 26px 0 0;min-height:32px}.task input{width:20px;height:20px;accent-color:var(--red)}.task textarea{min-height:84px}.task .why{display:block;font-weight:600;margin-bottom:6px}
 .send{border-top:2px solid var(--ink);margin-top:34px;padding:12px 0 16px}.send .acts{margin-top:10px}
+@media(min-width:641px){.cols.pairs{grid-template-columns:repeat(2,minmax(0,1fr))}}
