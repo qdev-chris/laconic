@@ -3,8 +3,8 @@
     "id": "M3-0",
     "variant_of": "M3",
     "kind": "Agent message",
-    "name": "Status update, as in the E1 set",
-    "tests": "Control: the fixture unchanged, run under the same prompt, judge, and number of expansions as M3-a.",
+    "name": "Status update, as in the E1 set before 2026-12-22",
+    "tests": "Control: the M3 fixture as it stood before M3-a was adopted on 2026-12-22, run under the same prompt, judge, and number of expansions as M3-a.",
     "english": "Just a quick update on where things stand. I have completed 3 of the 5 steps. The data has been downloaded and cleaned, and the first model has been trained. I am currently running the evaluation, which I expect will take about 20 more minutes. The final step, writing the report, has not been started yet. There are no blockers at the moment.",
     "laconic": "status: 3 of 5 steps done\ndone: download data, clean data, train first model\ndoing: evaluation, ~20 min left\ntodo: write report (final step, not started)\nblocked: none"
   },
@@ -13,7 +13,7 @@
     "variant_of": "M3",
     "kind": "Agent message",
     "name": "Status update, actor named",
-    "tests": "Held as a candidate for a later retest. The run of 2026-12-21 did not support adopting it. Tests whether naming the actor in the doing line stops a reader from adding one (\"the team\"). 1 change: \"I run\" is added. SPEC.md section 3.1 drops subjects, so adopting this needs a rule that says when a status line keeps one.",
+    "tests": "Adopted as fixture M3 on 2026-12-22, after the retest of 2026-12-21 at 23:29Z. Tests whether naming the actor in the doing line stops a reader from adding one (\"the team\"). 1 change: \"I run\" is added. SPEC.md section 3.1 drops subjects, and rule A7 is the exception this change needed.",
     "english": "Just a quick update on where things stand. I have completed 3 of the 5 steps. The data has been downloaded and cleaned, and the first model has been trained. I am currently running the evaluation, which I expect will take about 20 more minutes. The final step, writing the report, has not been started yet. There are no blockers at the moment.",
     "laconic": "status: 3 of 5 steps done\ndone: download data, clean data, train first model\ndoing: I run evaluation, ~20 min left\ntodo: write report (final step, not started)\nblocked: none"
   }

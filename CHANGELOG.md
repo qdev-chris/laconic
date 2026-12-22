@@ -6,7 +6,7 @@
 - Agent message types and rules A1 to A6
 - System prompt and tool description rules SP1 to SP7
 - Evaluation protocol E1 to E4, with proposed pass bars
-- 10 English and Laconic fixture pairs: 31.8% fewer tokens on o200k_base
+- 10 English and Laconic fixture pairs: 31.6% fewer tokens on o200k_base
 - Token counter, linter (L01 to L11), checksum tool, and CI
 
 Fixes after a review of the first draft:
@@ -107,3 +107,10 @@ First E2 calibration and the M3 retest:
 - E2 cost figures now rest on that run: about $5.20 for the pilot and $21.40 for the full run.
 - `fixtures/counts-claude.json` holds token counts from the Claude API for `claude-haiku-5-5` and `claude-sonnet-5-5`: 1,399 English and 1,026 Laconic tokens over the 10 pairs, 26.7% fewer.
 - The M3 candidate was retested with the fixed "not started" line (Actions run 50925028309, 5 expansions on 3 models). M3-0 lost the actor in 15 of 15 expansions and M3-a in 2 of 15, both on `claude-haiku-5-5`. Neither lost anything else. The note is `evals/results/2026-12-21-e1-m3-retest.md`. `pairs.json` and the spec are unchanged until the owner decides.
+
+M3 wording and rule A7, adopted by the owner on 2026-12-22:
+
+- SPEC.md: new rule A7. When a message says who is doing work in progress, it keeps that actor, `I` included. Section 3.1 names the exception. The linter has no rule for it, because a script cannot tell whether the English named an actor.
+- Fixture M3: `doing: evaluation, ~20 min left` became `doing: I run evaluation, ~20 min left`. The evidence is the M3 retest above. The full E1 set has not been rerun on the new text.
+- The fixture total moved from 700 to 702 Laconic tokens on o200k_base (31.8% to 31.6%). The Claude token counts in `fixtures/counts-claude.json` predate the change.
+- `fixtures/atoms.json` and `evals/e2/tasks.json` record the new checksums. No atom and no task changed.

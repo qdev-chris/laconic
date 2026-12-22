@@ -1,6 +1,6 @@
 # Evaluation protocol
 
-Laconic passes for a model when tests E1 to E4 all pass on that model. E1 has been run 5 times on 2026-12-21, on 3 Claude models. The first 3 runs expanded each fixture once. By the proposed bar `claude-opus-5-5` met it in its 1 run of those, `claude-sonnet-5-5` met it in 3 of 3, and `claude-haiku-5-5` missed it in 2 of 3. The 4th run expanded each fixture 5 times and used new atom lists. In that run `claude-haiku-5-5` met the bar, and `claude-opus-5-5` and `claude-sonnet-5-5` each missed it on 1 critical failure. The `claude-sonnet-5-5` failure came from an M3 fixture line that has since been fixed. The 5th run used the fixed fixtures, and all 3 models met the bar, each with 555 of 560 atoms present and 0 critical failures; every loss was the M3 actor. These results are provisional. No person has checked the judgments, and the first run's judge did not test modal strength (see [the note on the first 3 runs](results/2026-12-21-e1-three-runs.md), [the note on the 5-expansion run](results/2026-12-21-e1-five-expansions.md), and [the note on the run on the fixed fixtures](results/2026-12-21-e1-fixed-fixtures.md)). E2 to E4 have not been run. The E2 and E3 harness is built, and its task set awaits a person's review (see [Running E2 and E3](#running-e2-and-e3)). The pass bars are proposals and have not been adopted.
+Laconic passes for a model when tests E1 to E4 all pass on that model. E1 has been run 5 times on 2026-12-21, on 3 Claude models. The first 3 runs expanded each fixture once. By the proposed bar `claude-opus-5-5` met it in its 1 run of those, `claude-sonnet-5-5` met it in 3 of 3, and `claude-haiku-5-5` missed it in 2 of 3. The 4th run expanded each fixture 5 times and used new atom lists. In that run `claude-haiku-5-5` met the bar, and `claude-opus-5-5` and `claude-sonnet-5-5` each missed it on 1 critical failure. The `claude-sonnet-5-5` failure came from an M3 fixture line that has since been fixed. The 5th run used the fixed fixtures, and all 3 models met the bar, each with 555 of 560 atoms present and 0 critical failures; every loss was the M3 actor. Fixture M3 changed on 2026-12-22 to name the actor, and the full E1 set has not been rerun since. These results are provisional. No person has checked the judgments, and the first run's judge did not test modal strength (see [the note on the first 3 runs](results/2026-12-21-e1-three-runs.md), [the note on the 5-expansion run](results/2026-12-21-e1-five-expansions.md), and [the note on the run on the fixed fixtures](results/2026-12-21-e1-fixed-fixtures.md)). E2 to E4 have not been run. The E2 and E3 harness is built, and its task set awaits a person's review (see [Running E2 and E3](#running-e2-and-e3)). The pass bars are proposals and have not been adopted.
 
 | ID | Question | Method | Proposed pass bar |
 | --- | --- | --- | --- |
@@ -183,16 +183,16 @@ git show origin/e1-results:runs/<run id>/<file name>
 
 ### Candidate fixtures
 
-`fixtures/variants.json` holds 2 fixtures that test a possible fix before it becomes a rule. Each one copies the English of fixture M3 in `fixtures/pairs.json`. The candidate changes its Laconic, and the control leaves it unchanged. They are not part of the E1 set, the token counts, or the pass bar.
+`fixtures/variants.json` holds 2 texts that tested a fix before it became a rule. Each one copies the English of fixture M3 in `fixtures/pairs.json`. The control M3-0 holds the M3 Laconic as it stood until 2026-12-22, and M3-a holds the line that replaced it. They are not part of the E1 set, the token counts, or the pass bar.
 
 | Fixture | Changes | Tests |
 | --- | --- | --- |
-| M3-0 | none | Control for M3-a. |
+| M3-0 | none, the old M3 | Control for M3-a. |
 | M3-a | `doing: evaluation, ...` becomes `doing: I run evaluation, ...` | Whether naming the actor stops a reader from adding one. `claude-sonnet-5-5` wrote "The team" in 3 of 3 runs. 1 change. |
 
 A candidate is compared with its control from the same run, under the same instruction, judge, atom list, and number of expansions.
 
-The candidates were run on 2026-12-21 with 5 expansions per model (see [the note on that run](results/2026-12-21-e1-five-expansions.md)). M3-a cut the actor losses from 15 of 15 expansions to 3 of 15, and it lost the "not started" atom in 8 of 15 expansions, against 4 of 15 for M3-0. It is held as a candidate for a later retest and has not been adopted. In the run on the fixed fixtures (13:56 UTC), M3-0 lost the actor in 15 of 15 expansions and kept "not started" in all 15, so the retest of M3-a is now the open question. Adopting it needs an exception to SPEC.md section 3.1, written as a rule that says when a status line keeps its actor. Both M3 variants now carry the fixed M3 line `todo: write report (final step, not started)`.
+The candidates were first run on 2026-12-21 with 5 expansions per model (see [the note on that run](results/2026-12-21-e1-five-expansions.md)). M3-a cut the actor losses from 15 of 15 expansions to 3 of 15, and it lost the "not started" atom in 8 of 15 expansions, against 4 of 15 for M3-0. It was held for a retest. Both texts then took the fixed line `todo: write report (final step, not started)`, and the retest at 23:29 UTC (see [its note](results/2026-12-21-e1-m3-retest.md)) found the actor lost in 15 of 15 expansions of M3-0 and 2 of 15 of M3-a, with nothing else lost in either. On 2026-12-22 the owner adopted M3-a as fixture M3, with rule A7 in SPEC.md as the exception to section 3.1. The full E1 set has not been rerun since.
 
 The same run tested candidates for M4 (M4-0 and M4-a, which named who chooses) and M5 (M5-0, M5-a, and M5-b, which stated the handoff in the value). The losses they targeted did not occur in 15 expansions of either control, so they were removed. Git history keeps them. M4 and M5 stay in the E1 set.
 
@@ -231,7 +231,7 @@ The files:
 - `evals/e2/profiles.json` holds the 3 agent profiles, their tools and their default tool results.
 - `evals/e2/author-prompt.md` is the frozen prompt and procedure the drafting model followed. The model saw the English texts only.
 - `tools/e2/` holds the checks, the stub simulator, the statistics and the price formulas.
-- `tools/count-claude.js` counts each fixture on each model with the free token-counting endpoint and writes `fixtures/counts-claude.json`. E3 uses those counts for the sender side of messages. The repository holds the counts for `claude-haiku-5-5` and `claude-sonnet-5-5` from 2026-12-21. The workflow writes the file again on each run and keeps it with the results.
+- `tools/count-claude.js` counts each fixture on each model with the free token-counting endpoint and writes `fixtures/counts-claude.json`. E3 uses those counts for the sender side of messages. The repository holds the counts for `claude-haiku-5-5` and `claude-sonnet-5-5` from 2026-12-21. They predate the 2026-12-22 change to fixture M3, so the runner does not use them. It counts afresh, or estimates in a dry run, until `npm run counts:claude` rewrites the file. The workflow writes the file again on each run and keeps it with the results.
 
 ### Stages
 

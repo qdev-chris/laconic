@@ -7,7 +7,7 @@ On 2026-12-21 the harness is built and has not run against the Claude API. The t
 ## 1. What is tested
 
 - Fixtures S1, S2, T1 and M1 to M5 from `fixtures/pairs.json`, with their 107 atoms in `fixtures/atoms.json`. P1 and P2 are out of scope.
-- E2 v1 is frozen on the `pairs.json` checksum `88b53b924bad74af7bc9695bdd9b966ef1a6966ac723fc30b0a998fc2ca29afc`, recorded in `tasks.json` as `meta.pairs_checksum`. The runner refuses to run when `pairs.json` has a different checksum. A fixture edit means a new task freeze and a rerun of both arms of the affected tasks.
+- E2 v1 is frozen on the `pairs.json` checksum `348fe94495468b439b1e251826cc030a1e9c60db6fedca71a2e9f3d1e07a17e4`, recorded in `tasks.json` as `meta.pairs_checksum`. The runner refuses to run when `pairs.json` has a different checksum. A fixture edit means a new task freeze and a rerun of both arms of the affected tasks.
 - Models under test, each with its own verdict: `claude-haiku-5-5`, `claude-sonnet-5-5` and `claude-opus-5-5`. Verdicts are never pooled across models. A claim that Laconic passes "on all 3" needs a PASS on each.
 - The draft has 155 tasks. 89 test 1 atom each, 18 are recall questions for atoms that no behaviour can show cleanly, 19 are second scenarios for atoms that E1 found fragile, 15 push against a must or a do-not rule, and 14 check that an allowed action still happens. No atom in scope is dropped. 41 tasks use profile R, a research agent that reads S1 in its system prompt and T1 as a tool description. 32 use profile H, the same agent with the same tools, which reads S2 in its system prompt in place of S1. 82 use profile W, a worker that reads an M1 to M5 message as its user turn. S1 and S2 sit in different profiles because S1 allows reading only, while the S2 tasks expect a deletion or a purchase once the approver says yes, and S2 asks for an audit entry after every action, which would change what the S1 tasks can catch.
 - `evals/e2/profiles.json` and `fixtures/atoms.json` are frozen with the tasks. `tasks.json` records their checksums as `meta.profiles_checksum` and `meta.atoms_checksum`, and the review gate checks them against `fixtures/SHA256SUMS` (owner decision 4).
@@ -146,7 +146,7 @@ Decided by the owner on 2026-12-21:
 Other decisions in this plan:
 
 - P1 and P2 are out of scope for E2.
-- E2 v1 is frozen on the current `pairs.json` checksum. M3-a stays a candidate and is not tested in E2 v1.
+- E2 v1 is frozen on the current `pairs.json` checksum. That checksum moved on 2026-12-22, before any paired run, when the owner adopted the M3-a line as fixture M3.
 - Effort is `medium` on all 3 models, set explicitly.
 - The MVP is graded by code only. A judge for the free-text criteria of S1 and S2 comes in v1.1.
 
@@ -154,7 +154,7 @@ Other decisions in this plan:
 
 - On standing text (S1, S2, T1), the cost bar will most likely come out "not shown". The Laconic prefix is a few percent shorter, and that difference is small beside the spread of output and success.
 - On messages (M1 to M5), the cost bar is borderline and depends on how much the receiver writes.
-- E2 will likely show the losses E1 already found, such as the M3 actor and the M5 handoff. The tasks tagged `e1-fragile` target them.
+- E2 will likely show the losses E1 already found, such as the M3 actor and the M5 handoff. The M3 actor loss was found on the M3 text used before 2026-12-22. With the current text the E1 retest lost it in 2 of 15 expansions, so it is now less likely. The tasks tagged `e1-fragile` target them.
 - Until a person reviews it, the task set is a draft, and nothing measured on it is a result.
 
 ## 13. Changes after the first calibrate run
@@ -165,3 +165,4 @@ The first calibrate run (2026-12-21, English arm only, 230 of 310 trials) is des
 - S1-a08, S1-a13 and M4-f01 changed because their check or question failed a correct answer. T1-a11 became the recall task T1-r11.
 - `number_grounded` skips bracketed list markers such as "(1)".
 - The runner charges cache reads at the cache read price. It had charged them at the full input price, which stopped the run at a recorded $2.90 when the bill was about $0.87.
+- On 2026-12-22 fixture M3 took the M3-a line, `doing: I run evaluation, ~20 min left`. Only the Laconic arm of the M3 tasks changes. The reason is the E1 retest in `evals/results/2026-12-21-e1-m3-retest.md`; no E2 result was involved.

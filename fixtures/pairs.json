@@ -53,7 +53,7 @@
     "kind": "Agent message",
     "name": "Status update",
     "english": "Just a quick update on where things stand. I have completed 3 of the 5 steps. The data has been downloaded and cleaned, and the first model has been trained. I am currently running the evaluation, which I expect will take about 20 more minutes. The final step, writing the report, has not been started yet. There are no blockers at the moment.",
-    "laconic": "status: 3 of 5 steps done\ndone: download data, clean data, train first model\ndoing: evaluation, ~20 min left\ntodo: write report (final step, not started)\nblocked: none"
+    "laconic": "status: 3 of 5 steps done\ndone: download data, clean data, train first model\ndoing: I run evaluation, ~20 min left\ntodo: write report (final step, not started)\nblocked: none"
   },
   {
     "id": "M4",

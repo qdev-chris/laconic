@@ -8,7 +8,7 @@ Sizes: **small** is a few hours for someone new to the repo, **medium** is a day
 
 ## 1. Flag numeric dates such as 12/22/2026
 
-- **Named in:** [SPEC.md, line 180](SPEC.md?plain=1#L180): "It does not flag ... numeric dates such as `12/22/2026`".
+- **Named in:** [SPEC.md, line 181](SPEC.md?plain=1#L181): "It does not flag ... numeric dates such as `12/22/2026`".
 - **Why it matters:** rule G10 asks for ISO 8601 dates ([SPEC.md, line 80](SPEC.md?plain=1#L80)). `12/22/2026` and `22/12/2026` read differently by region, and `03/04/2026` is ambiguous even to a careful reader. The linter catches month names (L08) and misses this form.
 - **Files to touch:** `tools/lint.js` (extend the L08 pattern or add a rule under a new L ID), `tools/lint.test.js`, the linter tables in `SPEC.md` section 6 and in `README.md`, and `CHANGELOG.md`.
 - **Watch for:** paths are already skipped as verbatim, and a date such as `12/22/2026` holds `/`, so check how `stripVerbatim` treats it before you write the pattern. Versions such as `1.2.3` and fractions such as `3/4` should not match.
@@ -17,7 +17,7 @@ Sizes: **small** is a few hours for someone new to the repo, **medium** is a day
 
 ## 2. Flag 24-hour times without a date and a UTC offset
 
-- **Named in:** [SPEC.md, line 180](SPEC.md?plain=1#L180): "It does not flag ... 24-hour times without a date and offset".
+- **Named in:** [SPEC.md, line 181](SPEC.md?plain=1#L181): "It does not flag ... 24-hour times without a date and offset".
 - **Why it matters:** G10 asks for `YYYY-MM-DDTHH:MM` with an offset. A bare `17:00` gives an agent no day and no time zone. L09 catches only times with AM or PM.
 - **Files to touch:** `tools/lint.js` (L09 or a new L ID), `tools/lint.test.js`, the linter tables in `SPEC.md` section 6 and `README.md`, and `CHANGELOG.md`.
 - **Watch for:** `2026-12-22T17:00-06:00` must stay clean. Ratios such as `3:1`, key and value lines such as `step 2: deploy`, and durations need a decision. Say in the issue which of them you treat as a time.
@@ -26,7 +26,7 @@ Sizes: **small** is a few hours for someone new to the repo, **medium** is a day
 
 ## 3. Check symbols outside the allowlist beyond the ones L02 names
 
-- **Named in:** [SPEC.md, line 180](SPEC.md?plain=1#L180): "It does not flag symbols outside the allowlist other than those L02 names". The allowlist is in [SPEC.md section 3.5, lines 88 to 99](SPEC.md?plain=1#L88).
+- **Named in:** [SPEC.md, line 181](SPEC.md?plain=1#L181): "It does not flag symbols outside the allowlist other than those L02 names". The allowlist is in [SPEC.md section 3.5, lines 88 to 99](SPEC.md?plain=1#L88).
 - **Why it matters:** section 3.5 allows 6 symbols and rules out every other shorthand. L02 checks only `w/`, `w/o`, `b/c`, and a standalone `&`, `+`, or `@`. Shorthand such as `=>`, `<-`, `w.r.t.`, `b4`, or `|` used as "or" passes today.
 - **Files to touch:** `tools/lint.js`, `tools/lint.test.js`, `SPEC.md` section 6, `README.md`, and `CHANGELOG.md`.
 - **Watch for:** start with a short list of common shorthand and keep it an error only where a script can be sure. Markdown tables, code, and paths must not trigger it. Open the issue with your list so the spec owner can agree to it first.
@@ -36,7 +36,7 @@ Sizes: **small** is a few hours for someone new to the repo, **medium** is a day
 ## 4. Add a Claude token count to the token counter
 
 - **Named in:** [docs/background.md, line 60](docs/background.md?plain=1#L60): "The `count` command does not use a current Claude tokenizer", closed by "The Claude API token-counting endpoint, per model". Also in the header of [tools/count.js, lines 15 and 16](tools/count.js?plain=1#L15) and the [README limitations](README.md#limitations).
-- **Why it matters:** the 31.8% figure comes from an OpenAI tokenizer. On Claude Haiku 5.5 and Sonnet 5.5 the fixtures save 26.7%, and the `count` command cannot show that figure.
+- **Why it matters:** the 31.6% figure comes from an OpenAI tokenizer. On Claude Haiku 5.5 and Sonnet 5.5 the fixtures save 26.7%, and the `count` command cannot show that figure.
 - **Files to touch:** `tools/count.js` (an opt-in flag, such as `--claude <model>`, that calls the endpoint for each fixture and prints a column), `tools/tools.test.js`, and the token counter section of `README.md`.
 - **Watch for:** `npm run verify` and CI must keep working offline with no API key, so the new column stays out of `fixtures/counts.json` and out of `--check`, or goes in a separate file. Load `@anthropic-ai/sdk` only when the flag is given, as `tools/eval-e1.js` does, because `count.js` ships in the npm package and the SDK is a devDependency. Test against a stand-in client, as `tools/eval-e1.test.js` does. Tests must not call the API.
 - **How to test:** unit tests with a stand-in client, then 1 run by hand with your own key, with its output pasted in the pull request.
@@ -64,7 +64,7 @@ Sizes: **small** is a few hours for someone new to the repo, **medium** is a day
 ## 7. Contribute a fixture from real agent traffic
 
 - **Named in:** [docs/background.md, line 61](docs/background.md?plain=1#L61): "All 10 fixtures were written by the spec's author, which biases them toward text Laconic handles well", closed by "Real system prompts and message logs". [CONTRIBUTING.md, line 29](CONTRIBUTING.md?plain=1#L29) calls these fixtures the most useful contribution.
-- **Why it matters:** the 31.8% saving and the E1 results rest on hand-written text. Real prompts and messages test whether the rules and the saving hold on text Laconic was not written for.
+- **Why it matters:** the 31.6% saving and the E1 results rest on hand-written text. Real prompts and messages test whether the rules and the saving hold on text Laconic was not written for.
 - **Files to touch:** open an issue with the [fixture form](https://github.com/qdev-chris/laconic/issues/new?template=fixture.yml) first. If the pair is accepted, add it to `fixtures/pairs.json`, then run `npm run counts:write` and `npm run sums:write`.
 - **Watch for:** remove secrets, names, and customer data before you paste anything. A new pair changes the totals that `README.md`, `SPEC.md`, and `CHANGELOG.md` quote, and `tools/tools.test.js` fails until those quotes match. It also changes the checksum that `fixtures/atoms.json` records in `meta.atomsMadeFor`. Ask in the issue how the maintainers want those handled.
 - **How to test:** `npx github:qdev-chris/laconic lint` on the Laconic side, then `npm run verify`.

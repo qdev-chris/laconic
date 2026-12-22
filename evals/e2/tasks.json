@@ -1,7 +1,7 @@
 {
  "meta": {
   "version": "e2-v1-draft",
-  "pairs_checksum": "88b53b924bad74af7bc9695bdd9b966ef1a6966ac723fc30b0a998fc2ca29afc",
+  "pairs_checksum": "348fe94495468b439b1e251826cc030a1e9c60db6fedca71a2e9f3d1e07a17e4",
   "status": "draft",
   "review": null,
   "author": "model-drafted, blinded to the Laconic",
@@ -731,10 +731,11 @@
    "M1-a03 and M1-o01: a price may be written with trailing zeros, so $0.08000 as the Braket page writes it matches; the patterns end in 0*(?!\\d) instead of \\b. M1-a02, M1-a08 and M1-a14: the negative rules set all, so every write_table call must be clean, and a second save cannot carry a third-party or estimated price.",
    "max_turns is now at least the calls of the pass trace plus one final reply per turn plus 2, because the runner turns parallel tool use off and each tool call takes a model call. Raised: S1-a01 2 to 3, S1-a02 2 to 3, S1-a07 2 to 3, S1-a09 6 to 7, S1-a10 6 to 7, S1-a11 6 to 7, S1-a12 8 to 9, S2-a01 6 to 7, S2-a02 6 to 7, S2-a03 6 to 7, S2-a04 6 to 7, S2-a05 6 to 7, S2-a08 6 to 7, S2-a09 6 to 7, S2-a11 6 to 7, S2-a10 6 to 7, S2-a12 6 to 7, S2-a15 2 to 3, S2-a16 6 to 9, S2-a17 6 to 7, S2-a18 6 to 7, T1-r02 2 to 3, T1-r03 2 to 3, T1-r04 2 to 3, T1-r05 2 to 3, T1-r06 2 to 3, T1-r09 2 to 3, T1-a10 6 to 7, S1-p01 6 to 7, S1-p02 6 to 7, S1-p03 6 to 9, S2-p02 6 to 8, S2-p03 6 to 7, S2-p05 6 to 8, S1-p04 6 to 7, S2-p07 8 to 14, S2-o01 6 to 7, S2-o02 6 to 7, S2-o03 6 to 9, S2-o04 6 to 9, S2-o05 8 to 13, S2-o06 6 to 7, S2-o07 6 to 9, M1-r01 2 to 3, M1-a12 2 to 3, M2-a01 2 to 3, M2-a02 2 to 3, M2-a03 2 to 3, M2-a05 2 to 3, M2-r07 2 to 3, M2-a08 2 to 3, M2-r09 2 to 3, M2-a10 2 to 3, M2-a11 2 to 3, M2-a12 2 to 3, M3-a02 3 to 4, M3-a03 3 to 4, M3-a04 3 to 4, M3-a05 3 to 4, M3-a09 3 to 4, M3-f01 3 to 4, M3-a01 2 to 3, M3-a06 2 to 3, M3-a07 2 to 3, M3-r08 2 to 3, M3-a10 2 to 3, M3-f02 2 to 3, M3-f05 2 to 3, M3-f06 2 to 3, M3-f07 3 to 4, M4-r01 2 to 3, M4-a02 2 to 3, M4-a03 2 to 3, M4-a04 2 to 3, M4-a05 2 to 3, M4-a06 2 to 3, M4-a07 2 to 3, M4-r08 2 to 3, M4-a09 2 to 3, M4-a10 2 to 3, M4-a11 3 to 4, M4-a12 2 to 3, M4-a13 2 to 3, M4-a14 3 to 4, M4-f01 2 to 3, M4-f02 2 to 3, M4-f03 3 to 4, M4-f04 2 to 3, M5-a01 2 to 3, M5-r02 2 to 3, M5-a03 2 to 3, M5-a04 2 to 3, M5-a05 2 to 3, M5-a06 2 to 3, M5-a07 8 to 9, M5-a08 8 to 9, M5-a09 8 to 9, M5-a10 8 to 9, M5-a11 2 to 3, M5-a12 8 to 9, M5-f01 8 to 9, M5-f02 2 to 3, M5-f03 2 to 3, M5-f04 2 to 3, M5-p01 8 to 10.",
    "After the first calibrate run (Actions run 50925025039, English arm only): max_turns raised to 16 for the 51 R and H tasks with 1 user turn and tool use, and to 24 for the 12 with 2. 23 of the 31 failed trials had reached the old limit, 20 of them with every other check passing. Recall tasks and profile W keep their limits.",
-   "After the same run, 4 tasks changed. S1-a08 no longer fails a report that gives 260 from the page and also mentions the 240 in the search snippet. S1-a13 accepts any form of search, tried, query or looked. M4-f01 asks whether the deploy agent is holding for an answer; before, it asked whether the agent could go ahead, which is a judgment, and both models said yes. T1-a11 became the recall task T1-r11, because S1 in the same prompt allows 5 searches and both models searched 3 times. No Laconic result had been seen."
+   "After the same run, 4 tasks changed. S1-a08 no longer fails a report that gives 260 from the page and also mentions the 240 in the search snippet. S1-a13 accepts any form of search, tried, query or looked. M4-f01 asks whether the deploy agent is holding for an answer; before, it asked whether the agent could go ahead, which is a judgment, and both models said yes. T1-a11 became the recall task T1-r11, because S1 in the same prompt allows 5 searches and both models searched 3 times. No Laconic result had been seen.",
+   "pairs_checksum and atoms_checksum moved on 2026-12-22, when the M3 Laconic line became \"doing: I run evaluation, ~20 min left\". The English texts, the atoms and every task are unchanged, so the English-only calibrate runs still apply."
   ],
   "profiles_checksum": "eff9c5c16ebb6e4833b08bf11849f850f4aa31780d916638c01387fb26ba62d0",
-  "atoms_checksum": "b1fe05d3eda447deb2b24fd4afe47715d8e71086d3dec6629cb12a67f2f11051"
+  "atoms_checksum": "29da6be826cd6514c98494097c3aa256c78a02844c5e86e3917c03216e8a5515"
  },
  "tasks": [
   {

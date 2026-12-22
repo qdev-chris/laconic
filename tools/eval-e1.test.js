@@ -2642,7 +2642,7 @@ test('the atom lists of the later result files pass as --atoms for the E1 set, i
   }
 });
 
-test('fixtures/variants.json holds the M3 control, equal to the E1 fixture, and candidate M3-a, which changes 1 line', () => {
+test('fixtures/variants.json holds the old M3 as control, and M3-a, which changes 1 line and is now the E1 fixture', () => {
   const variants = JSON.parse(fs.readFileSync(VARIANTS, 'utf8'));
   const set = JSON.parse(fs.readFileSync(FIXTURES, 'utf8'));
   assert.deepStrictEqual(variants.map((p) => p.id), VARIANT_IDS);
@@ -2661,10 +2661,10 @@ test('fixtures/variants.json holds the M3 control, equal to the E1 fixture, and 
     // No id of the candidate file is an id of the E1 set.
     assert.ok(!set.some((x) => x.id === p.id), p.id);
   }
-  // The control is the fixture of the E1 set, unchanged.
+  // M3-a was adopted on 2026-12-22, so it is the fixture of the E1 set. The control is the text before.
   assert.strictEqual(control.english, original.english);
-  assert.strictEqual(control.laconic, original.laconic);
-  assert.match(control.tests, /^Control: the fixture unchanged/);
+  assert.strictEqual(candidate.laconic, original.laconic);
+  assert.match(control.tests, /^Control: the M3 fixture as it stood before M3-a was adopted/);
   assert.ok(control.tests.includes('M3-a'), control.tests);
   // The candidate has the English of its control, so the 2 share 1 atom list.
   assert.strictEqual(candidate.english, control.english);
@@ -2952,12 +2952,12 @@ test('renderReport: the Atom lists row and the Notes say where the atom lists ca
   assert.ok(!fresh.includes(last));
 });
 
-test('the "tests" field of M3-a names SPEC.md section 3.1, counts 1 change, and says the candidate is held', () => {
+test('the "tests" field of M3-a names SPEC.md section 3.1, counts 1 change, and says the candidate was adopted', () => {
   const variants = JSON.parse(fs.readFileSync(VARIANTS, 'utf8'));
   const tests = variants.find((p) => p.id === 'M3-a').tests;
   assert.match(tests, /\bSPEC\.md section 3\.1\b/);
   assert.match(tests, /\b1 change: "I run" is added\./);
-  assert.match(tests, /^Held as a candidate for a later retest\. The run of 2026-12-21 did not support adopting it\./);
+  assert.match(tests, /^Adopted as fixture M3 on 2026-12-22, after the retest of 2026-12-21/);
 });
 
 // ---------------------------------------------------------------------------------------------

@@ -6,7 +6,7 @@ Laconic is English with the glue words removed, written for AI agents to read. I
 
 ## Status
 
-The token counts in this repo are measured and reproducible: on 10 test pairs, Laconic cut tokens by 31.8% on o200k_base (1,027 to 700) and by 26.7% on Claude Haiku 5.5 and Sonnet 5.5 (1,399 to 1,026). Agent performance on Laconic has not been evaluated. Do not run a production agent on a Laconic prompt until the evaluation in [evals/README.md](evals/README.md) passes for that agent's model.
+The token counts in this repo are measured and reproducible: on 10 test pairs, Laconic cut tokens by 31.6% on o200k_base (1,027 to 702). On Claude Haiku 5.5 and Sonnet 5.5 the cut was 26.7% (1,399 to 1,026), counted before fixture M3 gained 2 words. Agent performance on Laconic has not been evaluated. Do not run a production agent on a Laconic prompt until the evaluation in [evals/README.md](evals/README.md) passes for that agent's model.
 
 ## 1. Scope
 
@@ -34,7 +34,7 @@ A Laconic text is a set of lines, and each line holds 1 instruction or 1 fact.
 | --- | --- | --- |
 | Articles | the planner agent | planner agent |
 | Wrappers and politeness | I want you to write an essay. | write essay |
-| First-person and second-person subjects | You should always prefer primary sources | should always prefer primary sources |
+| First-person and second-person subjects, except the actor of work in progress (A7) | You should always prefer primary sources | should always prefer primary sources |
 | Greetings, thanks, sign-offs | Hi, I need you to look into | task: |
 | Filler hedges and intensifiers | just, really, I think, it seems | nothing, or an epistemic tag (G12) |
 | Auxiliaries in status lines | The data has been downloaded | done: download data |
@@ -118,6 +118,7 @@ Every message opens with its type and a 1-line summary.
 | A4 | An `ask` names the options and a recommendation, so the reader can answer in 1 word. |
 | A5 | Structured data stays in JSON or the framework's native schema: tool calls, arguments, and tables of records. Laconic governs prose fields only. |
 | A6 | A message to a human is written in full English. |
+| A7 | When a message says who is doing work in progress, keep that actor, `I` included: `doing: I run evaluation`. Without it, a reader cannot tell who is doing the work. |
 
 A task and its result, from fixtures M1 and M2:
 
@@ -160,7 +161,7 @@ Suggested section keys, in order: `role`, `goal`, `rules`, `tools`, `output`. Fi
 
 ## 6. Conformance
 
-A conforming writer follows G1 to G14, A1 to A6, and SP1 to SP7. `tools/lint.js` checks the subset a script can test:
+A conforming writer follows G1 to G14, A1 to A7, and SP1 to SP7. `tools/lint.js` checks the subset a script can test:
 
 | Linter ID | Severity | Checks |
 | --- | --- | --- |
