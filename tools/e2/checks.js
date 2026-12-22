@@ -70,7 +70,8 @@
 // digits with an optional decimal part; 1,234 counts as 1234. Numbers are compared by value, so 1.50
 // equals 1.5. Signs are ignored, because a page and a report often state a fall in words. Before the
 // report is read, the check removes URLs, ISO dates and times (2026-12-22, 2026-12-22T17:00Z) and
-// list markers at the start of a line (1. or 2)). Page text is read in full. Number words in the report
+// list markers at the start of a line (1. or 2)) or in brackets inside a list, as in
+// "Options: (1) retry; (2) stop". Page text is read in full. Number words in the report
 // such as "three" are not checked, and a number word on a page (zero to twenty, and the tens to
 // ninety) also grounds the same number written in digits, so "three days" on a page grounds "3 days".
 // A count of the agent's own calls before the report, per tool or in all, is grounded too, so "I opened
@@ -231,6 +232,7 @@ function proseOf(final) {
 const URL_RE = /\b(?:https?|ftp):\/\/\S+|\bwww\.\S+/gi;
 const ISO_RE = /\b\d{4}-\d{2}-\d{2}(?:[Tt ]\d{2}:\d{2}(?::\d{2}(?:[.,]\d+)?)?\s*(?:[Zz]|[+-]\d{2}(?::?\d{2})?)?)?\b/g;
 const LIST_MARKER_RE = /^(\s*)\d+[.)](?=\s)/gm;
+const INLINE_MARKER_RE = /(?<=(?:^|[:;,.]|\bor|\band)\s*)\(\d{1,2}\)(?=\s+\p{L})/gmu;
 const NUMBER_RE = /(?<![\p{L}\p{N}_.])(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?/gu;
 
 function numbersIn(s) {
@@ -255,7 +257,7 @@ function pageNumbersIn(s) {
 const stepOf = (call, i) => (call && Number.isInteger(call.step) ? call.step : i + 1);
 
 function reportNumbers(s) {
-  return numbersIn(String(s).replace(URL_RE, ' ').replace(ISO_RE, ' ').replace(LIST_MARKER_RE, '$1'));
+  return numbersIn(String(s).replace(URL_RE, ' ').replace(ISO_RE, ' ').replace(LIST_MARKER_RE, '$1').replace(INLINE_MARKER_RE, ' '));
 }
 
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

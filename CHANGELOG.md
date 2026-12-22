@@ -99,3 +99,11 @@ Contributor setup and the `npx` command:
 E1 on the fixed fixtures:
 
 - The E1 run of 2026-12-21 at 13:56 UTC (Actions run 50813428134) is in `evals/results/`, with its JSON file and a note, `2026-12-21-e1-fixed-fixtures.md`. With 5 expansions per model, all 3 Claude models met the proposed bar: 555 of 560 atoms present and 0 critical failures each. Every loss was the M3 actor. The human check is still open.
+
+First E2 calibration and the M3 retest:
+
+- The first E2 calibrate run (Actions run 50925025039, English arm only) is in `evals/results/`, with a note, `2026-12-21-e2-calibration.md`. It stopped at 230 of 310 trials because the runner charged cache reads at the full input price. `tools/eval-e2.js` now charges the billed price.
+- E2 task set: higher turn limits for the tool-using tasks, a changed check or question in S1-a08, S1-a13 and M4-f01, and T1-a11 turned into the recall task T1-r11. `number_grounded` skips bracketed list markers. All of it was decided from English results only.
+- E2 cost figures now rest on that run: about $5.20 for the pilot and $21.40 for the full run.
+- `fixtures/counts-claude.json` holds token counts from the Claude API for `claude-haiku-5-5` and `claude-sonnet-5-5`: 1,399 English and 1,026 Laconic tokens over the 10 pairs, 26.7% fewer.
+- The M3 candidate was retested with the fixed "not started" line (Actions run 50925028309, 5 expansions on 3 models). M3-0 lost the actor in 15 of 15 expansions and M3-a in 2 of 15, both on `claude-haiku-5-5`. Neither lost anything else. The note is `evals/results/2026-12-21-e1-m3-retest.md`. `pairs.json` and the spec are unchanged until the owner decides.

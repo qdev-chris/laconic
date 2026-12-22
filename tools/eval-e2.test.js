@@ -416,11 +416,11 @@ test('dry run: prints the plan with expected and worst-case cost, makes no call,
   const lines = [];
   const client = fakeClient(() => assert.fail('no create call in a dry run'));
   client.messages.countTokens = () => assert.fail('no count call in a dry run');
-  const code = await e2.main(['--stage', 'calibrate', '--models', `${HAIKU},${SONNET}`, '--dry-run'], { print: (m) => lines.push(m), printErr: (m) => lines.push(m), client });
+  const code = await e2.main(['--stage', 'calibrate', '--models', `${HAIKU},${SONNET}`, '--dry-run'], { print: (m) => lines.push(m), printErr: (m) => lines.push(m), files: { ...FILES, countsClaude: path.join(__dirname, 'no-such-file.json') }, client });
   assert.strictEqual(code, 0);
   const out = lines.join('\n');
   assert.match(out, /155 tasks|tasks,/);
-  assert.match(out, /Expected cost \$2\.\d+ \(high \$3\.\d+/);
+  assert.match(out, /Expected cost \$1\.\d+ \(high \$2\.\d+/);
   assert.match(out, /Worst case \$\d+/);
   assert.match(out, /Prefix gate: not checked: dry run/);
   assert.match(out, /about \d+ tokens \(characters \/ 4\)/);
@@ -433,7 +433,7 @@ test('planCost: the expected cost follows the per-trial assumptions', () => {
   const cost = e2.planCost(o, sel, inputs, texts);
   const r = sel.tasks.filter((t) => t.profile !== 'W').length;
   const w = sel.tasks.length - r;
-  const want = 3 * 2 * (r * (0.0011 + 0.021) + w * (0.0005 + 0.009));
+  const want = 3 * 2 * (r * (0.001 + 0.012) + w * (0.0005 + 0.0065));
   assert.ok(Math.abs(cost.expected - want) < 1e-9, `${cost.expected} vs ${want}`);
   assert.ok(Math.abs(cost.high - want * 1.4) < 1e-9);
   assert.ok(cost.worst > cost.high);
@@ -903,10 +903,13 @@ test('budget: a call reserves its worst case until it is recorded, and a resumed
   b.release(t2);
   const u = { input_tokens: 100, cache_creation_input_tokens: 10000, cache_creation: { ephemeral_5m_input_tokens: 10000, ephemeral_1h_input_tokens: 0 }, cache_read_input_tokens: 0, output_tokens: 10 };
   b.record(HAIKU, u, t1);
-  const want = Math.max(e1.costOf(HAIKU, u, e1.PRICES), price.costIn(HAIKU, u, 'C'));
+  const want = price.costIn(HAIKU, u, 'C');
   assert.ok(Math.abs(b.state.spent - want) < 1e-12);
   assert.ok(want > e1.costOf(HAIKU, u, e1.PRICES), 'a 5-minute cache write costs 1.25 times the input price');
   assert.strictEqual(b.state.inFlight, 0);
+  const cached = e2.makeBudget(1);
+  cached.record(SONNET, { input_tokens: 0, cache_creation_input_tokens: 0, cache_read_input_tokens: 1e5, output_tokens: 0 }, cached.reserve(SONNET, 0));
+  assert.ok(Math.abs(cached.state.spent - 0.01) < 1e-12, 'a cache read is charged at the cache read price, as billed');
   const resumed = e2.makeBudget(1, { spentBefore: 0.999 });
   assert.throws(() => resumed.reserve(HAIKU, 0), e1.BudgetError);
   assert.deepStrictEqual([resumed.state.spent, resumed.state.spentBefore, resumed.state.thisRun], [0.999, 0.999, 0]);

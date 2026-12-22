@@ -35,12 +35,12 @@ Sizes: **small** is a few hours for someone new to the repo, **medium** is a day
 
 ## 4. Add a Claude token count to the token counter
 
-- **Named in:** [docs/background.md, line 60](docs/background.md?plain=1#L60): "Token counts do not come from a current Claude tokenizer", closed by "The Claude API token-counting endpoint, per model". Also in the header of [tools/count.js, lines 15 and 16](tools/count.js?plain=1#L15) and the [README limitations](README.md#limitations).
-- **Why it matters:** the 31.8% figure comes from OpenAI tokenizers and an old Anthropic one. A count from the token-counting endpoint of the Claude API shows the saving on a current Claude model.
+- **Named in:** [docs/background.md, line 60](docs/background.md?plain=1#L60): "The `count` command does not use a current Claude tokenizer", closed by "The Claude API token-counting endpoint, per model". Also in the header of [tools/count.js, lines 15 and 16](tools/count.js?plain=1#L15) and the [README limitations](README.md#limitations).
+- **Why it matters:** the 31.8% figure comes from an OpenAI tokenizer. On Claude Haiku 5.5 and Sonnet 5.5 the fixtures save 26.7%, and the `count` command cannot show that figure.
 - **Files to touch:** `tools/count.js` (an opt-in flag, such as `--claude <model>`, that calls the endpoint for each fixture and prints a column), `tools/tools.test.js`, and the token counter section of `README.md`.
 - **Watch for:** `npm run verify` and CI must keep working offline with no API key, so the new column stays out of `fixtures/counts.json` and out of `--check`, or goes in a separate file. Load `@anthropic-ai/sdk` only when the flag is given, as `tools/eval-e1.js` does, because `count.js` ships in the npm package and the SDK is a devDependency. Test against a stand-in client, as `tools/eval-e1.test.js` does. Tests must not call the API.
 - **How to test:** unit tests with a stand-in client, then 1 run by hand with your own key, with its output pasted in the pull request.
-- **Started:** `tools/count-claude.js` now calls the endpoint for each fixture and model and writes `fixtures/counts-claude.json`, and the `eval-e2` workflow runs it. What remains is the column in `tools/count.js`, which can read that file when it exists.
+- **Started:** `tools/count-claude.js` now calls the endpoint for each fixture and model and writes `fixtures/counts-claude.json`, and the `eval-e2` workflow runs it. The repository holds that file for `claude-haiku-5-5` and `claude-sonnet-5-5`, and the README gives its totals. What remains is the column in `tools/count.js`, which can read that file.
 - **Size:** medium.
 
 ## 5. Review the curated atom lists by hand

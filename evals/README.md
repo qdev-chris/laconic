@@ -231,7 +231,7 @@ The files:
 - `evals/e2/profiles.json` holds the 3 agent profiles, their tools and their default tool results.
 - `evals/e2/author-prompt.md` is the frozen prompt and procedure the drafting model followed. The model saw the English texts only.
 - `tools/e2/` holds the checks, the stub simulator, the statistics and the price formulas.
-- `tools/count-claude.js` counts each fixture on each model with the free token-counting endpoint and writes `fixtures/counts-claude.json`. E3 uses those counts for the sender side of messages. The repository does not hold that file. The workflow writes it on each run and keeps it with the results.
+- `tools/count-claude.js` counts each fixture on each model with the free token-counting endpoint and writes `fixtures/counts-claude.json`. E3 uses those counts for the sender side of messages. The repository holds the counts for `claude-haiku-5-5` and `claude-sonnet-5-5` from 2026-12-21. The workflow writes the file again on each run and keeps it with the results.
 
 ### Stages
 
@@ -255,7 +255,7 @@ node tools/eval-e2.js --stage full --models claude-opus-5-5 --confirm-opus --max
 
 ### Cost and gates
 
-[e2/PLAN.md](e2/PLAN.md), section 10, gives the cost of each command. The whole pilot is about $8.10 against a $10 cap, and the full run on 125 tasks about $34.80 against a $75 cap. `--max-usd` caps 1 command, so before each new command pass the dollars left of the $10 or the $75. On a resume the cap covers the whole result, so pass the dollars left plus the spend recorded in the result it resumes. The runner prints that spend, and its cost gate prices only the trials left to run. The models of 1 command share the cap. The runner prints an expected cost, a high figure for longer thinking, and a worst case before any call. Every paid run needs the owner's go-ahead.
+[e2/PLAN.md](e2/PLAN.md), section 10, gives the cost of each command. The whole pilot is about $5.20 against a $10 cap, and the full run on 125 tasks about $21.40 against a $75 cap. `--max-usd` caps 1 command, so before each new command pass the dollars left of the $10 or the $75. On a resume the cap covers the whole result, so pass the dollars left plus the spend recorded in the result it resumes. The runner prints that spend, and its cost gate prices only the trials left to run. The models of 1 command share the cap. The runner prints an expected cost, a high figure for longer thinking, and a worst case before any call. Every paid run needs the owner's go-ahead.
 
 The runner refuses to start, with exit code 3, when:
 

@@ -1,0 +1,110 @@
+{
+  "pairs_checksum": "88b53b924bad74af7bc9695bdd9b966ef1a6966ac723fc30b0a998fc2ca29afc",
+  "method": "input_tokens of a one-message request holding the text, less that of a one-message request holding \".\", plus 1",
+  "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+  ],
+  "pairs": {
+    "P1": {
+      "claude-haiku-5-5": {
+        "english": 9,
+        "laconic": 3
+      },
+      "claude-sonnet-5-5": {
+        "english": 9,
+        "laconic": 3
+      }
+    },
+    "P2": {
+      "claude-haiku-5-5": {
+        "english": 36,
+        "laconic": 28
+      },
+      "claude-sonnet-5-5": {
+        "english": 36,
+        "laconic": 28
+      }
+    },
+    "S1": {
+      "claude-haiku-5-5": {
+        "english": 235,
+        "laconic": 175
+      },
+      "claude-sonnet-5-5": {
+        "english": 235,
+        "laconic": 175
+      }
+    },
+    "S2": {
+      "claude-haiku-5-5": {
+        "english": 216,
+        "laconic": 152
+      },
+      "claude-sonnet-5-5": {
+        "english": 216,
+        "laconic": 152
+      }
+    },
+    "T1": {
+      "claude-haiku-5-5": {
+        "english": 121,
+        "laconic": 89
+      },
+      "claude-sonnet-5-5": {
+        "english": 121,
+        "laconic": 89
+      }
+    },
+    "M1": {
+      "claude-haiku-5-5": {
+        "english": 153,
+        "laconic": 122
+      },
+      "claude-sonnet-5-5": {
+        "english": 153,
+        "laconic": 122
+      }
+    },
+    "M2": {
+      "claude-haiku-5-5": {
+        "english": 198,
+        "laconic": 146
+      },
+      "claude-sonnet-5-5": {
+        "english": 198,
+        "laconic": 146
+      }
+    },
+    "M3": {
+      "claude-haiku-5-5": {
+        "english": 103,
+        "laconic": 59
+      },
+      "claude-sonnet-5-5": {
+        "english": 103,
+        "laconic": 59
+      }
+    },
+    "M4": {
+      "claude-haiku-5-5": {
+        "english": 152,
+        "laconic": 117
+      },
+      "claude-sonnet-5-5": {
+        "english": 152,
+        "laconic": 117
+      }
+    },
+    "M5": {
+      "claude-haiku-5-5": {
+        "english": 176,
+        "laconic": 135
+      },
+      "claude-sonnet-5-5": {
+        "english": 176,
+        "laconic": 135
+      }
+    }
+  }
+}
