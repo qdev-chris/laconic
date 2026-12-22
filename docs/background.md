@@ -23,17 +23,17 @@ USD per million tokens, from the [Claude pricing page](https://platform.claude.c
 
 ### Worked example
 
-1 million agent turns on Claude Sonnet 5.5. The token mix per turn is an assumption for illustration. The savings rates are measured on the fixtures: 31.6% for standing text (S1, S2, T1) and 32.0% for messages (M1 to M5).
+1 million agent turns on Claude Sonnet 5.5. The token mix per turn is an assumption for illustration. The savings rates are measured on the fixtures: 31.6% for standing text (S1, S2, T1) and 31.7% for messages (M1 to M5).
 
 | Token class per turn | Baseline | Saved with Laconic |
 | --- | --- | --- |
 | Standing prompt, 4,000 tokens, cache read | $400 | $126 |
-| Incoming agent message, 300 tokens, fresh input | $600 | $192 |
-| Outgoing prose to agents, 150 tokens, output | $1,500 | $480 |
+| Incoming agent message, 300 tokens, fresh input | $600 | $190 |
+| Outgoing prose to agents, 150 tokens, output | $1,500 | $476 |
 | Tool calls and code, 350 tokens, output | $3,500 | $0 |
-| Total | $6,000 | $798 (13%) |
+| Total | $6,000 | $792 (13%) |
 
-With the standing prompt uncached, its row is $8,000 with $2,528 saved, and the total saving is $3,200 of $13,600 (23.5%).
+With the standing prompt uncached, its row is $8,000 with $2,528 saved, and the total saving is $3,194 of $13,600 (23.5%).
 
 ## Prior art
 
