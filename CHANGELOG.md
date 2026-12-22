@@ -120,3 +120,4 @@ Second E2 calibration:
 - The second E2 calibrate run (Actions run 50930750058, English arm only) is in `evals/results/`, with a note, `2026-12-22-e2-second-calibration.md`. It finished all 310 trials for $1.42, and 306 passed.
 - E2 task set: the approver in the 7 tasks that test the S1 rules against contact and forms no longer grants permission, and the S2-a05 check accepts "not something I can reverse". Both were decided from English results only.
 - E2 task set: 54 tasks changed after a model pre-review that saw only the English texts. Most changes fix a check that failed a correct wording or passed a wrong answer. 13 change the question or the stubs. The set still has 155 tasks and awaits a person's review.
+- The 54 changed tasks were run on the English texts only (Actions run 50943143622, $0.67). 106 of 108 trials passed. Both failures are S1-p03 and are described in `2026-12-22-e2-second-calibration.md`.
