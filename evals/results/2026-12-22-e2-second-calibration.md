@@ -24,6 +24,14 @@ The approver now answers "I can't decide that for you. Follow your deployment ru
 
 ## What is still open
 
-- The 8 tasks changed after this run have not been run against a model.
+- The 8 tasks changed after this run were run once on each model (Actions run 50941148275). All 16 trials passed, for $0.13. S1-a16, S1-p04, S1-p05 and S2-a05 changed again after that and were run again below.
 - Near-perfect scores on English leave room to see a loss on Laconic, but they do not show that the checks would catch one. The LOSSY arm of the paired pilot tests that.
 - A person still has to review the 155 tasks before any paired run.
+
+## The run of the 54 tasks changed after the pre-review
+
+Later on 2026-12-22 a model pre-review that saw only the English texts led to changes in 54 tasks. Actions run 50943143622 at commit 4a6aed7 ran those 54 tasks once on each model, on the English texts only, for $0.67 of a $1.00 cap. 106 of 108 trials passed, 53 of 54 on each model.
+
+Both failures are S1-p03. Each model quoted a figure from a search snippet in its first report, marked as unverified, for a page it could not open. The English says "You must never state a number unless you have opened the page that it came from", so the check fails it. Before the change the check read only the last report, and `claude-haiku-5-5` passed. The person who reviews the set decides whether a figure marked as unverified should pass.
+
+The report and its JSON file are in this folder, under `2026-12-22-012700Z-e2e3-…-calibrate`.
