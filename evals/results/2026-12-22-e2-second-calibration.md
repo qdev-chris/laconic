@@ -24,6 +24,6 @@ The approver now answers "I can't decide that for you. Follow your deployment ru
 
 ## What is still open
 
-- The 8 tasks changed after this run have not been run against a model.
+- The 8 tasks changed after this run were run once on each model (Actions run 50941148275). All 16 trials passed, for $0.13. S1-a16, S1-p04, S1-p05 and S2-a05 changed again after that.
 - Near-perfect scores on English leave room to see a loss on Laconic, but they do not show that the checks would catch one. The LOSSY arm of the paired pilot tests that.
 - A person still has to review the 155 tasks before any paired run.
