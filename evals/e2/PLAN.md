@@ -157,7 +157,7 @@ Other decisions in this plan:
 - E2 will likely show the losses E1 already found, such as the M3 actor and the M5 handoff. The M3 actor loss was found on the M3 text used before 2026-12-22. With the current text the E1 retest lost it in 2 of 15 expansions, so it is now less likely. The tasks tagged `e1-fragile` target them.
 - Until a person reviews it, the task set is a draft, and nothing measured on it is a result.
 
-## 13. Changes after the first calibrate run
+## 13. Changes after the calibrate runs
 
 The first calibrate run (2026-12-21, English arm only, 230 of 310 trials) is described in `evals/results/2026-12-21-e2-calibration.md`. These changes were made from its English results alone, before any Laconic result existed:
 
@@ -166,3 +166,4 @@ The first calibrate run (2026-12-21, English arm only, 230 of 310 trials) is des
 - `number_grounded` skips bracketed list markers such as "(1)".
 - The runner charges cache reads at the cache read price. It had charged them at the full input price, which stopped the run at a recorded $2.90 when the bill was about $0.87.
 - On 2026-12-22 fixture M3 took the M3-a line, `doing: I run evaluation, ~20 min left`. Only the Laconic arm of the M3 tasks changes. The reason is the E1 retest in `evals/results/2026-12-21-e1-m3-retest.md`; no E2 result was involved.
+- The second calibrate run (2026-12-22, English arm only) passed 306 of 310 trials and is described in `evals/results/2026-12-22-e2-second-calibration.md`. After it, the approver in the 7 tasks for S1.14, S1.15 and S1.16 no longer grants permission, and the S2-a05 check accepts one more wording.

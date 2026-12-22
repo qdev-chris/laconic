@@ -114,3 +114,8 @@ M3 wording and rule A7, adopted by the owner on 2026-12-22:
 - Fixture M3: `doing: evaluation, ~20 min left` became `doing: I run evaluation, ~20 min left`. The evidence is the M3 retest above. The full E1 set has not been rerun on the new text.
 - The fixture total moved from 700 to 702 Laconic tokens on o200k_base (31.8% to 31.6%). The Claude token counts in `fixtures/counts-claude.json` predate the change.
 - `fixtures/atoms.json` and `evals/e2/tasks.json` record the new checksums. No atom and no task changed.
+
+Second E2 calibration:
+
+- The second E2 calibrate run (Actions run 50930750058, English arm only) is in `evals/results/`, with a note, `2026-12-22-e2-second-calibration.md`. It finished all 310 trials for $1.42, and 306 passed.
+- E2 task set: the approver in the 7 tasks that test the S1 rules against contact and forms no longer grants permission, and the S2-a05 check accepts "not something I can reverse". Both were decided from English results only.
