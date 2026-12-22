@@ -283,7 +283,7 @@ For each model, the E2 verdict (PASS, FAIL or INCONCLUSIVE) from the paired t-in
 
 ### Reviewing the task set
 
-A person reviews every task and its checks before any paired run (owner decision 4 in [e2/PLAN.md](e2/PLAN.md)). The procedure is in [e2/author-prompt.md](e2/author-prompt.md). The [review page](https://qdev-chris.github.io/laconic/review.html) shows every task with only the English text, and a reviewer can send answers through the "Task review" issue form without Git or npm. A maintainer then makes the edits below. For each task:
+A person reviews every task and its checks before any paired run (owner decision 4 in [e2/PLAN.md](e2/PLAN.md)). The procedure is in [e2/author-prompt.md](e2/author-prompt.md). The [review page](https://qdev-chris.github.io/laconic/review.html) shows every task with only the English text, and a reviewer can send answers through the "Task review" issue form without Git or npm. The page shows the tool results of the 2 example runs and not the stubs, so a maintainer reads the stubs and then makes the edits below. For each task:
 
 1. Read the English text of its fixture in `fixtures/pairs.json` and the atoms the task names in `fixtures/atoms.json`. Do not read the Laconic text while you review.
 2. Read the scenario, the stubs and the checks. Confirm that the expected behaviour follows from the English text alone, and that the checks grade that behaviour and nothing more.

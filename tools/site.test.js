@@ -7,6 +7,8 @@ const path = require('path');
 const vm = require('vm');
 const { pathToFileURL } = require('url');
 const { build, safeOut, slug, tasks, render, BLOB } = require('./site.js');
+const { say } = require('./site-review.js');
+const { grade } = require('./e2/checks.js');
 const { lintText } = require('./lint.js');
 
 const ROOT = path.join(__dirname, '..');
@@ -91,6 +93,19 @@ test('the review page holds every E2 task and none of the Laconic text', () => {
   for (const p of JSON.parse(fs.readFileSync(path.join(ROOT, 'fixtures/pairs.json'), 'utf8'))) {
     for (const line of p.laconic.split('\n').filter((l) => l.length > 25 && !p.english.includes(l))) assert.ok(!plain.includes(line), `${p.id}: ${line}`);
   }
+});
+
+test('the words for a check match what the check does', () => {
+  const words = (c) => say({ tool: 'write', path: 'text', pattern: 'x', ...c });
+  const pass = (c, calls, final = '') => grade({ checks: [c] }, { calls, final }).pass;
+  const every = { type: 'arg_matches', tool: 'write', path: 'text', pattern: 'x', all: true };
+  assert.equal(pass(every, []), false);
+  assert.match(words(every), /at least 1 time, and every/);
+  const lower = { type: 'final_json_eq', path: 'role', value: 'research agent', normalize: 'lower' };
+  assert.equal(pass(lower, [], 'FINAL: {"role": "Research Agent"}'), true);
+  assert.equal(pass(lower, [], 'FINAL: {"role": "research  agent"}'), false);
+  assert.match(say(lower), /\(capitals may differ\)/);
+  assert.throws(() => say({ type: 'new_check' }), /no words for the check/);
 });
 
 test('the build may empty _site or a folder outside the repo, and nothing else', () => {

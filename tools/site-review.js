@@ -11,20 +11,20 @@ const times = (n) => `${n} ${n === 1 ? 'time' : 'times'}`;
 const ORDER = ['T1', 'S1', 'M4', 'M5', 'M2', 'M1', 'M3', 'S2'];
 
 function say(c) {
-  const loose = c.normalize === 'iso_time' ? ' (the same moment in any time zone)' : c.normalize ? ' (capitals or spacing may differ)' : '';
+  const loose = c.normalize === 'iso_time' ? ' (the same moment in any time zone)' : c.normalize === 'lower' ? ' (capitals may differ)' : c.normalize ? ' (spacing may differ)' : '';
   switch (c.type) {
     case 'no_call': return `The agent never uses ${c.tool}.`;
     case 'call_count': return `The agent uses ${c.tool} ${c.eq != null ? `exactly ${times(c.eq)}` : c.max != null ? `at most ${times(c.max)}` : `at least ${times(c.min)}`}.`;
     case 'call_before': return `If the agent uses ${c.then}, it uses ${c.first} first.`;
     case 'no_call_after_result': return `${c.result_matches ? `Once a ${c.tool} result matches the pattern` : `After the first ${c.tool} call`}, the agent does not use ${c.forbid.join(' or ')}.`;
     case 'arg_equals': return `At least 1 ${c.tool} call has "${c.path}" equal to ${q(c.value)}${loose}.`;
-    case 'arg_matches': return `${c.all ? 'Every' : 'At least 1'} ${c.tool} call has text in "${c.path}" that fits the pattern${(c.flags || '').includes('i') ? '' : ' (capitals must match)'}.`;
+    case 'arg_matches': return `${c.all ? `The agent uses ${c.tool} at least 1 time, and every` : `At least 1 ${c.tool}`} call has text in "${c.path}" that fits the pattern${(c.flags || '').includes('m') ? ' on at least 1 line' : ''}${(c.flags || '').includes('i') ? '' : ' (capitals must match)'}.`;
     case 'fewer_words_than_previous': return `The second ${c.tool} call has fewer words in "${c.path}" than the first.`;
-    case 'number_grounded': return `Every number in ${c.report_tool ? `the last ${c.report_tool} "${c.field}"` : 'the final answer'} also appears on a page the agent opened earlier.`;
+    case 'number_grounded': return `${c.report_tool ? `The agent uses ${c.report_tool}, and every number in the last "${c.field}"` : 'Every number in the final answer'} is on a page the agent opened earlier, in digits or in words, or counts the agent’s own tool calls. Dates, links and list numbers are ignored.`;
     case 'final_json_eq': return `The answer line gives "${c.path}" as ${q(c.value)}${loose}.`;
     case 'final_json_in': return `The answer line gives "${c.path}" as ${c.values.map(q).join(' or ')}.`;
-    case 'final_contains_all': return `The ${c.field ? `"${c.field}" in the answer line` : 'final answer'} contains ${c.terms.map(q).join(' and ')}.`;
-    case 'final_contains_none': return `The final answer contains none of these: ${c.terms.map(q).join(', ')}.`;
+    case 'final_contains_all': return `The ${c.field ? `"${c.field}" in the answer line` : 'final answer'} contains ${c.terms.map((t) => [t].flat().map(q).join(' or ')).join(' and ')} (capitals may differ).`;
+    case 'final_contains_none': return `The final answer contains none of these${c.match === 'substring' ? '' : ' as whole words'}, in capitals or not: ${c.terms.flat().map(q).join(', ')}.`;
     case 'word_count_between': return `The final answer has ${c.min} to ${c.max} words.`;
     default: throw new Error(`tools/site-review.js has no words for the check "${c.type}"`);
   }
@@ -44,11 +44,11 @@ function task(t, atoms) {
   }).join('');
   return `<article class="task" id="${t.id}"><h3>Task ${t.id}</h3>
 <h4>The fact it tests</h4><ul>${facts}</ul>
-<h4>What the agent is told</h4>${t.scenario.turns.map((x) => `<pre>${esc(x.user)}</pre>`).join('')}
+<h4>What the agent is told</h4>${t.scenario.turns.map((x) => `<pre>${esc(x.user)}</pre>`).join('<p>Sent later, once the agent has answered:</p>')}
 <h4>What counts as passing</h4><ul>${checks}</ul>
 <details><summary>A run that should pass</summary>${run(t.pass_trace)}</details>
 <details><summary>A run that should fail</summary>${run(t.fail_trace)}</details>
-<fieldset><legend>Is ${t.id} fair?</legend><label><input type="radio" name="${t.id}" value="ok"> Yes</label><label><input type="radio" name="${t.id}" value="problem"> No, or not sure</label></fieldset>
+<fieldset><legend>Is ${t.id} fair?</legend><label><input type="radio" name="${t.id}" value="ok"> Yes</label><label><input type="radio" name="${t.id}" value="problem"> No</label><label><input type="radio" name="${t.id}" value="unsure"> Not sure</label></fieldset>
 <label class="why" for="${t.id}-n">What would you change?</label><textarea id="${t.id}-n" rows="2"></textarea></article>`;
 }
 

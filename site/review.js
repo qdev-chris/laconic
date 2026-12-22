@@ -12,7 +12,7 @@ for (const set of document.querySelectorAll('.set')) {
   const link = set.querySelector('.send a');
   const answers = () => tasks.map((t) => {
     const a = saved[t.id] || {};
-    const said = { ok: 'fair', problem: 'not fair, or not sure' }[a.v];
+    const said = { ok: 'fair', problem: 'not fair', unsure: 'not sure' }[a.v];
     const note = (a.n || '').trim();
     return said || note ? `${t.id}: ${said || 'no answer'}${note ? `. ${note}` : ''}` : '';
   }).filter(Boolean).join('\n');
