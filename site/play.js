@@ -6,13 +6,15 @@ const lint = window.laconicLint;
 const en = $('en'), la = $('la');
 const FORM = 'https://github.com/qdev-chris/laconic/issues/new?template=fixture.yml';
 let encode = null;
+// Special tokens such as <|endoftext|> count as plain text. Without this option encode throws on them.
+const count = (s) => encode(s, { disallowedSpecial: new Set() }).length;
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
 // Fixture counts are known at build time. Edited text needs the tokenizer (about 1 MB), loaded on request.
 function counts() {
   const p = DATA.find((x) => x.english === en.value && x.laconic === la.value);
   if (p) return p.tokens;
-  return encode ? [encode(en.value).length, encode(la.value).length] : null;
+  return encode ? [count(en.value), count(la.value)] : null;
 }
 function show() {
   const c = counts();
@@ -30,13 +32,15 @@ function show() {
     const li = document.createElement('li'), code = document.createElement('code');
     li.className = f.severity;
     code.textContent = f.match;
-    li.append(`Line ${f.line}: `, code, ` ${f.message} (${f.rule})`);
+    li.append(`Line ${f.line}, ${f.severity}: `, code, ` ${f.message} (${f.rule})`);
     return li;
   }));
   // The examples are already in the repo, so only an edited pair can be offered.
   const own = !!en.value.trim() && !DATA.some((x) => x.english === en.value);
   $('send').hidden = !own; $('send-no').hidden = own; $('send-yes').hidden = !own;
-  const url = `${FORM}&${new URLSearchParams({ english: en.value, laconic: la.value })}`;
+  // An example's Laconic does not belong to the visitor's English.
+  const laconic = DATA.some((x) => x.laconic === la.value) ? '' : la.value;
+  const url = `${FORM}&${new URLSearchParams({ english: en.value, laconic })}`;
   // GitHub rejects very long links, so a long pair opens the empty form.
   $('send').href = url.length < 7000 ? url : FORM;
 }
@@ -52,6 +56,7 @@ $('go').onclick = async () => {
   try { ({ encode } = await import('./vendor/gpt-tokenizer/encoding/o200k_base.js')); show(); }
   catch { $('out').textContent = 'The tokenizer did not load. Check your connection and try again.'; }
   b.disabled = false; b.textContent = 'Count tokens';
+  if (b.hidden) la.focus();
 };
 load();
 }

@@ -6,7 +6,7 @@ name: pages
 on:
   push:
     branches: [main]
-    paths: ['site/**', 'tools/site.js', 'tools/lint.js', 'fixtures/**', 'evals/results/**', 'GOOD_FIRST_ISSUES.md', 'package.json', 'package-lock.json', '.github/workflows/pages.yml']
+    paths: ['site/**', 'tools/site.js', 'tools/site-review.js', 'evals/e2/**', 'tools/lint.js', 'fixtures/**', 'evals/results/**', 'GOOD_FIRST_ISSUES.md', 'package.json', 'package-lock.json', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:

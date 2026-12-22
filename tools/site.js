@@ -4,11 +4,12 @@
 //
 // Usage: node tools/site.js [out-dir]     (default: _site)
 //
-// The numbers, the examples and the task list come from the repo's own files, so the site
-// cannot disagree with them. A placeholder with no value stops the build.
+// The token counts, the E1 score, the playground examples and the task lists come from the repo's own
+// files. Other numbers in site/*.html are typed by hand. A placeholder with no value stops the build.
 
 const fs = require('fs');
 const path = require('path');
+const { review } = require('./site-review.js');
 
 const ROOT = path.join(__dirname, '..');
 const REPO = 'https://github.com/qdev-chris/laconic';
@@ -44,6 +45,7 @@ function tasks(md) {
   });
 }
 
+const upper = (s) => s[0].toUpperCase() + s.slice(1);
 const inline = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
 
 const SHIELD = (cls) => `<svg class="${cls}" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="98" fill="#c98a24"/><circle cx="100" cy="100" r="90" fill="#eab045"/><path d="M100 10a90 90 0 0 1 0 180z" fill="#d99c2f"/><path d="M100 26 166 168H137L100 84 63 168H34Z" fill="#7c0d20"/></svg>`;
@@ -67,6 +69,7 @@ function values() {
   const e1 = Object.values(json(E1).summary);
   const e1Text = [...new Set(e1.map((m) => `${m.present} of ${m.total}`))];
   if (e1Text.length !== 1 || e1.some((m) => m.critical_failures)) throw new Error('site/index.html describes 1 E1 result for all models');
+  const e2 = json('evals/e2/tasks.json').tasks;
   const m3 = pairs.find((p) => p.id === 'M3');
   const max = Math.max(...rows.map((r) => r.english));
   return {
@@ -78,13 +81,14 @@ function values() {
       'total.en': num(total.en), 'total.la': num(total.la),
       'M3.en': o200k('M3').english, 'M3.la': o200k('M3').laconic, 'M3.text': esc(m3.laconic),
       e1: e1Text[0], e1atoms: e1[0].total / 5,
-      shield: SHIELD('shield'),
+      shield: SHIELD('shield'), taskcount: e2.length,
+      review: review(e2, pairs, json('fixtures/atoms.json').atomsByPair, json('evals/e2/profiles.json').profiles),
       bars: pairs.map((p) => {
         const c = o200k(p.id);
         return `<div class="bar"><span>${esc(p.name)}</span><div><i style="width:${(c.english / max * 100).toFixed(1)}%"></i><i style="width:${(c.laconic / max * 100).toFixed(1)}%"></i></div><b title="${c.english} to ${c.laconic} tokens">${Math.round((1 - c.laconic / c.english) * 100)}%</b></div>`;
       }).join('\n'),
       options: pairs.filter((p) => SHOWN.includes(p.id)).map((p, i) => `<option value="${i}"${p.id === 'M3' ? ' selected' : ''}>${esc(p.name)} (${p.id})</option>`).join(''),
-      tasks: tasks(read('GOOD_FIRST_ISSUES.md')).map((t) => `<li data-t="${[t.small && 'small', t.nocode && 'nocode'].filter(Boolean).join(' ')}"><div><h3>${inline(t.title)}</h3><p>${inline(t.why)}</p></div><div>${inline(t.size.replace(/\.$/, ''))}</div><a href="${BLOB}/GOOD_FIRST_ISSUES.md#${t.anchor}" aria-label="Open task: ${esc(t.title.replace(/`/g, ''))}">Open task</a></li>`).join('\n'),
+      tasks: tasks(read('GOOD_FIRST_ISSUES.md')).map((t) => `<li data-t="${[t.small && 'small', t.nocode && 'nocode'].filter(Boolean).join(' ')}"><div><h3>${inline(t.title)}</h3><p>${inline(upper(t.why))}</p></div><div>${inline(upper(t.size).replace(/\.$/, ''))}</div><a href="${BLOB}/GOOD_FIRST_ISSUES.md#${t.anchor}" aria-label="Open task: ${esc(t.title.replace(/`/g, ''))}">Open task</a></li>`).join('\n'),
     },
   };
 }
@@ -147,15 +151,20 @@ function build(out) {
   copyModule(path.join(pkg, 'esm/encoding/o200k_base.js'), path.join(pkg, 'esm'), vendor);
   fs.copyFileSync(path.join(pkg, 'LICENSE'), path.join(vendor, 'LICENSE'));
   fs.writeFileSync(path.join(out, 'assets/icon.svg'), SHIELD('').replace('<svg class=""', '<svg xmlns="http://www.w3.org/2000/svg"'));
-  fs.writeFileSync(path.join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${PAGES.map(([id, f]) => `<url><loc>${SITE}${id === 'index' ? '' : f}</loc></url>`).join('')}</urlset>\n`);
+  fs.writeFileSync(path.join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...PAGES, ['review', 'review.html']].map(([id, f]) => `<url><loc>${SITE}${id === 'index' ? '' : f}</loc></url>`).join('')}</urlset>\n`);
 }
 
-module.exports = { build, slug, tasks, render, BLOB };
+// The output folder is emptied first, so it may not hold the repo or, except for _site, lie inside it.
+function safeOut(out, root = ROOT) {
+  const inside = (dir, base) => { const r = path.relative(base, dir); return r !== '..' && !r.startsWith(`..${path.sep}`) && !path.isAbsolute(r); };
+  return !inside(root, out) && (!inside(out, root) || out === path.join(root, '_site'));
+}
+
+module.exports = { build, safeOut, slug, tasks, render, BLOB };
 
 if (require.main === module) {
   const out = path.resolve(process.argv[2] || path.join(ROOT, '_site'));
-  // The output folder is emptied first, so refuse one that holds the repo.
-  if (ROOT.startsWith(out)) { console.error(`${out} holds the repo`); process.exit(2); }
+  if (!safeOut(out)) { console.error(`${out} holds the repo or is part of it`); process.exit(2); }
   build(out);
   console.log(`Built the site in ${out}`);
 }

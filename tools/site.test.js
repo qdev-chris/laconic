@@ -6,7 +6,7 @@ const os = require('os');
 const path = require('path');
 const vm = require('vm');
 const { pathToFileURL } = require('url');
-const { build, slug, tasks, render, BLOB } = require('./site.js');
+const { build, safeOut, slug, tasks, render, BLOB } = require('./site.js');
 const { lintText } = require('./lint.js');
 
 const ROOT = path.join(__dirname, '..');
@@ -58,7 +58,7 @@ test('a placeholder with no value stops the build', () => {
 
 test('the struck-through example keeps the words of fixture M3', () => {
   const m3 = JSON.parse(fs.readFileSync(path.join(ROOT, 'fixtures/pairs.json'), 'utf8')).find((p) => p.id === 'M3');
-  const shown = html['index.html'].match(/<div class="en"><h3>.*?<\/h3>([\s\S]*?)<\/div>/)[1].replace(/<[^>]+>/g, '').trim();
+  const shown = html['index.html'].match(/<div class="en"><h2>.*?<\/h2>([\s\S]*?)<\/div>/)[1].replace(/<[^>]+>/g, '').trim();
   assert.equal(shown, m3.english);
 });
 
@@ -82,6 +82,20 @@ test('the browser tokenizer gives the counts the site shows', async () => {
   const window = {};
   vm.runInNewContext(fs.readFileSync(path.join(out, 'lint.js'), 'utf8'), { window });
   for (const p of window.LACONIC_PAIRS) assert.deepEqual([encode(p.english).length, encode(p.laconic).length], [...p.tokens]);
+});
+
+test('the review page holds every E2 task and none of the Laconic text', () => {
+  const page = html['review.html'];
+  for (const t of JSON.parse(fs.readFileSync(path.join(ROOT, 'evals/e2/tasks.json'), 'utf8')).tasks) assert.ok(ids(page).has(t.id), t.id);
+  const plain = page.replace(/&quot;/g, '"').replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&amp;/g, '&');
+  for (const p of JSON.parse(fs.readFileSync(path.join(ROOT, 'fixtures/pairs.json'), 'utf8'))) {
+    for (const line of p.laconic.split('\n').filter((l) => l.length > 25 && !p.english.includes(l))) assert.ok(!plain.includes(line), `${p.id}: ${line}`);
+  }
+});
+
+test('the build may empty _site or a folder outside the repo, and nothing else', () => {
+  for (const ok of ['/work/repo/_site', '/work/out', '/work/repo-site']) assert.equal(safeOut(ok, '/work/repo'), true, ok);
+  for (const bad of ['/', '/work', '/work/repo', '/work/repo/site', '/work/repo/_site/assets', '/work/repo/..x']) assert.equal(safeOut(bad, '/work/repo'), false, bad);
 });
 
 test('the site does not show the Laconic side of the pairs that E2 reviewers start with', () => {

@@ -69,7 +69,7 @@ Evaluation tooling:
   - The `eval-e1` workflow has `aws_region` and `prices` inputs. A first step decides whether a model is on Bedrock by the harness's rule, an id that starts with `bedrock:` in lower case after leading white space is dropped. When one is, the workflow checks for the `AWS_ROLE_ARN` repository variable and the region, then assumes that role through GitHub OIDC with `aws-actions/configure-aws-credentials@v6`. The credentials go to the harness step only, as step outputs, and the push step unsets every `AWS_` variable. The job has `id-token: write`.
   - `evals/README.md` has a section on models on Amazon Bedrock, with example IAM trust and permission policies.
   - None of this has been run against Bedrock yet. The tests use stand-in clients.
-- A harness for E2 (task parity) and E3 (net cost), built and not yet run against the Claude API. The task set is a draft that awaits a person's review.
+- A harness for E2 (task parity) and E3 (net cost), built and not run against the Claude API at that point. The task set is a draft that awaits a person's review.
   - `evals/e2/tasks.json` holds 155 tasks over fixtures S1, S2, T1 and M1 to M5 and their 107 atoms. A model drafted them from the English texts only, following the frozen procedure in `evals/e2/author-prompt.md`. Each task has code checks, scripted tool stubs, a pass trace and a fail trace. P1 and P2 are out of scope, and E2 v1 is frozen on the current `fixtures/pairs.json` checksum.
   - `evals/e2/profiles.json` holds the 3 agent profiles. R is a research agent with S1 in its system prompt and T1 as a tool description. H is the same agent with S2 in place of S1. W is a worker that gets an M1 to M5 message as its user turn. `tasks.json` records the checksums of `profiles.json` and `fixtures/atoms.json`, and the review gate checks them.
   - `tools/e2/` holds the checks, the stub simulator, the statistics (paired t-interval, BCa bootstrap, CR2, leave one fixture out, ratio bootstrap, sizing rule) and the cost formulas for the warm, cold and measured price regimes.
@@ -124,9 +124,9 @@ Second E2 calibration:
 
 Project site, and an audit of the docs:
 
-- `site/` holds a website with 3 pages: an overview with the linter in the browser, a proposal for brain-inspired AI marked as untested, and a list of starter tasks read from GOOD_FIRST_ISSUES.md. `npm run site` builds it into `_site/`, and `.github/workflows/pages.yml` puts it on GitHub Pages. Every number and example on it is read from the fixtures and reports at build time or checked by `tools/site.test.js`.
-- New issue form for research questions and experiments.
+- `site/` holds a website with 4 pages: an overview with the linter in the browser, a proposal for brain-inspired AI marked as untested, a list of starter tasks read from GOOD_FIRST_ISSUES.md, and a page for reviewing the E2 tasks that shows only the English. `npm run site` builds it into `_site/`, and `.github/workflows/pages.yml` puts it on GitHub Pages. The token counts, the latest E1 score, the playground examples and the task lists are read from the repo's files at build time. Other numbers in the text, such as the 5 E1 runs, are typed by hand and must be updated by hand.
+- New issue forms for research questions and for task reviews.
 - `fixtures/counts-claude.json` now counts the current fixtures: 1,399 English and 1,028 Laconic tokens, 26.5% fewer. The cost example in `docs/background.md` uses Sonnet 5.5's own counts, which lowers its savings from 13% to 10.8% with a cached prompt and from 23.5% to 20.0% without.
-- README.md, SPEC.md and the evaluation docs now say that E2 has run on the English texts only, that no model passed the stricter reading of the last E1 run, and that the E2 and E3 bars are decided. SPEC.md no longer states as fact that every model reads Laconic without help.
+- README.md and evals/README.md now say that E2 has run on the English texts only and that no model passed the stricter reading of the last E1 run. They and SPEC.md now say that the E2 and E3 bars are decided. SPEC.md no longer states as fact that every model reads Laconic without help.
 - GOOD_FIRST_ISSUES.md opens with 3 short options and points the human check at the latest full E1 run.
 - The report of the 8-task E2 check (Actions run 50941148275) is in `evals/results/`.

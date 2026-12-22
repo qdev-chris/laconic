@@ -2,7 +2,7 @@
 
 Have a few hours? Pick one:
 
-- **No code:** review the 13 E2 tasks of fixture T1 (task 10). Laconic cannot be compared with English until a person has reviewed all 155 tasks. Do not read the Laconic side of the fixture first.
+- **No code:** review the 13 E2 tasks of fixture T1 (task 10). Laconic cannot be compared with English until a person has reviewed all 155 tasks. The [review page](https://qdev-chris.github.io/laconic/review.html) shows only the English, and you can send your answers in an issue.
 - **Code:** teach the linter to flag dates such as `12/22/2026` (task 1).
 - **You run agents:** offer 1 message with private details removed (task 7). You can leave the Laconic side blank.
 
@@ -65,7 +65,7 @@ Sizes: **small** is a few hours for someone new to the repo, **medium** is a day
 - **Files to touch:** the run reports in `evals/results/`. Start with `2026-12-21-135636Z-e1-*.md`, the latest full run, whose JSON file is in the repo. Fill in the Human column of the Human check table, the only table in that report that has one. It has 336 rows, so you can take 1 model or 1 fixture and say which in the issue. The run used the M3 line that was replaced on 2026-12-22. The run `2026-12-21-112027Z-e1-*.md` has no JSON file in the repo, so leave it. The [second read, lines 29 to 37](evals/results/2026-12-21-020436Z-e1-second-read.md?plain=1#L29) lists open questions about the expansions of the `2026-12-21-020436Z` run. Check them when you do the human check of that run.
 - **Watch for:** you need no API key, only the report, its JSON file, and `fixtures/pairs.json`. Write what you found in each row, and do not change the judge's verdicts. Say in the pull request that you did not write the fixtures.
 - **How to test:** a reviewer reads a sample of your rows against the JSON file. `npm run verify` must pass.
-- **Size:** medium.
+- **Size:** medium. No code is needed, and the task needs careful reading.
 
 ## 7. Contribute a fixture from real agent traffic
 
@@ -97,7 +97,7 @@ Sizes: **small** is a few hours for someone new to the repo, **medium** is a day
 ## 10. Review a slice of the E2 task set
 
 - **Named in:** [evals/e2/PLAN.md, line 5](evals/e2/PLAN.md?plain=1#L5): "The task set in `tasks.json` is a draft. It was drafted by a model that saw only the English texts, and no person has reviewed it yet."
-- **Why it matters:** the runner refuses the E2 paired pilot and the full run until a person has reviewed every task (owner decision 4 in `evals/e2/PLAN.md`). A task whose checks do not follow from the English text would make one arm look worse for the wrong reason.
+- **Why it matters:** Laconic cannot be compared with English until a person has reviewed every task. The runner refuses the E2 paired pilot and the full run before that (owner decision 4 in `evals/e2/PLAN.md`). A task whose checks do not follow from the English text would make one arm look worse for the wrong reason.
 - **Files to touch:** `evals/e2/tasks.json`. Take 1 fixture, such as M2 (12 tasks) or T1 (13 tasks), and say which in the issue. Follow the steps in [evals/README.md, Reviewing the task set](evals/README.md#reviewing-the-task-set). Record each change and each task you checked in `meta.review_notes`.
 - **Watch for:** read the English side of `fixtures/pairs.json` and the atoms in `fixtures/atoms.json`, and do not read the Laconic side while you review. Change a task only when its expected behaviour does not follow from the English, its checks grade something else, or its fail trace fails for another reason. Leave `meta.review` null. It is set once, when every slice is done. Run `npm run sums:write` after you edit the file.
 - **How to test:** `npm test` replays every pass trace and fail trace through the real checks. `node tools/eval-e2.js --stage smoke --models claude-haiku-5-5 --dry-run` validates the whole task set and calls no API.

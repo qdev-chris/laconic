@@ -389,7 +389,7 @@ Not yet. `npx github:qdev-chris/laconic lint <file>` runs the linter from GitHub
 | `fixtures/counts-claude.json` | Token counts on Claude Haiku 5.5 and Sonnet 5.5 |
 | `evals/` | Evaluation protocol and results |
 | `evals/e2/` | Pre-registration, task set, and agent profiles for E2 and E3 |
-| `site/`, `tools/site.js` | The [project site](https://qdev-chris.github.io/laconic/) and its build script |
+| `site/`, `tools/site.js`, `tools/site-review.js` | The [project site](https://qdev-chris.github.io/laconic/) and its build script |
 | `.github/workflows/` | CI, the site deployment, and the workflows that run E1 and E2 with E3 |
 | `CHANGELOG.md` | Changes by version |
 | `CONTRIBUTING.md` | How to propose a rule or fixture change |
@@ -397,7 +397,7 @@ Not yet. `npx github:qdev-chris/laconic lint <file>` runs the linter from GitHub
 | `CODE_OF_CONDUCT.md` | Contributor Covenant 2.1 |
 | `SECURITY.md` | How to report a security problem |
 | `CITATION.cff` | Citation metadata |
-| `.github/ISSUE_TEMPLATE/` | Issue forms for rule proposals, fixtures, evaluation results, research questions, and bugs |
+| `.github/ISSUE_TEMPLATE/` | Issue forms for rule proposals, fixtures, evaluation results, task reviews, research questions, and bugs |
 
 ## Contributing
 
