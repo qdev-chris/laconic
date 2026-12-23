@@ -9,19 +9,24 @@ on:
   workflow_dispatch:
     inputs:
       models:
-        description: Models, comma-separated, from claude-haiku-5-5 and claude-sonnet-5-5
+        description: Models, comma-separated, from claude-haiku-5-5, claude-sonnet-5-5 and claude-opus-5-5
         required: true
         default: claude-haiku-5-5
       stage:
-        description: smoke runs the 2 practice reports once. full runs the 40 reports 5 times and needs a reviewed report set
+        description: tune tries settings on the practice reports, without Laconic. smoke runs 2 practice reports once. full runs the 40 reports 3 times and needs a reviewed report set
         required: true
         type: choice
         default: smoke
         options:
+          - tune
           - smoke
           - full
+      settings:
+        description: For the tune stage only. Settings to try, comma-separated, such as r6c9x1200n,r6c9x0n
+        required: false
+        default: ''
       max_usd:
-        description: Stop before spend passes this many US dollars. At most 1 for smoke and 60 for full. On a resume it covers the whole result
+        description: Stop before spend passes this many US dollars. At most 5 for smoke, 30 for tune and 150 for full. On a resume it covers the whole result
         required: true
         default: '1'
       dry_run:
@@ -106,12 +111,14 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           MODELS: ${{ inputs.models }}
           STAGE: ${{ inputs.stage }}
+          SETTINGS: ${{ inputs.settings }}
           MAX_USD: ${{ inputs.max_usd }}
           DRY_RUN: ${{ inputs.dry_run }}
           RESUME: ${{ steps.resume.outputs.file }}
           OUT: evals/results/run-${{ github.run_id }}
         run: |
           args=(--stage "$STAGE" --models "$MODELS" --max-usd "$MAX_USD" --out "$OUT")
+          if [ -n "$SETTINGS" ]; then args+=(--settings "$SETTINGS"); fi
           if [ -n "$RESUME" ]; then args+=(--resume "$RESUME"); fi
           if [ "$DRY_RUN" = 'true' ]; then
             args+=(--dry-run)

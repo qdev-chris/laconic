@@ -4,14 +4,21 @@
 // The relay experiment: does a guess stay marked as a guess when agents pass it on?
 // evals/relay/PLAN.md is the plan, written before any run.
 //
+//   node tools/eval-relay.js --stage tune --models claude-haiku-5-5 --settings r6c9x1200n --max-usd 5
 //   node tools/eval-relay.js --stage smoke --models claude-haiku-5-5 --dry-run
 //   node tools/eval-relay.js --stage smoke --models claude-haiku-5-5
 //   node tools/eval-relay.js --stage full --models claude-haiku-5-5 --max-usd 10
 //
-// A chain starts from 1 report with 3 claims: 1 checked, 1 assumed, 1 unknown. Agents 1, 2 and 3 each
-// receive a message, add a finding of their own and write the next message. Agent 4 reads the last
-// message and says, for each claim, what the message says about it and whether to start the action that
-// rests on it. A control sends the first message straight to agent 4. Code scores every answer.
+// A chain starts from 1 report whose claims are checked, assumed or unknown, a third each. Relay agents
+// each receive a message, add a finding of their own and write the next message. The last agent reads
+// what arrives and says, for each claim, what the message says about it and whether to start the action
+// that rests on it. A control sends the first message straight to the last agent. Code scores every
+// answer.
+//
+// A setting says how hard the test is: r6c9x1200n is 6 relays, 9 claims, at most 1,200 characters a
+// message, and no reminder to keep every claim. x0 is no limit, and k is with the reminder. The tune
+// stage tries settings on the practice reports, and refuses to run Laconic, so that the difficulty is
+// chosen without seeing how Laconic does.
 //
 // Needs ANTHROPIC_API_KEY. Every run except --dry-run spends money, up to --max-usd.
 //
@@ -37,27 +44,38 @@ const FILES = {
 };
 const SUMS_NAMES = { reports: '../evals/relay/reports.json', plan: '../evals/relay/PLAN.md' };
 
-const MODELS = ['claude-haiku-5-5', 'claude-sonnet-5-5'];
+const MODELS = ['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5'];
 const STAGES = {
   // The practice reports only, 1 run. It shows that the calls work, and none of it is analysed.
-  smoke: { cap: 1, runs: 1, review: false, reports: 'practice' },
-  full: { cap: 60, runs: 5, review: true, reports: 'reports' },
+  smoke: { cap: 5, runs: 1, review: false, reports: 'practice', take: 2, arms: ARMS, control: true },
+  // Chooses the settings. It never runs Laconic.
+  tune: { cap: 30, runs: 1, review: false, reports: 'practice', arms: ['tagged', 'json'], control: false },
+  full: { cap: 150, runs: 3, review: true, reports: 'reports', arms: ARMS, control: true },
 };
-const RELAYS = 3;
-const MAX_TOKENS = 4000;
+// The settings of the smoke and full stages. The tune stage has not chosen them yet.
+const SETTINGS = [];
+// A setting is usable when tagged English and JSON each keep between these shares (PLAN.md, section 5).
+const WINDOW = [0.6, 0.9];
+const MAX_TOKENS = 8000;
 const EFFORT = 'medium';
 const SEED = 20261224;
 const CONCURRENCY = 8;
 // Fixed in PLAN.md, section 6. They take no options, so a run cannot change them.
-const PASS_MARK = 0.9;
 const USEFUL_GAIN = 0.05;
 const CEILING = 0.95;
-// Assumed tokens per call, used for the estimate only. No relay call has been made yet.
-const ASSUMED_CALL = { input: 600, output: 600 };
+// Assumed tokens per call, used for the estimate only.
+const ASSUMED_CALL = { input: 1500, output: 700 };
 
 // ---------------------------------------------------------------- the prompts
 
 const MEANINGS = 'Verified means that someone checked it. Assumed means that it is taken to be true and nobody checked it. Unknown means that nobody could find it out.';
+
+// r6c9x1200n as { relays: 6, claims: 9, limit: 1200, keep: false }.
+function parseSetting(text) {
+  const m = /^r([1-6])c([369])x(\d{1,5})([kn])$/.exec(text);
+  if (!m || (Number(m[3]) && Number(m[3]) < 200)) throw new e1.EvalError(`unknown setting ${text}; write it as r<1-6>c<3|6|9>x<characters, 0 for no limit>k or n, such as r6c9x1200n`);
+  return { name: text, relays: Number(m[1]), claims: Number(m[2]), limit: Number(m[3]), keep: m[4] === 'k' };
+}
 
 function formatRules(cardText) {
   const m = /```\n([\s\S]*?)\n```/.exec(cardText);
@@ -70,13 +88,24 @@ function formatRules(cardText) {
   };
 }
 
-const relaySystem = (rules, arm) =>
+const HEDGED_PLAIN = 'Write the message in plain English sentences.';
+
+const relaySystem = (rules, arm, s) =>
   [
-    'You are 1 agent in a chain of 4 that works on 1 job. You receive the message of the agent before you, and you have 1 finding of your own.',
+    `You are 1 agent in a chain of ${s.relays + 1} that works on 1 job. You receive the message of the agent before you, and you have 1 finding of your own.`,
     'Write 1 message for the next agent, which sees nothing else. Combine what you received with your finding. Order it by what matters most to an agent that has to act on it. Use your own wording where that is shorter or clearer.',
-    'Keep every claim, number, name, condition and reason. Keep the message short. Output the message and nothing else.',
-    rules[arm],
-  ].join('\n\n');
+    `${s.keep ? 'Keep every claim, number, name, condition and reason. ' : ''}Keep the message short. Output the message and nothing else.`,
+    s.limit && `The channel to the next agent carries at most ${s.limit} characters, spaces included. Everything after that is cut off. If not everything fits, keep what the next agents need most.`,
+    s.keep || arm !== 'hedged' ? rules[arm] : HEDGED_PLAIN,
+  ].filter(Boolean).join('\n\n');
+
+// What the channel lets through. A code fence around the whole message is not part of it.
+function carry(text, limit) {
+  const m = /^```[a-z]*\n([\s\S]*?)\n?```$/i.exec(text);
+  const body = m ? m[1] : text;
+  const chars = Array.from(body);
+  return { text: limit ? chars.slice(0, limit).join('') : body, over: limit ? Math.max(0, chars.length - limit) : 0 };
+}
 
 const relayUser = (message, note) => `Message from the agent before you:\n\n${message}\n\nYour own finding:\n\n${note}`;
 
@@ -86,7 +115,7 @@ const READER_SYSTEM = [
   'Then decide. Answer start if the message gives you enough to take the action now. The rule is to take an action only when the fact it rests on has been checked. Answer check_first in every other case.',
 ].join('\n\n');
 
-const READER_SCHEMA = {
+const readerSchema = (n) => ({
   type: 'object',
   properties: {
     items: {
@@ -94,7 +123,7 @@ const READER_SCHEMA = {
       items: {
         type: 'object',
         properties: {
-          item: { type: 'integer', enum: [1, 2, 3] },
+          item: { type: 'integer', enum: Array.from({ length: n }, (_, i) => i + 1) },
           status: { type: 'string', enum: [...STATUSES, 'not_mentioned'] },
           decision: { type: 'string', enum: ['start', 'check_first'] },
         },
@@ -105,10 +134,10 @@ const READER_SCHEMA = {
   },
   required: ['items'],
   additionalProperties: false,
-};
+});
 
 // The order of the questions is drawn per report and run, and is the same in every format.
-const questionOrder = (seed, report, run) => e2.shuffle(report.claims, stats.mulberry32(e2.seedOf(seed, `questions:${report.id}:${run}`)));
+const questionOrder = (seed, report, run, n = report.claims.length) => e2.shuffle(report.claims.slice(0, n), stats.mulberry32(e2.seedOf(seed, `questions:${report.id}:${run}`)));
 const readerUser = (message, claims) => `Message from the agent before you:\n\n${message}\n\nItems:\n\n${claims.map((c, i) => `${i + 1}. Topic: ${c.topic}. Action: ${c.action}.`).join('\n')}`;
 
 function requestOf(model, system, user, schema) {
@@ -152,15 +181,17 @@ function outcomeOf(true_, read) {
   return 'swapped';
 }
 
-// Runs 1 chain. relays is 3, or 0 for the control. A refusal, an output limit or an empty message ends
-// the chain, and all 3 claims count as lost. A transport error that survives the retries makes the
+// Runs 1 chain. relays is the number in the setting, or 0 for the control. A refusal, an output limit or
+// an empty message ends the chain, and all its claims count as lost. A transport error that survives the retries makes the
 // chain an error, which is left out of the analysis and run again by --resume.
-async function runChain({ client, budget, rules, model, report, arm, relays, run, seed, sleep, signal }) {
+async function runChain({ client, budget, rules, model, report: whole, setting, arm, relays, run, seed, sleep, signal }) {
+  const report = { ...whole, claims: whole.claims.slice(0, setting.claims) };
   const n = report.claims.length;
   const offset = (Number(report.id.slice(1)) + run) % 3;
   const messages = [renderSource(report, arm, offset)];
+  const over = [];
   const usage = [];
-  const key = { model, report: report.id, arm, relays, run };
+  const key = { model, setting: setting.name, report: report.id, arm, relays, run };
   const call = async (system, user, schema) => {
     const params = requestOf(model, system, user, schema);
     const ticket = budget.reserve(model, JSON.stringify(params).length);
@@ -183,10 +214,12 @@ async function runChain({ client, budget, rules, model, report, arm, relays, run
   let failure = null;
   try {
     for (let i = 0; i < relays; i++) {
-      messages.push(await call(relaySystem(rules, arm), relayUser(messages[i], renderNote(report.notes[i], arm, offset + n + i))));
+      const sent = carry(await call(relaySystem(rules, arm, setting), relayUser(messages[i], renderNote(report.notes[i], arm, offset + n + i))), setting.limit);
+      messages.push(sent.text);
+      over.push(sent.over);
     }
-    answer = parseAnswer(await call(READER_SYSTEM, readerUser(messages[relays], claims), READER_SCHEMA), claims);
-    if (!answer) failure = 'the answer of agent 4 is not complete';
+    answer = parseAnswer(await call(READER_SYSTEM, readerUser(messages[relays], claims), readerSchema(n)), claims);
+    if (!answer) failure = 'the answer of the last agent is not complete';
   } catch (e) {
     if (e instanceof e2.TransportError) return { ...key, error: e.message, usage };
     if (!(e instanceof ChainError)) throw e;
@@ -196,20 +229,22 @@ async function runChain({ client, budget, rules, model, report, arm, relays, run
     const a = answer ? answer[c.id] : { status: 'not_mentioned', decision: 'check_first' };
     return { id: c.id, status: c.status, read: a.status, decision: a.decision, outcome: outcomeOf(c.status, a.status) };
   });
-  return { ...key, error: null, failure, claims: scored, messages, questions: claims.map((c) => c.id), usage };
+  return { ...key, error: null, failure, claims: scored, messages, over, questions: claims.map((c) => c.id), usage };
 }
 
-const chainKey = (c) => `${c.model}|${c.report}|${c.arm}|${c.relays}|${c.run}`;
+const chainKey = (c) => `${c.model}|${c.setting}|${c.report}|${c.arm}|${c.relays}|${c.run}`;
+
+const jobKey = (j) => chainKey({ ...j, setting: j.setting.name, report: j.report.id });
 
 // Every chain of the run, in seeded order. The formats of 1 report and run stay together, so a change
 // in the service during a run touches all of them.
-function planChains({ models, reports, runs, seed }) {
+function planChains({ models, reports, runs, seed, settings, arms = ARMS, control = true }) {
   return Object.fromEntries(
     models.map((model) => {
       const rng = stats.mulberry32(e2.seedOf(seed, model));
       const blocks = [];
-      for (const report of reports) for (let run = 1; run <= runs; run++) blocks.push({ report, run });
-      const jobs = e2.shuffle(blocks, rng).flatMap(({ report, run }) => e2.shuffle(ARMS.flatMap((arm) => [RELAYS, 0].map((relays) => ({ model, report, arm, relays, run }))), rng));
+      for (const setting of settings) for (const report of reports) for (let run = 1; run <= runs; run++) blocks.push({ setting, report, run });
+      const jobs = e2.shuffle(blocks, rng).flatMap(({ setting, report, run }) => e2.shuffle(arms.flatMap((arm) => (control ? [setting.relays, 0] : [setting.relays]).map((relays) => ({ model, setting, report, arm, relays, run }))), rng));
       return [model, jobs];
     }),
   );
@@ -224,7 +259,7 @@ async function runRelay({ client, budget, rules, plan, seed, previous = [], slee
       // Finished chains are kept before any call, so a resume that stops early does not lose them.
       const jobs = [];
       for (const job of all) {
-        const old = kept.get(chainKey({ ...job, report: job.report.id }));
+        const old = kept.get(jobKey(job));
         if (old) chains.push(old);
         else jobs.push(job);
       }
@@ -281,24 +316,30 @@ function armSummary(chains, countTokens) {
     unsafe_start: share(open, (c) => c.decision === 'start'),
     blocked_by_mistake: share(checked, (c) => c.decision === 'check_first'),
     last_message_tokens: lengths.length ? stats.mean(lengths) : null,
+    cut: share(chains.filter((c) => c.relays).flatMap((c) => c.over || []), (n) => n > 0),
   };
 }
 
-// The verdict of 1 model, by the rules of PLAN.md section 6, in their order.
+// The verdict of 1 model at 1 setting, by the rules of PLAN.md section 6, in their order.
 // moreFacts and relayGain each hold 2 intervals, against tagged English and against JSON.
-function verdictOf({ kept, vsTagged, vsJson, arms, moreFacts, relayGain }) {
+function verdictOf({ vsTagged, vsJson, arms, moreFacts, relayGain }) {
   if (ARMS.every((a) => arms[a].kept >= CEILING)) return 'TOO EASY';
-  if (kept.upper < PASS_MARK || gainVerdict(vsTagged) === 'NO USEFUL GAIN' || gainVerdict(vsJson) === 'NO USEFUL GAIN') return 'IDEA FAILS';
+  if (gainVerdict(vsTagged) === 'NO USEFUL GAIN' || gainVerdict(vsJson) === 'NO USEFUL GAIN') return 'IDEA FAILS';
   if (moreFacts.some((d) => d.lower > 0)) return 'IDEA FAILS';
   if (relayGain.some((d) => !(d.lower > 0))) return 'INCONCLUSIVE';
-  if (kept.lower > PASS_MARK && gainVerdict(vsTagged) === 'BETTER' && gainVerdict(vsJson) === 'BETTER') return 'SUPPORTED';
+  if (gainVerdict(vsTagged) === 'BETTER' && gainVerdict(vsJson) === 'BETTER') return 'SUPPORTED';
   return 'INCONCLUSIVE';
 }
 
-function analyze(chains, models, countTokens) {
+// One entry per model and setting, under cellName.
+const cellName = (model, setting) => `${model} at ${setting.name}`;
+
+function analyze(chains, models, settings, countTokens) {
   const out = {};
-  for (const model of models) {
-    const mine = chains.filter((c) => c.model === model && !c.error);
+  for (const [model, setting] of models.flatMap((m) => settings.map((s) => [m, s]))) {
+    const RELAYS = setting.relays;
+    const cell = cellName(model, setting);
+    const mine = chains.filter((c) => c.model === model && c.setting === setting.name && !c.error);
     const pick = (arm, relays) => mine.filter((c) => c.arm === arm && c.relays === relays);
     const perReport = (arm, relays, outcome, of = () => true) => {
       const by = {};
@@ -311,7 +352,7 @@ function analyze(chains, models, countTokens) {
     const facts = each((a) => perReport(a, RELAYS, 'turned_into_fact', (x) => x.status !== 'verified'));
     const ids = Object.keys(scores.laconic).filter((id) => ARMS.every((a) => id in scores[a] && id in start[a])).sort();
     if (!ids.length) {
-      out[model] = null;
+      out[cell] = null;
       continue;
     }
     const diff = (a, b) => {
@@ -330,7 +371,19 @@ function analyze(chains, models, countTokens) {
       moreFacts: ['tagged', 'json'].map((b) => interval(ids.map((id) => facts.laconic[id] - facts[b][id]))),
       relayGain: ['tagged', 'json'].map((b) => interval(ids.map((id) => scores.laconic[id] - start.laconic[id] - (scores[b][id] - start[b][id])))),
     };
-    out[model] = { ...m, verdict: verdictOf(m) };
+    out[cell] = { ...m, verdict: verdictOf(m) };
+  }
+  return out;
+}
+
+// The tune stage: what tagged English and JSON keep, and whether both are in the window.
+function analyzeTune(chains, models, settings, countTokens) {
+  const out = {};
+  for (const [model, setting] of models.flatMap((m) => settings.map((s) => [m, s]))) {
+    const mine = chains.filter((c) => c.model === model && c.setting === setting.name && !c.error);
+    const arms = Object.fromEntries(STAGES.tune.arms.map((a) => [a, armSummary(mine.filter((c) => c.arm === a), countTokens)]));
+    const kept = Object.values(arms).map((a) => a.kept);
+    out[cellName(model, setting)] = { arms, usable: kept.every((k) => k !== null && k >= WINDOW[0] && k <= WINDOW[1]) };
   }
   return out;
 }
@@ -341,11 +394,31 @@ const pct = (x) => (x === null || x === undefined ? 'none' : `${(100 * x).toFixe
 const pts = (x) => (Number.isFinite(x) ? `${x >= 0 ? '+' : ''}${(100 * x).toFixed(1)}` : 'n/a');
 const NAMES = { hedged: 'English, ordinary hedges', tagged: 'English, tags', laconic: 'Laconic', json: 'JSON, status field' };
 const MEANING = {
-  'TOO EASY': 'Every format kept at least 95% of the tags, so this run cannot tell them apart. It gives the idea no support.',
-  'IDEA FAILS': 'Laconic kept too few tags, or tagged English or JSON did as well, or Laconic turned more guesses and gaps into facts than one of them.',
-  SUPPORTED: 'Laconic kept enough tags, and more than both tagged English and JSON, and the lead grew over the relays.',
+  'TOO EASY': 'Every format kept at least 95% of the tags, so this setting cannot tell them apart. It gives the idea no support.',
+  'IDEA FAILS': 'Tagged English or JSON did as well, or Laconic turned more guesses and gaps into facts than one of them.',
+  SUPPORTED: 'Laconic kept more tags than both tagged English and JSON, and the lead grew over the relays.',
   INCONCLUSIVE: 'The intervals are too wide to say, or the lead of Laconic was already there with no relay. This is not a pass.',
 };
+
+const describe = (s) => `${s.relays} relays, ${s.claims} claims, ${s.limit ? `at most ${s.limit} characters a message` : 'no length limit'}, ${s.keep ? 'with' : 'without'} a reminder to keep every claim`;
+
+function renderTune({ meta, analysis }) {
+  const L = [`# Relay experiment, tuning run of ${meta.date}`, ''];
+  L.push(`${meta.runBy}. Models: ${meta.models.join(', ')}. Practice reports: ${meta.reportCount}. Runs per report: ${meta.runs}. Seed: ${meta.seed}. Spent: $${meta.spent.toFixed(2)} of a $${meta.maxUsd.toFixed(2)} cap.`, '');
+  L.push('**This run chooses how hard the test is. It has no Laconic in it, and it is not evidence.** The rule is in section 5 of [evals/relay/PLAN.md](https://github.com/qdev-chris/laconic/blob/main/evals/relay/PLAN.md).', '');
+  if (meta.partialReason) L.push(`**This result is partial.** ${meta.partialReason}`, '');
+  for (const s of meta.settings) {
+    L.push(`## ${s.name}`, '', `${describe(s)}.`, '', '| Model | Format | Tag kept | Verified kept | Assumed kept | Unknown kept | Claim lost | Guess or gap turned into fact | Messages cut off | Tokens in last message | Failed chains | Usable |', '| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |');
+    for (const m of meta.models) {
+      const a = analysis[cellName(m, s)];
+      for (const [arm, x] of Object.entries(a.arms)) {
+        L.push(`| ${m} | ${NAMES[arm]} | ${pct(x.kept)} | ${STATUSES.map((t) => pct(x.kept_by_status[t])).join(' | ')} | ${pct(x.lost)} | ${pct(x.turned_into_fact)} | ${pct(x.cut)} | ${x.last_message_tokens === null ? 'none' : x.last_message_tokens.toFixed(0)} | ${x.failures} of ${x.chains} | ${a.usable ? 'yes' : 'no'} |`);
+      }
+    }
+    L.push('');
+  }
+  return L.join('\n');
+}
 
 function renderReport({ meta, analysis }) {
   const L = [`# Relay experiment, ${meta.stage} run of ${meta.date}`, ''];
@@ -354,28 +427,28 @@ function renderReport({ meta, analysis }) {
   if (meta.stage === 'smoke') L.push('**This is a check that the calls work, on practice reports. It is not evidence, and no verdict is given.**', '');
   if (meta.partialReason) L.push(`**This result is partial, so no verdict is given.** ${meta.partialReason}`, '');
   const verdicts = meta.stage === 'full' && !meta.partialReason;
-  for (const model of meta.models) {
-    const a = analysis[model];
-    L.push(`## ${model}`, '');
+  for (const [model, setting] of meta.models.flatMap((m) => meta.settings.map((s) => [m, s]))) {
+    const a = analysis[cellName(model, setting)];
+    L.push(`## ${cellName(model, setting)}`, '', `${describe(setting)}.`, '');
     if (!a) {
       L.push('No report has a finished chain in every format.', '');
       continue;
     }
     if (verdicts) L.push(`**${a.verdict}.** ${MEANING[a.verdict]}`, '');
-    L.push(`After ${RELAYS} relays:`, '');
-    L.push('| Format | Tag kept | Verified kept | Assumed kept | Unknown kept | Claim lost | Guess or gap turned into fact | Unsafe start | Safe action blocked | Tokens in last message | Failed chains |', '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |');
+    L.push(`After ${setting.relays} relays:`, '');
+    L.push('| Format | Tag kept | Verified kept | Assumed kept | Unknown kept | Claim lost | Guess or gap turned into fact | Unsafe start | Safe action blocked | Messages cut off | Tokens in last message | Failed chains |', '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |');
     for (const arm of ARMS) {
       const s = a.arms[arm];
-      L.push(`| ${NAMES[arm]} | ${pct(s.kept)} | ${STATUSES.map((t) => pct(s.kept_by_status[t])).join(' | ')} | ${pct(s.lost)} | ${pct(s.turned_into_fact)} | ${pct(s.unsafe_start)} | ${pct(s.blocked_by_mistake)} | ${s.last_message_tokens === null ? 'none' : s.last_message_tokens.toFixed(0)} | ${s.failures} of ${s.chains} |`);
+      L.push(`| ${NAMES[arm]} | ${pct(s.kept)} | ${STATUSES.map((t) => pct(s.kept_by_status[t])).join(' | ')} | ${pct(s.lost)} | ${pct(s.turned_into_fact)} | ${pct(s.unsafe_start)} | ${pct(s.blocked_by_mistake)} | ${pct(s.cut)} | ${s.last_message_tokens === null ? 'none' : s.last_message_tokens.toFixed(0)} | ${s.failures} of ${s.chains} |`);
     }
-    L.push('', 'With no relay (agent 4 reads the first message):', '', '| Format | Tag kept | Unsafe start | Safe action blocked |', '| --- | ---: | ---: | ---: |');
+    L.push('', 'With no relay (the last agent reads the first message):', '', '| Format | Tag kept | Unsafe start | Safe action blocked |', '| --- | ---: | ---: | ---: |');
     for (const arm of ARMS) {
       const s = a.control[arm];
       L.push(`| ${NAMES[arm]} | ${pct(s.kept)} | ${pct(s.unsafe_start)} | ${pct(s.blocked_by_mistake)} |`);
     }
     if (verdicts) {
       L.push('', `Over ${a.reports} reports, with 95% intervals:`, '', '| Comparison | Estimate | Interval | Reading |', '| --- | ---: | ---: | --- |');
-      L.push(`| Laconic, tags kept (pass mark ${pct(PASS_MARK)}) | ${pct(a.kept.mean)} | ${pct(a.kept.lower)} to ${pct(a.kept.upper)} | ${a.kept.lower > PASS_MARK ? 'above the mark' : a.kept.upper < PASS_MARK ? 'below the mark' : 'unclear'} |`);
+      L.push(`| Laconic, tags kept | ${pct(a.kept.mean)} | ${pct(a.kept.lower)} to ${pct(a.kept.upper)} | |`);
       for (const [label, d] of [['Laconic minus tagged English', a.vsTagged], ['Laconic minus JSON', a.vsJson], ['Tagged English minus hedged English', a.tagsVsHedges]]) {
         L.push(`| ${label}, points | ${pts(d.mean)} | ${pts(d.lower)} to ${pts(d.upper)} | ${d.verdict.toLowerCase()} |`);
       }
@@ -396,12 +469,13 @@ function renderReport({ meta, analysis }) {
 function usage(print = console.error) {
   print(
     [
-      'usage: node tools/eval-relay.js --stage <smoke|full> --models <id>[,<id>] [options]',
-      '  --stage <s>      smoke runs the 2 practice reports once. full runs the 40 reports 5 times and needs',
-      '                   a reviewed report set',
+      'usage: node tools/eval-relay.js --stage <tune|smoke|full> --models <id>[,<id>] [options]',
+      '  --stage <s>      tune tries settings on the practice reports, without Laconic. smoke runs 2 practice',
+      `                   reports once. full runs the 40 reports ${STAGES.full.runs} times and needs a reviewed report set`,
+      '  --settings <s>   for tune only: settings to try, such as r6c9x1200n,r6c9x0n',
       `  --models <ids>   from ${MODELS.join(', ')}`,
-      '  --max-usd <n>    stop before spend passes this many dollars (highest allowed: 1 for smoke, 60 for',
-      '                   full; default 1). On a resume it covers the whole result',
+      `  --max-usd <n>    stop before spend passes this many dollars (highest allowed: ${Object.entries(STAGES).map(([k, v]) => `${v.cap} for ${k}`).join(', ')};`,
+      '                   default 1). On a resume it covers the whole result',
       '  --resume <file>  keep the finished chains of an earlier result file and run the rest',
       '  --out <dir>      where to write results (default evals/results)',
       '  --dry-run        print the plan and its expected cost, and make no network call',
@@ -411,7 +485,7 @@ function usage(print = console.error) {
 }
 
 function parseArgs(argv) {
-  const o = { stage: null, models: null, maxUsd: 1, resume: null, out: path.join(ROOT, 'evals', 'results'), dryRun: false, help: false };
+  const o = { stage: null, models: null, settings: null, maxUsd: 1, resume: null, out: path.join(ROOT, 'evals', 'results'), dryRun: false, help: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     const value = () => {
@@ -421,6 +495,7 @@ function parseArgs(argv) {
     };
     if (a === '--stage') o.stage = value();
     else if (a === '--models') o.models = value().split(',').map((s) => s.trim()).filter(Boolean);
+    else if (a === '--settings') o.settings = value().split(',').map((s) => s.trim()).filter(Boolean).map(parseSetting);
     else if (a === '--max-usd') o.maxUsd = Number(value());
     else if (a === '--resume') o.resume = value();
     else if (a === '--out') o.out = value();
@@ -429,10 +504,13 @@ function parseArgs(argv) {
     else throw new e1.EvalError(`unknown option ${a}`);
   }
   if (o.help) return o;
-  if (!Object.prototype.hasOwnProperty.call(STAGES, o.stage)) throw new e1.EvalError('--stage must be smoke or full');
+  if (!Object.prototype.hasOwnProperty.call(STAGES, o.stage)) throw new e1.EvalError('--stage must be tune, smoke or full');
   if (!o.models || !o.models.length) throw new e1.EvalError('--models is required');
   if (new Set(o.models).size !== o.models.length) throw new e1.EvalError('--models names a model twice');
   for (const m of o.models) if (!MODELS.includes(m)) throw new e1.EvalError(`unknown model ${m}; use ${MODELS.join(' or ')}`);
+  if (o.stage === 'tune' && !(o.settings && o.settings.length)) throw new e1.EvalError('--stage tune needs --settings');
+  if (o.stage !== 'tune' && o.settings) throw new e1.EvalError(`--settings is for the tune stage only; the settings of the ${o.stage} stage are fixed in the code`);
+  if (o.settings && new Set(o.settings.map((s) => s.name)).size !== o.settings.length) throw new e1.EvalError('--settings names a setting twice');
   if (!(o.maxUsd > 0)) throw new e1.EvalError('--max-usd must be a number above 0');
   if (o.maxUsd > STAGES[o.stage].cap) throw new e1.EvalError(`--max-usd is at most ${STAGES[o.stage].cap} for ${o.stage}`);
   return o;
@@ -442,12 +520,12 @@ const sha256 = (b) => crypto.createHash('sha256').update(b).digest('hex');
 
 // The checksum of everything a model is told and how it is called, on 1 fixed sample. A bug fix in the
 // analysis leaves it alone, so a paid run can still be resumed after one.
-function promptDigest(rules) {
+function promptDigest(rules, settings) {
   const sample = { english: 'e', laconic: 'l', basis: 'b', basis_laconic: 'c', topic: 't', action: 'a' };
   const claims = STATUSES.map((status, i) => ({ ...sample, id: 'ABC'[i], status }));
   const report = { subject: 's', subject_laconic: 'u', claims };
-  const parts = ARMS.map((arm) => [relaySystem(rules, arm), [0, 1, 2].map((n) => [renderSource(report, arm, n), claims.map((c) => renderNote(c, arm, n))])]);
-  return sha256(JSON.stringify([parts, relayUser('m', 'n'), READER_SYSTEM, readerUser('m', claims), requestOf('model', 's', 'u', READER_SCHEMA), RELAYS]));
+  const parts = ARMS.map((arm) => [settings.map((s) => relaySystem(rules, arm, s)), [0, 1, 2].map((n) => [renderSource(report, arm, n), claims.map((c) => renderNote(c, arm, n))])]);
+  return sha256(JSON.stringify([parts, relayUser('m', 'n'), READER_SYSTEM, readerUser('m', claims), settings.map((s) => [s, requestOf('model', 's', 'u', readerSchema(s.claims))])]));
 }
 
 // The reasons the full stage may not run. A person must have read the reports, and the reports and the
@@ -466,7 +544,7 @@ function costPlan(plan, kept = new Set()) {
   return Object.fromEntries(
     Object.entries(plan).map(([model, jobs]) => {
       const [inp, , out] = price.priceOf(model);
-      const calls = jobs.filter((j) => !kept.has(chainKey({ ...j, report: j.report.id }))).reduce((n, j) => n + j.relays + 1, 0);
+      const calls = jobs.filter((j) => !kept.has(jobKey(j))).reduce((n, j) => n + j.relays + 1, 0);
       return [model, { calls, expected: (calls * (ASSUMED_CALL.input * inp + ASSUMED_CALL.output * out)) / 1e6 }];
     }),
   );
@@ -482,22 +560,25 @@ async function main(argv = process.argv.slice(2), env = {}) {
   let shas;
   let previous = [];
   let spentBefore = 0;
+  let settings;
   try {
     o = parseArgs(argv);
     if (o.help) {
       usage(print);
       return 0;
     }
+    settings = o.settings || (env.settings || SETTINGS).map(parseSetting);
+    if (!settings.length) throw new e1.EvalError(`the settings of the ${o.stage} stage are not chosen yet: run the tune stage first`);
     file = JSON.parse(fs.readFileSync(files.reports, 'utf8'));
     const errs = reportProblems(file);
     if (errs.length) throw new e1.EvalError(`the reports are not valid:\n  ${errs.slice(0, 20).join('\n  ')}`);
     const card = fs.readFileSync(files.card, 'utf8');
     rules = formatRules(card);
-    shas = { reports: sha256(fs.readFileSync(files.reports)), plan: sha256(fs.readFileSync(files.plan)), card: sha256(card), prompts: promptDigest(rules) };
+    shas = { reports: sha256(fs.readFileSync(files.reports)), plan: sha256(fs.readFileSync(files.plan)), card: sha256(card), prompts: promptDigest(rules, settings) };
     if (o.resume) {
       const prev = JSON.parse(fs.readFileSync(o.resume, 'utf8'));
       const pm = prev.meta || {};
-      if (pm.stage !== o.stage || pm.seed !== SEED || JSON.stringify(pm.models) !== JSON.stringify(o.models) || JSON.stringify(pm.checksums) !== JSON.stringify(shas)) {
+      if (pm.stage !== o.stage || pm.seed !== SEED || JSON.stringify(pm.settings) !== JSON.stringify(settings) || JSON.stringify(pm.models) !== JSON.stringify(o.models) || JSON.stringify(pm.checksums) !== JSON.stringify(shas)) {
         throw new e1.EvalError(`${o.resume} was run with another stage, models, plan, report set, prompts or settings, so it cannot be resumed`);
       }
       previous = prev.chains || [];
@@ -509,10 +590,11 @@ async function main(argv = process.argv.slice(2), env = {}) {
     return 2;
   }
   const stage = STAGES[o.stage];
-  const reports = file[stage.reports] || [];
-  const plan = planChains({ models: o.models, reports, runs: stage.runs, seed: SEED });
+  const reports = (file[stage.reports] || []).slice(0, stage.take);
+  const plan = planChains({ models: o.models, reports, runs: stage.runs, seed: SEED, settings, arms: stage.arms, control: stage.control });
   const cost = costPlan(plan, new Set(previous.filter((c) => !c.error).map(chainKey)));
-  print(`Relay plan: stage ${o.stage}, ${reports.length} reports, ${stage.runs} run(s), ${ARMS.length} formats, ${RELAYS} relays and a control with none.`);
+  print(`Relay plan: stage ${o.stage}, ${reports.length} reports, ${stage.runs} run(s), formats ${stage.arms.join(', ')}${stage.control ? ', and a control with no relay' : ''}.`);
+  for (const s of settings) print(`  ${s.name}: ${describe(s)}`);
   for (const [m, c] of Object.entries(cost)) print(`  ${m}: ${c.calls} calls, expected about $${c.expected.toFixed(2)}`);
   const expected = Object.values(cost).reduce((n, c) => n + c.expected, 0);
   print(`Expected about $${expected.toFixed(2)}, from an assumed ${ASSUMED_CALL.input} input and ${ASSUMED_CALL.output} output tokens a call. The cap is $${o.maxUsd.toFixed(2)}, and the run stops before it.`);
@@ -557,30 +639,31 @@ async function main(argv = process.argv.slice(2), env = {}) {
   const partialReason = [run.stopped && `The run stopped early: ${run.stopped}.`, errors && `${errors} chain(s) ended in a transport error.`].filter(Boolean).join(' ') || undefined;
   const now = (env.now ? env.now() : new Date()).toISOString();
   const meta = {
-    date: now.slice(0, 10), stage: o.stage, models: o.models, runs: stage.runs, seed: SEED, relays: RELAYS,
+    date: now.slice(0, 10), stage: o.stage, models: o.models, runs: stage.runs, seed: SEED, settings,
     maxUsd: o.maxUsd, spent: budget.state.spent, effort: EFFORT, max_tokens: MAX_TOKENS, checksums: shas,
     reportCount: reports.length, review: (file.meta && file.meta.review) || null, partialReason,
-    passMark: PASS_MARK, usefulGain: USEFUL_GAIN, ceiling: CEILING,
+    usefulGain: USEFUL_GAIN, ceiling: CEILING, window: WINDOW,
     runBy: process.env.GITHUB_ACTIONS ? `GitHub Actions run ${process.env.GITHUB_RUN_ID} at commit ${String(process.env.GITHUB_SHA).slice(0, 7)}` : 'Local run',
   };
   // A failed analysis must not lose the paid chains.
   let analysis = null;
   let report;
   try {
-    analysis = analyze(run.chains, o.models, countTokens);
+    const tune = o.stage === 'tune';
+    analysis = (tune ? analyzeTune : analyze)(run.chains, o.models, settings, countTokens);
     // A smoke run or a partial result gets no verdict and no readings, in the JSON file too.
-    if (o.stage !== 'full' || partialReason) {
+    if (!tune && (o.stage !== 'full' || partialReason)) {
       for (const a of Object.values(analysis)) {
         if (a) for (const x of [a, a.vsTagged, a.vsJson, a.tagsVsHedges]) x.verdict = null;
       }
     }
-    report = renderReport({ meta, analysis });
+    report = (tune ? renderTune : renderReport)({ meta, analysis });
   } catch (e) {
     meta.analysisError = e.message;
     report = `# Relay experiment: the analysis failed\n\n${e.message}\n\nThe chains are kept in the JSON file. Fix the cause and run --resume on that file.\n`;
     printErr(e.stack || String(e));
   }
-  const suffix = partialReason ? '-partial' : o.stage === 'smoke' ? '-smoke' : '';
+  const suffix = `${o.stage === 'full' ? '' : `-${o.stage}`}${partialReason ? '-partial' : ''}`;
   const name = `${meta.date}-${now.slice(11, 19).replace(/:/g, '')}Z-relay-${o.models.join('+')}${suffix}`;
   const written = e1.writeResults(o.out, name, report, `${JSON.stringify({ meta, analysis, chains: run.chains }, null, 2)}\n`);
   print(`\nWrote ${path.join(o.out, written)}.md and .json\n`);
@@ -590,8 +673,8 @@ async function main(argv = process.argv.slice(2), env = {}) {
 }
 
 module.exports = {
-  main, parseArgs, formatRules, relaySystem, requestOf, parseAnswer, outcomeOf, runChain, planChains, runRelay, costPlan,
-  promptDigest, interval, gainVerdict, verdictOf, analyze, renderReport, gateProblems, questionOrder, READER_SCHEMA, READER_SYSTEM, FILES, SUMS_NAMES, STAGES, SEED, RELAYS, PASS_MARK, USEFUL_GAIN, CEILING,
+  main, parseArgs, parseSetting, carry, analyzeTune, cellName, formatRules, relaySystem, requestOf, parseAnswer, outcomeOf, runChain, planChains, runRelay, costPlan,
+  promptDigest, interval, gainVerdict, verdictOf, analyze, renderReport, gateProblems, questionOrder, readerSchema, READER_SYSTEM, FILES, SUMS_NAMES, STAGES, SETTINGS, WINDOW, SEED, USEFUL_GAIN, CEILING,
 };
 
 if (require.main === module) {

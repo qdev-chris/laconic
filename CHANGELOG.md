@@ -126,6 +126,7 @@ Relay experiment, plan and harness:
 
 - `evals/relay/` and `tools/eval-relay.js` hold the first of the 3 experiments on the brain-inspired AI page: whether a guess stays marked as a guess after 3 relays, in 4 formats. A model wrote the 42 source reports and no person has read them, so the full run refuses to start. No model call has been made.
 - The size went from about 1,300 calls to 4,000 for each model, because a simulation (`evals/relay/power.js`) showed that 1 run per report would usually end unclear.
+- A first smoke run on 2 practice reports kept every tag in every format, so the test was made harder: up to 6 relays, 9 claims a report, a length limit, and no reminder to keep every claim. A tune stage picks the difficulty on practice reports without Laconic. Claude Opus 5.5 can be tested too, and the 90% pass mark is gone, because a chosen difficulty makes it meaningless.
 
 Project site, and an audit of the docs:
 
