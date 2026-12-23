@@ -131,3 +131,4 @@ Project site, and an audit of the docs:
 - GOOD_FIRST_ISSUES.md opens with 3 short options and points the human check at the latest full E1 run.
 - The report of the 8-task E2 check (Actions run 50941148275) is in `evals/results/`.
 - Each task in GOOD_FIRST_ISSUES.md links to its GitHub issue (16 to 25), and the site's task list opens the issue. People comment there to take a task.
+- The review page says a task should take 2 or 3 minutes, where it said a set takes a few hours. The figure is an estimate from the 5 to 8 hours planned for all 155 tasks, and no reviewer has been timed yet.
