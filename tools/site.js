@@ -35,9 +35,10 @@ function tasks(md) {
       return m[1].replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
     };
     const why = field('Why it matters');
+    const issue = field('Issue').replace('#', '');
     const size = field('Size');
     return {
-      title: heading.replace(/^\d+\. /, ''), anchor: slug(heading), size,
+      title: heading.replace(/^\d+\. /, ''), issue, size,
       // The first sentence is enough for a list. A full stop inside code does not end it.
       why: why.match(/^(?:`[^`]*`|[^`])*?[.](?=\s+[A-Z`\d]|$)/)[0],
       small: /^small/.test(size), nocode: /No code is needed/.test(size),
@@ -88,7 +89,7 @@ function values() {
         return `<div class="bar"><span>${esc(p.name)}</span><div><i style="width:${(c.english / max * 100).toFixed(1)}%"></i><i style="width:${(c.laconic / max * 100).toFixed(1)}%"></i></div><b title="${c.english} to ${c.laconic} tokens">${Math.round((1 - c.laconic / c.english) * 100)}%</b></div>`;
       }).join('\n'),
       options: pairs.filter((p) => SHOWN.includes(p.id)).map((p, i) => `<option value="${i}"${p.id === 'M3' ? ' selected' : ''}>${esc(p.name)} (${p.id})</option>`).join(''),
-      tasks: tasks(read('GOOD_FIRST_ISSUES.md')).map((t) => `<li data-t="${[t.small && 'small', t.nocode && 'nocode'].filter(Boolean).join(' ')}"><div><h3>${inline(t.title)}</h3><p>${inline(upper(t.why))}</p></div><div>${inline(upper(t.size).replace(/\.$/, ''))}</div><a href="${BLOB}/GOOD_FIRST_ISSUES.md#${t.anchor}" aria-label="Open task: ${esc(t.title.replace(/`/g, ''))}">Open task</a></li>`).join('\n'),
+      tasks: tasks(read('GOOD_FIRST_ISSUES.md')).map((t) => `<li data-t="${[t.small && 'small', t.nocode && 'nocode'].filter(Boolean).join(' ')}"><div><h3>${inline(t.title)}</h3><p>${inline(upper(t.why))}</p></div><div>${inline(upper(t.size).replace(/\.$/, ''))}</div><a href="${REPO}/issues/${t.issue}" aria-label="Open task: ${esc(t.title.replace(/`/g, ''))}">Open task</a></li>`).join('\n'),
     },
   };
 }

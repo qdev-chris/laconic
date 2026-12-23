@@ -68,6 +68,14 @@ test('the task list holds every task of GOOD_FIRST_ISSUES.md', () => {
   const md = fs.readFileSync(path.join(ROOT, 'GOOD_FIRST_ISSUES.md'), 'utf8');
   assert.equal(tasks(md).length, md.match(/^## \d+\. /gm).length);
   assert.throws(() => tasks('## 1. A task\n\nText\n'), /no "Why it matters"/);
+  // Each task links to its own issue.
+  const issues = tasks(md).map((t) => t.issue);
+  assert.equal(new Set(issues).size, issues.length);
+  for (const n of issues) {
+    assert.match(n, /^\d+$/);
+    assert.ok(md.includes(`[#${n}](https://github.com/qdev-chris/laconic/issues/${n})`));
+    assert.ok(html['contribute.html'].includes(`href="https://github.com/qdev-chris/laconic/issues/${n}"`));
+  }
 });
 
 test('the browser linter gives the same findings as the Node linter', () => {

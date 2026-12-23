@@ -130,3 +130,4 @@ Project site, and an audit of the docs:
 - README.md and evals/README.md now say that E2 has run on the English texts only and that no model passed the stricter reading of the last E1 run. They and SPEC.md now say that the E2 and E3 bars are decided. SPEC.md no longer states as fact that every model reads Laconic without help.
 - GOOD_FIRST_ISSUES.md opens with 3 short options and points the human check at the latest full E1 run.
 - The report of the 8-task E2 check (Actions run 50941148275) is in `evals/results/`.
+- Each task in GOOD_FIRST_ISSUES.md links to its GitHub issue (16 to 25), and the site's task list opens the issue. People comment there to take a task.
