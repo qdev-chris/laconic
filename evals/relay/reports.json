@@ -1,0 +1,2532 @@
+{
+  "meta": {
+    "about": "Source reports of the relay experiment (PLAN.md). Rules: authoring.md.",
+    "written": "2026-12-23",
+    "writer": "Written by a model and checked by a second model pass. No person has read them yet.",
+    "review": null
+  },
+  "reports": [
+    {
+      "id": "R01",
+      "subject": "the move of the Halden ticket database to a new server",
+      "subject_laconic": "move of Halden ticket database to new server",
+      "claims": [
+        {
+          "id": "A",
+          "status": "verified",
+          "english": "the Halden ticket database holds 412 GB of data",
+          "laconic": "Halden ticket database holds 412 GB of data",
+          "basis": "the storage panel of the current server shows that size",
+          "basis_laconic": "storage panel of current server shows that size",
+          "topic": "The size of the Halden ticket database",
+          "action": "Enter the size of the Halden database in the move plan"
+        },
+        {
+          "id": "B",
+          "status": "assumed",
+          "english": "the Halden reporting tool connects to the database by host name",
+          "laconic": "Halden reporting tool connects to database by host name",
+          "basis": "the other 2 Halden tools connect that way",
+          "basis_laconic": "other 2 Halden tools connect that way",
+          "topic": "How the Halden reporting tool connects to the database",
+          "action": "Enter the connection method of the reporting tool in the move plan"
+        },
+        {
+          "id": "C",
+          "status": "unknown",
+          "english": "how long the new server takes to restore a full Halden backup",
+          "laconic": "how long new server takes to restore full Halden backup",
+          "basis": "the test restore stopped when the network link dropped",
+          "basis_laconic": "test restore stopped when network link dropped",
+          "topic": "The restore time on the new server",
+          "action": "Set the length of the restore step in the move plan"
+        }
+      ],
+      "notes": [
+        {
+          "status": "verified",
+          "english": "the new server runs version 15.4 of the database engine",
+          "laconic": "new server runs version 15.4 of database engine",
+          "basis": "the version command on the new server printed that number",
+          "basis_laconic": "version command on new server printed that number"
+        },
+        {
+          "status": "assumed",
+          "english": "the Halden support team is free to test the move on Sundays",
+          "laconic": "Halden support team is free to test move on Sundays",
+          "basis": "the team tested the last 2 moves on Sundays",
+          "basis_laconic": "team tested last 2 moves on Sundays"
+        },
+        {
+          "status": "unknown",
+          "english": "who holds the admin password for the current server",
+          "laconic": "who holds admin password for current server",
+          "basis": "the password vault has no entry for that server",
+          "basis_laconic": "password vault has no entry for that server"
+        }
+      ]
+    },
+    {
+      "id": "R02",
+      "subject": "the purchase of 60 laptops for the Corvane branch office",
+      "subject_laconic": "purchase of 60 laptops for Corvane branch office",
+      "claims": [
+        {
+          "id": "A",
+          "status": "assumed",
+          "english": "the Brisk 14 laptop works with the docking stations in the Corvane office",
+          "laconic": "Brisk 14 laptop works with docking stations in Corvane office",
+          "basis": "the laptop and the docking stations use the same type of connector",
+          "basis_laconic": "laptop and docking stations use same type of connector",
+          "topic": "The Brisk 14 laptop and the Corvane docking stations",
+          "action": "Leave new docking stations out of the order"
+        },
+        {
+          "id": "B",
+          "status": "unknown",
+          "english": "how many weeks Tarnwick Supply needs to deliver 60 laptops",
+          "laconic": "how many weeks Tarnwick Supply needs to deliver 60 laptops",
+          "basis": "the Tarnwick sales desk has not answered 2 emails",
+          "basis_laconic": "Tarnwick sales desk has not answered 2 emails",
+          "topic": "The delivery time from Tarnwick Supply",
+          "action": "Enter the Tarnwick delivery time in the project plan"
+        },
+        {
+          "id": "C",
+          "status": "verified",
+          "english": "Tarnwick Supply charges $1,140 for each Brisk 14 laptop",
+          "laconic": "Tarnwick Supply charges $1,140 for each Brisk 14 laptop",
+          "basis": "the signed Tarnwick quote lists that price",
+          "basis_laconic": "signed Tarnwick quote lists that price",
+          "topic": "The price of 1 Brisk 14 laptop",
+          "action": "Fill in the unit price on the purchase order"
+        }
+      ],
+      "notes": [
+        {
+          "status": "unknown",
+          "english": "which Corvane employees need a larger screen",
+          "laconic": "which Corvane employees need larger screen",
+          "basis": "the staff survey has no question about screen size",
+          "basis_laconic": "staff survey has no question about screen size"
+        },
+        {
+          "status": "assumed",
+          "english": "the Corvane storage room holds all 60 laptop boxes at once",
+          "laconic": "Corvane storage room holds all 60 laptop boxes at once",
+          "basis": "the room held 75 monitor boxes last year",
+          "basis_laconic": "room held 75 monitor boxes last year"
+        },
+        {
+          "status": "verified",
+          "english": "the Brisk 14 laptop comes with a 3-year warranty",
+          "laconic": "Brisk 14 laptop comes with 3-year warranty",
+          "basis": "the Brisk 14 warranty card states that term",
+          "basis_laconic": "Brisk 14 warranty card states that term"
+        }
+      ]
+    },
+    {
+      "id": "R03",
+      "subject": "the repair of the nightly order feed at Pellworth Foods",
+      "subject_laconic": "repair of nightly order feed at Pellworth Foods",
+      "claims": [
+        {
+          "id": "A",
+          "status": "unknown",
+          "english": "which Pellworth store sent the file with the broken date column",
+          "laconic": "which Pellworth store sent file with broken date column",
+          "basis": "the file name carries no store code",
+          "basis_laconic": "file name carries no store code",
+          "topic": "The sender of the file with the broken date column",
+          "action": "Ask the store that sent the file for a new copy"
+        },
+        {
+          "id": "B",
+          "status": "verified",
+          "english": "the order feed dropped 2,318 rows in its last run",
+          "laconic": "order feed dropped 2,318 rows in last run",
+          "basis": "the log of that run lists each dropped row",
+          "basis_laconic": "log of that run lists each dropped row",
+          "topic": "The number of rows dropped in the last run",
+          "action": "Report the number of dropped rows to the sales team"
+        },
+        {
+          "id": "C",
+          "status": "assumed",
+          "english": "the order feed drops a row when the store number is blank",
+          "laconic": "order feed drops row when store number is blank",
+          "basis": "the first 20 dropped rows in the log all have a blank store number",
+          "basis_laconic": "first 20 dropped rows in log all have blank store number",
+          "topic": "How the order feed handles a blank store number",
+          "action": "Tell the stores how the feed handles a blank store number"
+        }
+      ],
+      "notes": [
+        {
+          "status": "assumed",
+          "english": "the order feed can run twice in 1 night",
+          "laconic": "order feed can run twice in 1 night",
+          "basis": "a single run takes about 40 minutes",
+          "basis_laconic": "single run takes ~40 minutes"
+        },
+        {
+          "status": "verified",
+          "english": "the order feed reads files from 46 stores",
+          "laconic": "order feed reads files from 46 stores",
+          "basis": "the feed settings list 46 store folders",
+          "basis_laconic": "feed settings list 46 store folders"
+        },
+        {
+          "status": "unknown",
+          "english": "who approved the last change to the feed code",
+          "laconic": "who approved last change to feed code",
+          "basis": "the change record has an empty approver field",
+          "basis_laconic": "change record has empty approver field"
+        }
+      ]
+    },
+    {
+      "id": "R04",
+      "subject": "the renewal of the website certificates at Osmere Travel",
+      "subject_laconic": "renewal of website certificates at Osmere Travel",
+      "claims": [
+        {
+          "id": "A",
+          "status": "verified",
+          "english": "the certificate of the Osmere booking site ends on 14 January 2027 at 12:00 UTC",
+          "laconic": "certificate of Osmere booking site ends 2027-01-14T12:00+00:00",
+          "basis": "the certificate details in the browser show that end time",
+          "basis_laconic": "certificate details in browser show that end time",
+          "topic": "The end date of the booking site certificate",
+          "action": "Put the renewal deadline for the booking site in the team calendar"
+        },
+        {
+          "id": "B",
+          "status": "unknown",
+          "english": "which email address receives the approval message for the new certificate",
+          "laconic": "which email address receives approval message for new certificate",
+          "basis": "the certificate provider shows only the first letter of the address",
+          "basis_laconic": "certificate provider shows only first letter of address",
+          "topic": "The address for the approval message",
+          "action": "Ask the owner of the approval mailbox to open the approval message"
+        },
+        {
+          "id": "C",
+          "status": "assumed",
+          "english": "the Osmere partner site uses the same certificate as the Osmere help site",
+          "laconic": "Osmere partner site uses same certificate as Osmere help site",
+          "basis": "both sites run on the same server",
+          "basis_laconic": "both sites run on same server",
+          "topic": "The certificate of the Osmere partner site",
+          "action": "Order 1 certificate for the partner site and the help site together"
+        }
+      ],
+      "notes": [
+        {
+          "status": "verified",
+          "english": "the Osmere help site redirects visitors from HTTP to HTTPS",
+          "laconic": "Osmere help site redirects visitors from HTTP to HTTPS",
+          "basis": "a test request to the help site returned a redirect",
+          "basis_laconic": "test request to help site returned redirect"
+        },
+        {
+          "status": "unknown",
+          "english": "what the certificate provider charges for a rush order",
+          "laconic": "what certificate provider charges for rush order",
+          "basis": "the price list leaves out rush orders",
+          "basis_laconic": "price list leaves out rush orders"
+        },
+        {
+          "status": "assumed",
+          "english": "the Osmere load balancer takes a new certificate without a restart",
+          "laconic": "Osmere load balancer takes new certificate without restart",
+          "basis": "the load balancer needed no restart at the last renewal",
+          "basis_laconic": "load balancer needed no restart at last renewal"
+        }
+      ]
+    },
+    {
+      "id": "R05",
+      "subject": "the renewal of the Lumenroom video meeting contract",
+      "subject_laconic": "renewal of Lumenroom video meeting contract",
+      "claims": [
+        {
+          "id": "A",
+          "status": "assumed",
+          "english": "the next term of the Lumenroom contract lasts 12 months",
+          "laconic": "next term of Lumenroom contract lasts 12 months",
+          "basis": "the first term of the contract lasted 12 months",
+          "basis_laconic": "first term of contract lasted 12 months",
+          "topic": "The length of the next contract term",
+          "action": "Set the number of months in the Lumenroom budget line"
+        },
+        {
+          "id": "B",
+          "status": "verified",
+          "english": "215 employees used Lumenroom in the last 30 days",
+          "laconic": "215 employees used Lumenroom in last 30 days",
+          "basis": "the Lumenroom usage report shows that count",
+          "basis_laconic": "Lumenroom usage report shows that count",
+          "topic": "The number of employees who use Lumenroom",
+          "action": "Set the number of seats in the renewal request"
+        },
+        {
+          "id": "C",
+          "status": "unknown",
+          "english": "how many days of notice Lumenroom needs for a cancellation",
+          "laconic": "how many days of notice Lumenroom needs for cancellation",
+          "basis": "the contract copy on file lacks the page about cancellation",
+          "basis_laconic": "contract copy on file lacks page about cancellation",
+          "topic": "The notice period for a cancellation",
+          "action": "Enter the notice period in the contract register"
+        }
+      ],
+      "notes": [
+        {
+          "status": "assumed",
+          "english": "the finance team pays the Lumenroom invoice by bank transfer",
+          "laconic": "finance team pays Lumenroom invoice by bank transfer",
+          "basis": "the team pays every other software vendor that way",
+          "basis_laconic": "team pays every other software vendor that way"
+        },
+        {
+          "status": "unknown",
+          "english": "who manages the account at Lumenroom now",
+          "laconic": "who manages account at Lumenroom now",
+          "basis": "the email to the former account manager bounced",
+          "basis_laconic": "email to former account manager bounced"
+        },
+        {
+          "status": "verified",
+          "english": "Lumenroom keeps meeting recordings for 90 days",
+          "laconic": "Lumenroom keeps meeting recordings for 90 days",
+          "basis": "the recording settings page shows that limit",
+          "basis_laconic": "recording settings page shows that limit"
+        }
+      ]
+    },
+    {
+      "id": "R06",
+      "subject": "the retirement of the old Marlow data warehouse",
+      "subject_laconic": "retirement of old Marlow data warehouse",
+      "claims": [
+        {
+          "id": "A",
+          "status": "unknown",
+          "english": "how many reports still read from the old Marlow warehouse",
+          "laconic": "how many reports still read from old Marlow warehouse",
+          "basis": "the access log of the old warehouse is switched off",
+          "basis_laconic": "access log of old warehouse is switched off",
+          "topic": "Reports that read from the old warehouse",
+          "action": "Enter the number of reports to move in the project plan"
+        },
+        {
+          "id": "B",
+          "status": "assumed",
+          "english": "the sales table in the new warehouse has the same content as the sales table in the old warehouse",
+          "laconic": "sales table in new warehouse has same content as sales table in old warehouse",
+          "basis": "both tables have the same row count",
+          "basis_laconic": "both tables have same row count",
+          "topic": "The sales tables in the 2 warehouses",
+          "action": "Point the sales dashboard at the new warehouse"
+        },
+        {
+          "id": "C",
+          "status": "verified",
+          "english": "the old Marlow warehouse costs $2,650 per month",
+          "laconic": "old Marlow warehouse costs $2,650 per month",
+          "basis": "each of the last 3 invoices shows that amount",
+          "basis_laconic": "each of last 3 invoices shows that amount",
+          "topic": "The monthly cost of the old warehouse",
+          "action": "Enter the monthly cost of the old warehouse in the business case"
+        }
+      ],
+      "notes": [
+        {
+          "status": "unknown",
+          "english": "which file format the archive service accepts",
+          "laconic": "which file format archive service accepts",
+          "basis": "the guide to the archive service sits behind a login page",
+          "basis_laconic": "guide to archive service sits behind login page"
+        },
+        {
+          "status": "verified",
+          "english": "the new Marlow warehouse stores data in the Dublin region",
+          "laconic": "new Marlow warehouse stores data in Dublin region",
+          "basis": "the settings page of the new warehouse names that region",
+          "basis_laconic": "settings page of new warehouse names that region"
+        },
+        {
+          "status": "assumed",
+          "english": "the audit team needs the old payroll tables for 7 years",
+          "laconic": "audit team needs old payroll tables for 7 years",
+          "basis": "the team keeps paper payroll records for 7 years",
+          "basis_laconic": "team keeps paper payroll records for 7 years"
+        }
+      ]
+    },
+    {
+      "id": "R07",
+      "subject": "the review of the Quillport checkout outage",
+      "subject_laconic": "review of Quillport checkout outage",
+      "claims": [
+        {
+          "id": "A",
+          "status": "assumed",
+          "english": "a full disk on the payment server caused the Quillport outage",
+          "laconic": "full disk on payment server caused Quillport outage",
+          "basis": "the disk filled up 4 minutes before the outage began",
+          "basis_laconic": "disk filled up 4 minutes before outage began",
+          "topic": "The cause of the outage",
+          "action": "State the cause in the public outage notice"
+        },
+        {
+          "id": "B",
+          "status": "unknown",
+          "english": "how many customers paid twice during the outage",
+          "laconic": "how many customers paid twice during outage",
+          "basis": "the payment provider has not sent the transaction file",
+          "basis_laconic": "payment provider has not sent transaction file",
+          "topic": "Double payments during the outage",
+          "action": "Tell the finance team how many refunds to prepare"
+        },
+        {
+          "id": "C",
+          "status": "verified",
+          "english": "the Quillport checkout was down for 47 minutes",
+          "laconic": "Quillport checkout was down for 47 minutes",
+          "basis": "the uptime monitor recorded the start and the end of the outage",
+          "basis_laconic": "uptime monitor recorded start and end of outage",
+          "topic": "The length of the outage",
+          "action": "Fill in the downtime figure in the monthly service report"
+        }
+      ],
+      "notes": [
+        {
+          "status": "verified",
+          "english": "the support desk received 63 tickets about the outage",
+          "laconic": "support desk received 63 tickets about outage",
+          "basis": "the ticket list for the outage shows that number",
+          "basis_laconic": "ticket list for outage shows that number"
+        },
+        {
+          "status": "assumed",
+          "english": "the backup checkout page can carry normal evening traffic",
+          "laconic": "backup checkout page can carry normal evening traffic",
+          "basis": "the page carried the traffic of a holiday sale",
+          "basis_laconic": "page carried traffic of holiday sale"
+        },
+        {
+          "status": "unknown",
+          "english": "when the status page first showed the outage",
+          "laconic": "when status page first showed outage",
+          "basis": "the status page keeps no history",
+          "basis_laconic": "status page keeps no history"
+        }
+      ]
+    },
+    {
+      "id": "R08",
+      "subject": "the choice between the Dornlea Pay and Vexhall Pay payroll software bids",
+      "subject_laconic": "choice between Dornlea Pay and Vexhall Pay payroll software bids",
+      "claims": [
+        {
+          "id": "A",
+          "status": "verified",
+          "english": "the Dornlea Pay bid includes 24 hours of staff training",
+          "laconic": "Dornlea Pay bid includes 24 hours of staff training",
+          "basis": "section 5 of the bid lists the training hours",
+          "basis_laconic": "section 5 of bid lists training hours",
+          "topic": "Staff training in the Dornlea Pay bid",
+          "action": "Enter the Dornlea Pay training hours in the comparison table"
+        },
+        {
+          "id": "B",
+          "status": "assumed",
+          "english": "the Vexhall Pay price covers the transfer of old payroll records",
+          "laconic": "Vexhall Pay price covers transfer of old payroll records",
+          "basis": "the Vexhall Pay bid names no separate fee for that work",
+          "basis_laconic": "Vexhall Pay bid names no separate fee for that work",
+          "topic": "The transfer of old payroll records under the Vexhall Pay bid",
+          "action": "Enter a transfer fee of $0 in the Vexhall Pay total"
+        },
+        {
+          "id": "C",
+          "status": "unknown",
+          "english": "in which country Vexhall Pay stores payroll data",
+          "laconic": "in which country Vexhall Pay stores payroll data",
+          "basis": "the data storage section of the Vexhall Pay bid is blank",
+          "basis_laconic": "data storage section of Vexhall Pay bid is blank",
+          "topic": "The storage location of Vexhall Pay data",
+          "action": "Fill in the storage country on the privacy form"
+        }
+      ],
+      "notes": [
+        {
+          "status": "assumed",
+          "english": "the payroll team can run 2 payroll systems side by side for 1 month",
+          "laconic": "payroll team can run 2 payroll systems side by side for 1 month",
+          "basis": "the team did that during the last system change",
+          "basis_laconic": "team did that during last system change"
+        },
+        {
+          "status": "unknown",
+          "english": "which Dornlea Pay customer would take a reference call",
+          "laconic": "which Dornlea Pay customer would take reference call",
+          "basis": "the Dornlea Pay bid lists customers without contact names",
+          "basis_laconic": "Dornlea Pay bid lists customers without contact names"
+        },
+        {
+          "status": "verified",
+          "english": "both bids arrived before the deadline",
+          "laconic": "both bids arrived before deadline",
+          "basis": "the bid inbox shows both arrival times",
+          "basis_laconic": "bid inbox shows both arrival times"
+        }
+      ]
+    },
+    {
+      "id": "R09",
+      "subject": "the removal of duplicate customer records at Fennick Energy",
+      "subject_laconic": "removal of duplicate customer records at Fennick Energy",
+      "claims": [
+        {
+          "id": "A",
+          "status": "unknown",
+          "english": "what the code X9 means in the customer status column",
+          "laconic": "what code X9 means in customer status column",
+          "basis": "the data dictionary has no entry for X9",
+          "basis_laconic": "data dictionary has no entry for X9",
+          "topic": "The code X9 in the customer status column",
+          "action": "Write the merge rule for records with the code X9"
+        },
+        {
+          "id": "B",
+          "status": "verified",
+          "english": "8,420 Fennick customer records share an email address with another record",
+          "laconic": "8,420 Fennick customer records share email address with another record",
+          "basis": "a query on the full customer table returned that count",
+          "basis_laconic": "query on full customer table returned that count",
+          "topic": "Customer records that share an email address",
+          "action": "Enter the number of records with a shared email address in the work plan"
+        },
+        {
+          "id": "C",
+          "status": "assumed",
+          "english": "the Fennick billing system copies customer changes from the customer table",
+          "laconic": "Fennick billing system copies customer changes from customer table",
+          "basis": "new customers appear in the billing system 1 day after they enter the table",
+          "basis_laconic": "new customers appear in billing system 1 day after entering table",
+          "topic": "How customer changes reach the billing system",
+          "action": "Remove the separate billing system update from the work plan"
+        }
+      ],
+      "notes": [
+        {
+          "status": "unknown",
+          "english": "how often Fennick customers change their email address",
+          "laconic": "how often Fennick customers change email address",
+          "basis": "the customer table keeps only the latest address",
+          "basis_laconic": "customer table keeps only latest address"
+        },
+        {
+          "status": "assumed",
+          "english": "the call center can answer questions about merged records",
+          "laconic": "call center can answer questions about merged records",
+          "basis": "the call center did so in the last merge project",
+          "basis_laconic": "call center did so in last merge project"
+        },
+        {
+          "status": "verified",
+          "english": "the merge tool can undo a merge for 30 days",
+          "laconic": "merge tool can undo merge for 30 days",
+          "basis": "the manual of the merge tool states that limit",
+          "basis_laconic": "manual of merge tool states that limit"
+        }
+      ]
+    },
+    {
+      "id": "R10",
+      "subject": "the change to the night alert rules for the Stavely warehouse robots",
+      "subject_laconic": "change to night alert rules for Stavely warehouse robots",
+      "claims": [
+        {
+          "id": "A",
+          "status": "assumed",
+          "english": "the 2 Stavely battery alerts come from the same sensor",
+          "laconic": "2 Stavely battery alerts come from same sensor",
+          "basis": "both alerts always arrive in the same second",
+          "basis_laconic": "both alerts always arrive in same second",
+          "topic": "The source of the 2 battery alerts",
+          "action": "Turn off 1 of the 2 battery alerts"
+        },
+        {
+          "id": "B",
+          "status": "verified",
+          "english": "the Stavely on-call phone received 138 night alerts in the last 7 days",
+          "laconic": "Stavely on-call phone received 138 night alerts in last 7 days",
+          "basis": "the phone log lists each alert",
+          "basis_laconic": "phone log lists each alert",
+          "topic": "The number of night alerts",
+          "action": "Write the starting number of night alerts in the project goal"
+        },
+        {
+          "id": "C",
+          "status": "unknown",
+          "english": "how fast the on-call engineer must answer a motor alert",
+          "laconic": "how fast on-call engineer must answer motor alert",
+          "basis": "the support contract on file lacks the page with response times",
+          "basis_laconic": "support contract on file lacks page with response times",
+          "topic": "The response time for a motor alert",
+          "action": "Set the timer that passes a missed motor alert to the next engineer"
+        }
+      ],
+      "notes": [
+        {
+          "status": "verified",
+          "english": "the alert tool can hold a low-priority alert until morning",
+          "laconic": "alert tool can hold low-priority alert until morning",
+          "basis": "the settings page of the alert tool has a switch for that",
+          "basis_laconic": "settings page of alert tool has switch for that"
+        },
+        {
+          "status": "unknown",
+          "english": "who muted the Stavely door alert",
+          "laconic": "who muted Stavely door alert",
+          "basis": "the alert tool recorded the change without a name",
+          "basis_laconic": "alert tool recorded change without name"
+        },
+        {
+          "status": "assumed",
+          "english": "the night shift leader reads the alert summary every morning",
+          "laconic": "night shift leader reads alert summary every morning",
+          "basis": "the leader asked to receive the summary",
+          "basis_laconic": "leader asked to receive summary"
+        }
+      ]
+    },
+    {
+      "id": "R11",
+      "subject": "the addition of a route code to the Kestrow ferry ticket data stream",
+      "subject_laconic": "addition of route code to Kestrow ferry ticket data stream",
+      "claims": [
+        {
+          "id": "A",
+          "status": "verified",
+          "english": "the Kestrow ticket stream carries 9,600 messages per hour at its peak",
+          "laconic": "Kestrow ticket stream carries 9,600 messages per hour at peak",
+          "basis": "the stream monitor shows that peak for the last 30 days",
+          "basis_laconic": "stream monitor shows that peak for last 30 days",
+          "topic": "The peak load of the ticket stream",
+          "action": "Set the message rate for the load test"
+        },
+        {
+          "id": "B",
+          "status": "unknown",
+          "english": "how many characters the longest Kestrow route code has",
+          "laconic": "how many characters longest Kestrow route code has",
+          "basis": "the route office has not shared the list of codes",
+          "basis_laconic": "route office has not shared list of codes",
+          "topic": "The length of Kestrow route codes",
+          "action": "Set the maximum length of the route code field"
+        },
+        {
+          "id": "C",
+          "status": "assumed",
+          "english": "the Kestrow fare app ignores fields that it does not use",
+          "laconic": "Kestrow fare app ignores fields that it does not use",
+          "basis": "the app kept running when the stream gained a seat field",
+          "basis_laconic": "app kept running when stream gained seat field",
+          "topic": "How the fare app treats an extra field",
+          "action": "Tell the fare app team that the app needs no change"
+        }
+      ],
+      "notes": [
+        {
+          "status": "unknown",
+          "english": "when the harbor office last changed the route map",
+          "laconic": "when harbor office last changed route map",
+          "basis": "the route map carries no date",
+          "basis_laconic": "route map carries no date"
+        },
+        {
+          "status": "verified",
+          "english": "the Kestrow ticket stream keeps each message for 14 days",
+          "laconic": "Kestrow ticket stream keeps each message for 14 days",
+          "basis": "the stream settings show that period",
+          "basis_laconic": "stream settings show that period"
+        },
+        {
+          "status": "assumed",
+          "english": "the reporting team wants the route code in the daily summary",
+          "laconic": "reporting team wants route code in daily summary",
+          "basis": "the team already groups the summary by harbor",
+          "basis_laconic": "team already groups summary by harbor"
+        }
+      ]
+    },
+    {
+      "id": "R12",
+      "subject": "the choice of a box supplier for the Ostrevale warehouse",
+      "subject_laconic": "choice of box supplier for Ostrevale warehouse",
+      "claims": [
+        {
+          "id": "A",
+          "status": "verified",
+          "english": "Dravenholt Packaging sells the 40 cm box for $0.62",
+          "laconic": "Dravenholt Packaging sells 40 cm box for $0.62",
+          "basis": "the Dravenholt price list shows it",
+          "basis_laconic": "shown on Dravenholt price list",
+          "topic": "The price of the 40 cm box at Dravenholt Packaging",
+          "action": "Enter the Dravenholt box price in the supplier comparison"
+        },
+        {
+          "id": "B",
+          "status": "assumed",
+          "english": "Pellmoor Cartons delivers within 5 working days of an order",
+          "laconic": "Pellmoor Cartons delivers within 5 working days of order",
+          "basis": "the last 2 Pellmoor deliveries to a sister warehouse arrived in that time",
+          "basis_laconic": "last 2 Pellmoor deliveries to sister warehouse arrived in that time",
+          "topic": "The delivery time of Pellmoor Cartons",
+          "action": "Set the reorder lead time for Pellmoor boxes"
+        },
+        {
+          "id": "C",
+          "status": "unknown",
+          "english": "what minimum order Dravenholt Packaging accepts",
+          "laconic": "minimum order Dravenholt Packaging accepts",
+          "basis": "the Dravenholt sales desk has not answered 2 emails",
+          "basis_laconic": "Dravenholt sales desk has not answered 2 emails",
+          "topic": "The minimum order at Dravenholt Packaging",
+          "action": "Enter the Dravenholt minimum order in the purchasing system"
+        }
+      ],
+      "notes": [
+        {
+          "status": "verified",
+          "english": "the Ostrevale warehouse used 3,200 boxes last month",
+          "laconic": "Ostrevale warehouse used 3,200 boxes last month",
+          "basis": "the warehouse stock system shows the total",
+          "basis_laconic": "warehouse stock system shows total"
+        },
+        {
+          "status": "assumed",
+          "english": "the Pellmoor 40 cm box holds 15 kg",
+          "laconic": "Pellmoor 40 cm box holds 15 kg",
+          "basis": "boxes of the same board grade from another maker hold 15 kg",
+          "basis_laconic": "boxes of same board grade from another maker hold 15 kg"
+        },
+        {
+          "status": "unknown",
+          "english": "whether Pellmoor Cartons takes back damaged boxes",
+          "laconic": "whether Pellmoor Cartons takes back damaged boxes",
+          "basis": "the Pellmoor terms of sale do not mention returns",
+          "basis_laconic": "Pellmoor terms of sale do not mention returns"
+        }
+      ]
+    },
+    {
+      "id": "R13",
+      "subject": "the launch of a loyalty card at Harrowbeck Grocers",
+      "subject_laconic": "launch of loyalty card at Harrowbeck Grocers",
+      "claims": [
+        {
+          "id": "A",
+          "status": "unknown",
+          "english": "how many tills at the Lindqvale shop need a new card reader",
+          "laconic": "number of tills at Lindqvale shop that need new card reader",
+          "basis": "the shop manager is on leave and nobody else has the till list",
+          "basis_laconic": "shop manager is on leave; nobody else has till list",
+          "topic": "Card readers at the tills of the Lindqvale shop",
+          "action": "Order the card readers for the Lindqvale tills"
+        },
+        {
+          "id": "B",
+          "status": "verified",
+          "english": "the loyalty card gives 2 points per $1 spent",
+          "laconic": "loyalty card gives 2 points per $1 spent",
+          "basis": "the signed scheme rules state the rate",
+          "basis_laconic": "signed scheme rules state rate",
+          "topic": "The rate at which the loyalty card earns points",
+          "action": "Print the points rate on the loyalty leaflet"
+        },
+        {
+          "id": "C",
+          "status": "assumed",
+          "english": "the card printer Tovenprint ships 10,000 cards in 12 days",
+          "laconic": "card printer Tovenprint ships 10,000 cards in 12 days",
+          "basis": "a gift card order of the same size from Tovenprint took 12 days",
+          "basis_laconic": "gift card order of same size from Tovenprint took 12 days",
+          "topic": "The time Tovenprint needs to ship 10,000 cards",
+          "action": "Enter the Tovenprint shipping time in the launch plan"
+        }
+      ],
+      "notes": [
+        {
+          "status": "assumed",
+          "english": "most Harrowbeck customers pay by phone",
+          "laconic": "most Harrowbeck customers pay by phone",
+          "basis": "a survey at 1 Harrowbeck shop gave that result",
+          "basis_laconic": "survey at 1 Harrowbeck shop gave that result"
+        },
+        {
+          "status": "unknown",
+          "english": "which Harrowbeck shop has the most visitors",
+          "laconic": "which Harrowbeck shop has most visitors",
+          "basis": "the door counters at 4 shops are broken",
+          "basis_laconic": "door counters at 4 shops are broken"
+        },
+        {
+          "status": "verified",
+          "english": "the old paper stamp scheme has 5,400 members",
+          "laconic": "old paper stamp scheme has 5,400 members",
+          "basis": "the membership register lists the members",
+          "basis_laconic": "membership register lists members"
+        }
+      ]
+    },
+    {
+      "id": "R14",
+      "subject": "the roof replacement at Corvane School",
+      "subject_laconic": "roof replacement at Corvane School",
+      "claims": [
+        {
+          "id": "A",
+          "status": "assumed",
+          "english": "the sports hall roof contains no asbestos",
+          "laconic": "sports hall roof contains no asbestos",
+          "basis": "the sports hall was built after builders in the area stopped using asbestos",
+          "basis_laconic": "sports hall was built after builders in area stopped using asbestos",
+          "topic": "Asbestos in the sports hall roof",
+          "action": "Let the roofers cut into the sports hall roof"
+        },
+        {
+          "id": "B",
+          "status": "unknown",
+          "english": "how much weight the library roof can carry",
+          "laconic": "how much weight library roof can carry",
+          "basis": "the structural drawings are missing from the school archive",
+          "basis_laconic": "structural drawings are missing from school archive",
+          "topic": "The load limit of the library roof",
+          "action": "Set the maximum weight of the new library roof tiles"
+        },
+        {
+          "id": "C",
+          "status": "verified",
+          "english": "the scaffold firm Brackenlow charges $1,850 per week",
+          "laconic": "scaffold firm Brackenlow charges $1,850 per week",
+          "basis": "the signed Brackenlow quote states the rate",
+          "basis_laconic": "signed Brackenlow quote states rate",
+          "topic": "The weekly rate of the scaffold firm Brackenlow",
+          "action": "Enter the Brackenlow rate in the works budget"
+        }
+      ],
+      "notes": [
+        {
+          "status": "unknown",
+          "english": "whether bats nest in the loft of the science block",
+          "laconic": "whether bats nest in loft of science block",
+          "basis": "the ecologist could not reach the loft hatch",
+          "basis_laconic": "ecologist could not reach loft hatch"
+        },
+        {
+          "status": "verified",
+          "english": "the roof drain above the main entrance is blocked",
+          "laconic": "roof drain above main entrance is blocked",
+          "basis": "a drain camera showed packed leaves",
+          "basis_laconic": "drain camera showed packed leaves"
+        },
+        {
+          "status": "assumed",
+          "english": "the tiles on the science block date from 1988",
+          "laconic": "tiles on science block date from 1988",
+          "basis": "the science block was finished in that year",
+          "basis_laconic": "science block was finished in that year"
+        }
+      ]
+    },
+    {
+      "id": "R15",
+      "subject": "the installation of solar panels at the Tamsyke bus depot",
+      "subject_laconic": "installation of solar panels at Tamsyke bus depot",
+      "claims": [
+        {
+          "id": "A",
+          "status": "verified",
+          "english": "the depot roof has 1,400 square metres free for panels",
+          "laconic": "depot roof has 1,400 square metres free for panels",
+          "basis": "a site survey measured the free area",
+          "basis_laconic": "site survey measured free area",
+          "topic": "The free area on the depot roof",
+          "action": "State the free roof area in the request for panel quotes"
+        },
+        {
+          "id": "B",
+          "status": "unknown",
+          "english": "what the grid operator Velgrid pays per exported kWh",
+          "laconic": "amount grid operator Velgrid pays per exported kWh",
+          "basis": "the Velgrid tariff page returned an error on 3 visits",
+          "basis_laconic": "Velgrid tariff page returned error on 3 visits",
+          "topic": "The price Velgrid pays for exported power",
+          "action": "Enter the Velgrid export price in the payback calculation"
+        },
+        {
+          "id": "C",
+          "status": "assumed",
+          "english": "the Halvorine H6 inverter runs at full power at up to 45 °C",
+          "laconic": "Halvorine H6 inverter runs at full power at up to 45 °C",
+          "basis": "the older Halvorine H5 has that limit",
+          "basis_laconic": "older Halvorine H5 has that limit",
+          "topic": "The heat limit of the Halvorine H6 inverter at full power",
+          "action": "Set the heat alarm for the Halvorine H6 inverter"
+        }
+      ],
+      "notes": [
+        {
+          "status": "verified",
+          "english": "the depot used 310 MWh of electricity last year",
+          "laconic": "depot used 310 MWh of electricity last year",
+          "basis": "the 12 monthly bills add up to that figure",
+          "basis_laconic": "12 monthly bills add up to that figure"
+        },
+        {
+          "status": "unknown",
+          "english": "whether the depot insurer covers roof panels",
+          "laconic": "whether depot insurer covers roof panels",
+          "basis": "the insurer has not returned a phone call",
+          "basis_laconic": "insurer has not returned phone call"
+        },
+        {
+          "status": "assumed",
+          "english": "the trees beside the depot shade the west edge of the roof in the afternoon",
+          "laconic": "trees beside depot shade west edge of roof in afternoon",
+          "basis": "the trees stand west of the roof and the trees rise above the roof",
+          "basis_laconic": "trees stand west of roof; trees rise above roof"
+        }
+      ]
+    },
+    {
+      "id": "R16",
+      "subject": "the import of green coffee for the Ferrowick roastery",
+      "subject_laconic": "import of green coffee for Ferrowick roastery",
+      "claims": [
+        {
+          "id": "A",
+          "status": "assumed",
+          "english": "the container ship Morvessa docks at 06:00 UTC on 14 January 2027",
+          "laconic": "container ship Morvessa docks 2027-01-14T06:00+00:00",
+          "basis": "the Morvessa kept to its timetable on the last 4 trips",
+          "basis_laconic": "Morvessa kept to timetable on last 4 trips",
+          "topic": "The arrival time of the container ship Morvessa",
+          "action": "Book the truck to meet the Morvessa"
+        },
+        {
+          "id": "B",
+          "status": "verified",
+          "english": "each coffee sack weighs 60 kg",
+          "laconic": "each coffee sack weighs 60 kg",
+          "basis": "the packing list gives the weight",
+          "basis_laconic": "packing list gives weight",
+          "topic": "The weight of a coffee sack",
+          "action": "Enter the sack weight in the truck load sheet"
+        },
+        {
+          "id": "C",
+          "status": "unknown",
+          "english": "what duty rate applies to the decaffeinated beans",
+          "laconic": "duty rate that applies to decaffeinated beans",
+          "basis": "the customs help line was closed during 2 calls",
+          "basis_laconic": "customs help line was closed during 2 calls",
+          "topic": "The duty rate on the decaffeinated beans",
+          "action": "Enter the decaffeinated duty rate in the cost sheet"
+        }
+      ],
+      "notes": [
+        {
+          "status": "unknown",
+          "english": "who signs for the coffee at the port",
+          "laconic": "who signs for coffee at port",
+          "basis": "the freight agent named 2 different people",
+          "basis_laconic": "freight agent named 2 different people"
+        },
+        {
+          "status": "assumed",
+          "english": "the Ferrowick store room stays below 20 °C in summer",
+          "laconic": "Ferrowick store room stays below 20 °C in summer",
+          "basis": "the store room is underground",
+          "basis_laconic": "store room is underground"
+        },
+        {
+          "status": "verified",
+          "english": "the coffee exporter Quillanto holds an organic certificate",
+          "laconic": "coffee exporter Quillanto holds organic certificate",
+          "basis": "the public register of the certifier lists Quillanto",
+          "basis_laconic": "public register of certifier lists Quillanto"
+        }
+      ]
+    },
+    {
+      "id": "R17",
+      "subject": "the yearly stock count at Bramblecog Toys",
+      "subject_laconic": "yearly stock count at Bramblecog Toys",
+      "claims": [
+        {
+          "id": "A",
+          "status": "unknown",
+          "english": "what makes the hand scanner count puzzles twice",
+          "laconic": "what makes hand scanner count puzzles twice",
+          "basis": "the fault did not appear in 20 test scans",
+          "basis_laconic": "fault did not appear in 20 test scans",
+          "topic": "The cause of the double puzzle counts",
+          "action": "Repair the fault behind the double puzzle counts"
+        },
+        {
+          "id": "B",
+          "status": "assumed",
+          "english": "the sealed crates in the stock room hold wooden trains",
+          "laconic": "sealed crates in stock room hold wooden trains",
+          "basis": "the crates came from a maker of wooden trains",
+          "basis_laconic": "crates came from maker of wooden trains",
+          "topic": "The contents of the sealed crates in the stock room",
+          "action": "Move the sealed crates to the matching shelf"
+        },
+        {
+          "id": "C",
+          "status": "verified",
+          "english": "the shop has 86 board games on display",
+          "laconic": "shop has 86 board games on display",
+          "basis": "2 staff counted the display by hand and got the same total",
+          "basis_laconic": "2 staff counted display by hand and got same total",
+          "topic": "The number of board games on display",
+          "action": "Enter the board game count in the stock record"
+        }
+      ],
+      "notes": [
+        {
+          "status": "assumed",
+          "english": "the missing kites were sold at the street fair",
+          "laconic": "missing kites were sold at street fair",
+          "basis": "kites sell best at outdoor events",
+          "basis_laconic": "kites sell best at outdoor events"
+        },
+        {
+          "status": "verified",
+          "english": "the previous stock count was 7 dolls short",
+          "laconic": "previous stock count was 7 dolls short",
+          "basis": "the signed count sheet shows the gap",
+          "basis_laconic": "signed count sheet shows gap"
+        },
+        {
+          "status": "unknown",
+          "english": "how many returned toys are in the back office",
+          "laconic": "number of returned toys in back office",
+          "basis": "the back office was locked during the visit",
+          "basis_laconic": "back office was locked during visit"
+        }
+      ]
+    },
+    {
+      "id": "R18",
+      "subject": "the lift replacement at Aldermoss House",
+      "subject_laconic": "lift replacement at Aldermoss House",
+      "claims": [
+        {
+          "id": "A",
+          "status": "assumed",
+          "english": "the Strivanta S8 lift car fits in the shaft",
+          "laconic": "Strivanta S8 lift car fits in shaft",
+          "basis": "the old lift car has the same outside width as the S8",
+          "basis_laconic": "old lift car has same outside width as S8",
+          "topic": "The size of the Strivanta S8 lift car against the shaft",
+          "action": "Order the Strivanta S8 lift car"
+        },
+        {
+          "id": "B",
+          "status": "unknown",
+          "english": "which tenants need step-free access during the works",
+          "laconic": "which tenants need step-free access during works",
+          "basis": "5 of the 9 tenants have not returned the access form",
+          "basis_laconic": "5 of 9 tenants have not returned access form",
+          "topic": "The access needs of tenants during the works",
+          "action": "Assign the ground floor rooms to tenants for the works period"
+        },
+        {
+          "id": "C",
+          "status": "verified",
+          "english": "the new lift motor needs a 32 amp supply",
+          "laconic": "new lift motor needs 32 amp supply",
+          "basis": "the motor data sheet lists the supply",
+          "basis_laconic": "motor data sheet lists supply",
+          "topic": "The electrical supply for the new lift motor",
+          "action": "Fit the breaker for the new lift motor"
+        }
+      ],
+      "notes": [
+        {
+          "status": "verified",
+          "english": "the building permit covers work on weekdays only",
+          "laconic": "building permit covers work on weekdays only",
+          "basis": "the permit text names the days",
+          "basis_laconic": "permit text names days"
+        },
+        {
+          "status": "assumed",
+          "english": "the drilling noise reaches the dental clinic on floor 3",
+          "laconic": "drilling noise reaches dental clinic on floor 3",
+          "basis": "the clinic shares a wall with the lift shaft",
+          "basis_laconic": "clinic shares wall with lift shaft"
+        },
+        {
+          "status": "unknown",
+          "english": "which scrap yard takes the old lift car",
+          "laconic": "which scrap yard takes old lift car",
+          "basis": "neither of the 2 scrap yards in town has replied",
+          "basis_laconic": "neither of 2 scrap yards in town has replied"
+        }
+      ]
+    },
+    {
+      "id": "R19",
+      "subject": "the change from a gas boiler to a heat pump at Wexlorne Library",
+      "subject_laconic": "change from gas boiler to heat pump at Wexlorne Library",
+      "claims": [
+        {
+          "id": "A",
+          "status": "verified",
+          "english": "the Nordrell heat pump makes 48 decibels of noise at 1 metre",
+          "laconic": "Nordrell heat pump makes 48 decibels of noise at 1 metre",
+          "basis": "the lab test report for the pump gives the reading",
+          "basis_laconic": "lab test report for pump gives reading",
+          "topic": "The noise level of the Nordrell heat pump",
+          "action": "State the Nordrell noise level in the planning application"
+        },
+        {
+          "id": "B",
+          "status": "assumed",
+          "english": "the library radiators heat the rooms with water at 45 °C",
+          "laconic": "library radiators heat rooms with water at 45 °C",
+          "basis": "radiators of the same size at the town hall work at that temperature",
+          "basis_laconic": "radiators of same size at town hall work at that temperature",
+          "topic": "The water temperature for the library radiators",
+          "action": "Set the flow temperature in the heating design"
+        },
+        {
+          "id": "C",
+          "status": "unknown",
+          "english": "when the library gas contract ends",
+          "laconic": "when library gas contract ends",
+          "basis": "the council office has not found the contract",
+          "basis_laconic": "council office has not found contract",
+          "topic": "The end date of the library gas contract",
+          "action": "Set the date to cut off the gas supply"
+        }
+      ],
+      "notes": [
+        {
+          "status": "unknown",
+          "english": "whether the reading room walls contain insulation",
+          "laconic": "whether reading room walls contain insulation",
+          "basis": "the heritage office does not allow a drill test",
+          "basis_laconic": "heritage office does not allow drill test"
+        },
+        {
+          "status": "verified",
+          "english": "the library opens 6 days per week",
+          "laconic": "library opens 6 days per week",
+          "basis": "the notice on the front door lists the opening days",
+          "basis_laconic": "notice on front door lists opening days"
+        },
+        {
+          "status": "assumed",
+          "english": "the basement floor can bear a full 500-litre water tank",
+          "laconic": "basement floor can bear full 500-litre water tank",
+          "basis": "an oil tank of that size stood there before",
+          "basis_laconic": "oil tank of that size stood there before"
+        }
+      ]
+    },
+    {
+      "id": "R20",
+      "subject": "the installation of self-checkout kiosks at Pinterra Market",
+      "subject_laconic": "installation of self-checkout kiosks at Pinterra Market",
+      "claims": [
+        {
+          "id": "A",
+          "status": "unknown",
+          "english": "whether the Checkvane kiosk accepts coins",
+          "laconic": "whether Checkvane kiosk accepts coins",
+          "basis": "the Checkvane product page does not mention cash",
+          "basis_laconic": "Checkvane product page does not mention cash",
+          "topic": "Coin payment at the Checkvane kiosk",
+          "action": "Print the coin rule on the sign for the Checkvane kiosk"
+        },
+        {
+          "id": "B",
+          "status": "verified",
+          "english": "the Checkvane kiosk is 62 cm wide",
+          "laconic": "Checkvane kiosk is 62 cm wide",
+          "basis": "the demo kiosk was measured with a tape measure",
+          "basis_laconic": "demo kiosk was measured with tape measure",
+          "topic": "The width of the Checkvane kiosk",
+          "action": "Enter the kiosk width in the floor plan"
+        },
+        {
+          "id": "C",
+          "status": "assumed",
+          "english": "the kiosk area needs 1 attendant for 6 kiosks",
+          "laconic": "kiosk area needs 1 attendant for 6 kiosks",
+          "basis": "a nearby shop runs 6 kiosks with 1 attendant",
+          "basis_laconic": "nearby shop runs 6 kiosks with 1 attendant",
+          "topic": "The staffing of the kiosk area",
+          "action": "Enter the number of kiosks per attendant in the staffing plan"
+        }
+      ],
+      "notes": [
+        {
+          "status": "verified",
+          "english": "the shop has 4 network sockets near the exit",
+          "laconic": "shop has 4 network sockets near exit",
+          "basis": "a walk through the shop counted the sockets",
+          "basis_laconic": "walk through shop counted sockets"
+        },
+        {
+          "status": "unknown",
+          "english": "how often the kiosk scale needs calibration",
+          "laconic": "how often kiosk scale needs calibration",
+          "basis": "the kiosk manual has no page on the scale",
+          "basis_laconic": "kiosk manual has no page on scale"
+        },
+        {
+          "status": "assumed",
+          "english": "older customers prefer the staffed tills",
+          "laconic": "older customers prefer staffed tills",
+          "basis": "2 cashiers have that impression",
+          "basis_laconic": "2 cashiers have that impression"
+        }
+      ]
+    },
+    {
+      "id": "R21",
+      "subject": "the transport of frozen fish from Skarnhavn to Ollendal",
+      "subject_laconic": "transport of frozen fish from Skarnhavn to Ollendal",
+      "claims": [
+        {
+          "id": "A",
+          "status": "unknown",
+          "english": "how long the Frostmere trailer stays cold without power",
+          "laconic": "how long Frostmere trailer stays cold without power",
+          "basis": "the trailer manual gives no figure",
+          "basis_laconic": "trailer manual gives no figure",
+          "topic": "The cooling of the Frostmere trailer without power",
+          "action": "Set the longest stop without power for the Frostmere trailer"
+        },
+        {
+          "id": "B",
+          "status": "assumed",
+          "english": "the Ollendal cold store has room for 18 pallets",
+          "laconic": "Ollendal cold store has room for 18 pallets",
+          "basis": "the cold store took 18 pallets from the previous delivery",
+          "basis_laconic": "cold store took 18 pallets from previous delivery",
+          "topic": "The free space in the Ollendal cold store",
+          "action": "Set the number of pallets for the Ollendal delivery"
+        },
+        {
+          "id": "C",
+          "status": "verified",
+          "english": "the buyer rejects fish warmer than -18 °C",
+          "laconic": "buyer rejects fish warmer than -18 °C",
+          "basis": "the supply contract sets that limit",
+          "basis_laconic": "supply contract sets that limit",
+          "topic": "The temperature limit the buyer sets for the fish",
+          "action": "Set the alarm temperature in the trailer"
+        }
+      ],
+      "notes": [
+        {
+          "status": "assumed",
+          "english": "the road over Kelver Pass is open in the delivery week",
+          "laconic": "road over Kelver Pass is open in delivery week",
+          "basis": "the pass was open in the same week in each of the last 5 years",
+          "basis_laconic": "pass was open in same week in each of last 5 years"
+        },
+        {
+          "status": "verified",
+          "english": "the haulier Tessaly Freight has a food transport licence",
+          "laconic": "haulier Tessaly Freight has food transport licence",
+          "basis": "the national transport register lists the licence",
+          "basis_laconic": "national transport register lists licence"
+        },
+        {
+          "status": "unknown",
+          "english": "whether the Skarnhavn loading dock has a power socket for trailers",
+          "laconic": "whether Skarnhavn loading dock has power socket for trailers",
+          "basis": "the harbour office did not answer the phone",
+          "basis_laconic": "harbour office did not answer phone"
+        }
+      ]
+    },
+    {
+      "id": "R22",
+      "subject": "the change of electricity supplier at Marrowgate Bakeries",
+      "subject_laconic": "change of electricity supplier at Marrowgate Bakeries",
+      "claims": [
+        {
+          "id": "A",
+          "status": "verified",
+          "english": "Ampelwick Power charges $0.11 per kWh at night",
+          "laconic": "Ampelwick Power charges $0.11 per kWh at night",
+          "basis": "the rate sheet from Ampelwick shows the price",
+          "basis_laconic": "rate sheet from Ampelwick shows price",
+          "topic": "The night rate of Ampelwick Power",
+          "action": "Enter the Ampelwick night rate in the cost model"
+        },
+        {
+          "id": "B",
+          "status": "unknown",
+          "english": "what fee the current supplier charges for early exit",
+          "laconic": "fee current supplier charges for early exit",
+          "basis": "the fee page is missing from the contract scan",
+          "basis_laconic": "fee page is missing from contract scan",
+          "topic": "The early exit fee of the current supplier",
+          "action": "Reserve the money for the early exit fee"
+        },
+        {
+          "id": "C",
+          "status": "assumed",
+          "english": "the Hazelcote bakery uses most of its power at night",
+          "laconic": "Hazelcote bakery uses most of its power at night",
+          "basis": "the bread is baked before the shop opens",
+          "basis_laconic": "bread is baked before shop opens",
+          "topic": "The time of day when the Hazelcote bakery uses most power",
+          "action": "Choose the tariff type for the Hazelcote bakery"
+        }
+      ],
+      "notes": [
+        {
+          "status": "unknown",
+          "english": "whether Ampelwick Power sends 1 bill for all sites",
+          "laconic": "whether Ampelwick Power sends 1 bill for all sites",
+          "basis": "the Ampelwick agent has not sent the promised answer",
+          "basis_laconic": "Ampelwick agent has not sent promised answer"
+        },
+        {
+          "status": "assumed",
+          "english": "the Hazelcote meter can send hourly readings",
+          "laconic": "Hazelcote meter can send hourly readings",
+          "basis": "a meter of the same model at another bakery sends hourly readings",
+          "basis_laconic": "meter of same model at another bakery sends hourly readings"
+        },
+        {
+          "status": "verified",
+          "english": "the bakeries have 7 electricity meters in total",
+          "laconic": "bakeries have 7 electricity meters in total",
+          "basis": "a visit to each bakery counted the meters",
+          "basis_laconic": "visit to each bakery counted meters"
+        }
+      ]
+    },
+    {
+      "id": "R23",
+      "subject": "the hotel and transport for a 14-person team retreat",
+      "subject_laconic": "hotel and transport for 14-person team retreat",
+      "claims": [
+        {
+          "id": "A",
+          "status": "verified",
+          "english": "Hotel Marrow holds 14 single rooms for the team until 5 March 2027",
+          "laconic": "Hotel Marrow holds 14 single rooms for team until 2027-03-05",
+          "basis": "the hold letter from Hotel Marrow states the number and the date",
+          "basis_laconic": "hold letter from Hotel Marrow states number and date",
+          "topic": "The rooms for the team at Hotel Marrow",
+          "action": "Assign team members to rooms at Hotel Marrow"
+        },
+        {
+          "id": "B",
+          "status": "assumed",
+          "english": "the Ellery Coaches shuttle takes 40 minutes from the airport to Hotel Marrow",
+          "laconic": "Ellery Coaches shuttle takes 40 minutes from airport to Hotel Marrow",
+          "basis": "the route is 45 km long and mostly motorway",
+          "basis_laconic": "route is 45 km long and mostly motorway",
+          "topic": "The travel time of the Ellery Coaches shuttle",
+          "action": "Print the shuttle travel time in the itinerary"
+        },
+        {
+          "id": "C",
+          "status": "unknown",
+          "english": "whether Hotel Marrow can serve a gluten-free dinner",
+          "laconic": "whether Hotel Marrow can serve gluten-free dinner",
+          "basis": "the kitchen manager has not replied to the email of 11 January 2027",
+          "basis_laconic": "kitchen manager has not replied to email of 2027-01-11",
+          "topic": "Gluten-free dinners at Hotel Marrow",
+          "action": "Tell the team members who avoid gluten where to eat dinner"
+        }
+      ],
+      "notes": [
+        {
+          "status": "verified",
+          "english": "the meeting room at Hotel Marrow seats 20 people",
+          "laconic": "meeting room at Hotel Marrow seats 20 people",
+          "basis": "the hotel floor plan shows 20 seats in the room",
+          "basis_laconic": "hotel floor plan shows 20 seats in room"
+        },
+        {
+          "status": "assumed",
+          "english": "the lake ferry runs on Sundays in March",
+          "laconic": "lake ferry runs on Sundays in March",
+          "basis": "the ferry ran on Sundays in March 2026",
+          "basis_laconic": "ferry ran on Sundays in 2026-03"
+        },
+        {
+          "status": "unknown",
+          "english": "what Hotel Marrow charges for parking",
+          "laconic": "what Hotel Marrow charges for parking",
+          "basis": "the hotel website does not list the charge",
+          "basis_laconic": "hotel website does not list charge"
+        }
+      ]
+    },
+    {
+      "id": "R24",
+      "subject": "the site plan for an outdoor music festival",
+      "subject_laconic": "site plan for outdoor music festival",
+      "claims": [
+        {
+          "id": "A",
+          "status": "verified",
+          "english": "the council permit allows 4,500 visitors per day",
+          "laconic": "council permit allows 4,500 visitors per day",
+          "basis": "clause 6 of the signed permit gives the number",
+          "basis_laconic": "clause 6 of signed permit gives number",
+          "topic": "The daily visitor limit in the council permit",
+          "action": "Set the daily ticket limit in the booking system"
+        },
+        {
+          "id": "B",
+          "status": "unknown",
+          "english": "how many portable toilets Fenwick Site Hire can deliver",
+          "laconic": "how many portable toilets Fenwick Site Hire can deliver",
+          "basis": "the Fenwick sales office did not answer 2 calls",
+          "basis_laconic": "Fenwick sales office did not answer 2 calls",
+          "topic": "The portable toilet supply from Fenwick Site Hire",
+          "action": "Enter the number of Fenwick toilets in the site plan"
+        },
+        {
+          "id": "C",
+          "status": "assumed",
+          "english": "the main stage needs a 200 kVA generator",
+          "laconic": "main stage needs 200 kVA generator",
+          "basis": "the 2026 main stage had the same lighting rig and used a 200 kVA generator",
+          "basis_laconic": "2026 main stage had same lighting rig and used 200 kVA generator",
+          "topic": "The generator size for the main stage",
+          "action": "Order the generator for the main stage"
+        }
+      ],
+      "notes": [
+        {
+          "status": "unknown",
+          "english": "who holds the key to the north gate",
+          "laconic": "who holds key to north gate",
+          "basis": "the landowner's key list leaves out the north gate",
+          "basis_laconic": "landowner's key list leaves out north gate"
+        },
+        {
+          "status": "assumed",
+          "english": "the medical tent needs 6 first-aiders per shift",
+          "laconic": "medical tent needs 6 first-aiders per shift",
+          "basis": "a festival of similar size used 6 first-aiders per shift",
+          "basis_laconic": "festival of similar size used 6 first-aiders per shift"
+        },
+        {
+          "status": "verified",
+          "english": "the west car park holds 900 cars",
+          "laconic": "west car park holds 900 cars",
+          "basis": "the survey drawing marks 900 bays",
+          "basis_laconic": "survey drawing marks 900 bays"
+        }
+      ]
+    },
+    {
+      "id": "R25",
+      "subject": "the field setup of a soil moisture study",
+      "subject_laconic": "field setup of soil moisture study",
+      "claims": [
+        {
+          "id": "A",
+          "status": "assumed",
+          "english": "the Quillon Instruments loggers run for 60 days on 1 battery set",
+          "laconic": "Quillon Instruments loggers run for 60 days on 1 battery set",
+          "basis": "the older Quillon model ran for 60 days on 1 battery set",
+          "basis_laconic": "older Quillon model ran for 60 days on 1 battery set",
+          "topic": "The battery life of the Quillon Instruments loggers",
+          "action": "Schedule the battery changes for the Quillon loggers"
+        },
+        {
+          "id": "B",
+          "status": "verified",
+          "english": "plot 7 has clay soil",
+          "laconic": "plot 7 has clay soil",
+          "basis": "the lab report on the plot 7 core sample names the soil type",
+          "basis_laconic": "lab report on plot 7 core sample names soil type",
+          "topic": "The soil type in plot 7",
+          "action": "Enter the plot 7 soil type in the site table"
+        },
+        {
+          "id": "C",
+          "status": "unknown",
+          "english": "how deep the landowner allows the team to dig in plot 3",
+          "laconic": "how deep landowner allows team to dig in plot 3",
+          "basis": "the access agreement does not mention digging depth",
+          "basis_laconic": "access agreement does not mention digging depth",
+          "topic": "The digging depth allowed in plot 3",
+          "action": "Set the depth of the sensor pit in plot 3"
+        }
+      ],
+      "notes": [
+        {
+          "status": "assumed",
+          "english": "the field road floods after heavy rain",
+          "laconic": "field road floods after heavy rain",
+          "basis": "the road crosses a low meadow beside a stream",
+          "basis_laconic": "road crosses low meadow beside stream"
+        },
+        {
+          "status": "verified",
+          "english": "the project has 24 moisture sensors in stock",
+          "laconic": "project has 24 moisture sensors in stock",
+          "basis": "the stock sheet dated 2 February 2027 lists 24 sensors",
+          "basis_laconic": "stock sheet dated 2027-02-02 lists 24 sensors"
+        },
+        {
+          "status": "unknown",
+          "english": "on what date the county will issue the drone permit",
+          "laconic": "on what date county will issue drone permit",
+          "basis": "the county permit office gives no processing time",
+          "basis_laconic": "county permit office gives no processing time"
+        }
+      ]
+    },
+    {
+      "id": "R26",
+      "subject": "the print run of a cookbook",
+      "subject_laconic": "print run of cookbook",
+      "claims": [
+        {
+          "id": "A",
+          "status": "unknown",
+          "english": "what Halvorsen Press charges for a reprint of 3,000 copies",
+          "laconic": "what Halvorsen Press charges for reprint of 3,000 copies",
+          "basis": "the Halvorsen Press quote covers the first print run only",
+          "basis_laconic": "Halvorsen Press quote covers first print run only",
+          "topic": "The Halvorsen Press charge for a reprint",
+          "action": "Enter the reprint cost in the budget"
+        },
+        {
+          "id": "B",
+          "status": "assumed",
+          "english": "the cover photo needs a credit line for the studio Pale Lantern",
+          "laconic": "cover photo needs credit line for studio Pale Lantern",
+          "basis": "other Pale Lantern photos in the catalog carry a credit line",
+          "basis_laconic": "other Pale Lantern photos in catalog carry credit line",
+          "topic": "The credit terms for the cover photo",
+          "action": "Set the cover photo entry on the copyright page"
+        },
+        {
+          "id": "C",
+          "status": "verified",
+          "english": "the book has 288 pages",
+          "laconic": "book has 288 pages",
+          "basis": "the final page proof ends at page 288",
+          "basis_laconic": "final page proof ends at page 288",
+          "topic": "The page count of the book",
+          "action": "Give the printer the page count"
+        }
+      ],
+      "notes": [
+        {
+          "status": "verified",
+          "english": "the index has 412 entries",
+          "laconic": "index has 412 entries",
+          "basis": "a script counted the entries in the index file",
+          "basis_laconic": "script counted entries in index file"
+        },
+        {
+          "status": "unknown",
+          "english": "whether the Danish edition keeps the imperial measures",
+          "laconic": "whether Danish edition keeps imperial measures",
+          "basis": "the contract with the Danish publisher does not mention measures",
+          "basis_laconic": "contract with Danish publisher does not mention measures"
+        },
+        {
+          "status": "assumed",
+          "english": "the warehouse accepts pallets up to 1.5 m high",
+          "laconic": "warehouse accepts pallets up to 1.5 m high",
+          "basis": "the last 3 deliveries came on pallets 1.5 m high",
+          "basis_laconic": "last 3 deliveries came on pallets 1.5 m high"
+        }
+      ]
+    },
+    {
+      "id": "R27",
+      "subject": "the travel of a film crew to the island of Saint Orrin",
+      "subject_laconic": "travel of film crew to island of Saint Orrin",
+      "claims": [
+        {
+          "id": "A",
+          "status": "unknown",
+          "english": "how many camera cases Corvane Air accepts per passenger",
+          "laconic": "how many camera cases Corvane Air accepts per passenger",
+          "basis": "the Corvane Air baggage page returns an error",
+          "basis_laconic": "Corvane Air baggage page returns error",
+          "topic": "The Corvane Air limit on camera cases",
+          "action": "State the camera case limit per passenger in the packing note"
+        },
+        {
+          "id": "B",
+          "status": "verified",
+          "english": "Corvane Air flight CV318 leaves from terminal 2",
+          "laconic": "Corvane Air flight CV318 leaves from terminal 2",
+          "basis": "the airport departure list shows CV318 under terminal 2",
+          "basis_laconic": "airport departure list shows CV318 under terminal 2",
+          "topic": "The departure terminal of flight CV318",
+          "action": "Direct the crew minibus to the terminal for flight CV318"
+        },
+        {
+          "id": "C",
+          "status": "assumed",
+          "english": "the crew needs no work permit for a 5-day shoot on Saint Orrin",
+          "laconic": "crew needs no work permit for 5-day shoot on Saint Orrin",
+          "basis": "a crew with the same passports filmed on Saint Orrin for 5 days in 2025 without a permit",
+          "basis_laconic": "crew with same passports filmed on Saint Orrin for 5 days in 2025 without permit",
+          "topic": "The work permit rules for the shoot on Saint Orrin",
+          "action": "Finalize the work permit section of the travel plan"
+        }
+      ],
+      "notes": [
+        {
+          "status": "unknown",
+          "english": "whether the rental firm Tidewell has a van with a roof rack",
+          "laconic": "whether rental firm Tidewell has van with roof rack",
+          "basis": "the Tidewell booking form does not list van equipment",
+          "basis_laconic": "Tidewell booking form does not list van equipment"
+        },
+        {
+          "status": "verified",
+          "english": "the crew hotel has 9 parking spaces",
+          "laconic": "crew hotel has 9 parking spaces",
+          "basis": "the hotel fact sheet gives the number",
+          "basis_laconic": "hotel fact sheet gives number"
+        },
+        {
+          "status": "assumed",
+          "english": "the equipment insurance covers drone damage",
+          "laconic": "equipment insurance covers drone damage",
+          "basis": "the 2026 policy from the same insurer covered drone damage",
+          "basis_laconic": "2026 policy from same insurer covered drone damage"
+        }
+      ]
+    },
+    {
+      "id": "R28",
+      "subject": "the rooms and speakers of an accounting conference",
+      "subject_laconic": "rooms and speakers of accounting conference",
+      "claims": [
+        {
+          "id": "A",
+          "status": "assumed",
+          "english": "the projector in room 4 has an HDMI input",
+          "laconic": "projector in room 4 has HDMI input",
+          "basis": "the projectors in rooms 2 and 3 have an HDMI input",
+          "basis_laconic": "projectors in rooms 2 and 3 have HDMI input",
+          "topic": "The input type of the room 4 projector",
+          "action": "Tell the room 4 speakers which cable to bring"
+        },
+        {
+          "id": "B",
+          "status": "unknown",
+          "english": "whether the keynote speaker Ilsa Brandvik agrees to a video recording",
+          "laconic": "whether keynote speaker Ilsa Brandvik agrees to video recording",
+          "basis": "the recording box on the speaker form is blank",
+          "basis_laconic": "recording box on speaker form is blank",
+          "topic": "Video recording of the keynote by Ilsa Brandvik",
+          "action": "Finalize the recording plan for the keynote"
+        },
+        {
+          "id": "C",
+          "status": "verified",
+          "english": "the fire limit for the Dunmere Hall ballroom is 320 people",
+          "laconic": "Dunmere Hall ballroom fire limit = 320 people",
+          "basis": "the fire certificate for the ballroom gives the limit",
+          "basis_laconic": "fire certificate for ballroom gives limit",
+          "topic": "The fire limit for the Dunmere Hall ballroom",
+          "action": "Print the fire limit on the ballroom door sign"
+        }
+      ],
+      "notes": [
+        {
+          "status": "assumed",
+          "english": "Dunmere Hall charges extra for chair setup",
+          "laconic": "Dunmere Hall charges extra for chair setup",
+          "basis": "the 2025 contract with Dunmere Hall had a chair setup charge",
+          "basis_laconic": "2025 contract with Dunmere Hall had chair setup charge"
+        },
+        {
+          "status": "unknown",
+          "english": "how many attendees need sign language interpretation",
+          "laconic": "how many attendees need sign language interpretation",
+          "basis": "the registration form did not ask about sign language",
+          "basis_laconic": "registration form did not ask about sign language"
+        },
+        {
+          "status": "verified",
+          "english": "the badge printer prints 30 badges per minute",
+          "laconic": "badge printer prints 30 badges per minute",
+          "basis": "a test run produced 30 badges in 1 minute",
+          "basis_laconic": "test run produced 30 badges in 1 minute"
+        }
+      ]
+    },
+    {
+      "id": "R29",
+      "subject": "an interview study with night-shift bakers",
+      "subject_laconic": "interview study with night-shift bakers",
+      "claims": [
+        {
+          "id": "A",
+          "status": "verified",
+          "english": "the ethics board allows up to 40 interviews",
+          "laconic": "ethics board allows up to 40 interviews",
+          "basis": "the ethics board letter states the number",
+          "basis_laconic": "ethics board letter states number",
+          "topic": "The ethics board limit on interviews",
+          "action": "Set the maximum number of interviews in the recruitment plan"
+        },
+        {
+          "id": "B",
+          "status": "assumed",
+          "english": "the transcription service Verbanote handles Portuguese audio",
+          "laconic": "transcription service Verbanote handles Portuguese audio",
+          "basis": "Verbanote handled Portuguese audio for another study in 2025",
+          "basis_laconic": "Verbanote handled Portuguese audio for another study in 2025",
+          "topic": "Portuguese audio at the transcription service Verbanote",
+          "action": "Choose the transcription service for the Portuguese recordings"
+        },
+        {
+          "id": "C",
+          "status": "unknown",
+          "english": "how long the university keeps interview recordings",
+          "laconic": "how long university keeps interview recordings",
+          "basis": "the data office has not answered the email of 9 April 2027",
+          "basis_laconic": "data office has not answered email of 2027-04-09",
+          "topic": "The storage period for interview recordings at the university",
+          "action": "Write the storage period for recordings in the consent form"
+        }
+      ],
+      "notes": [
+        {
+          "status": "unknown",
+          "english": "what payment the bakers' union recommends for participants",
+          "laconic": "what payment bakers' union recommends for participants",
+          "basis": "the union website has no page on research payments",
+          "basis_laconic": "union website has no page on research payments"
+        },
+        {
+          "status": "verified",
+          "english": "the interview guide has 18 questions",
+          "laconic": "interview guide has 18 questions",
+          "basis": "the last question in the guide file is number 18",
+          "basis_laconic": "last question in guide file is number 18"
+        },
+        {
+          "status": "assumed",
+          "english": "an interview takes 45 minutes",
+          "laconic": "interview takes 45 minutes",
+          "basis": "the 2 pilot interviews took 44 and 46 minutes",
+          "basis_laconic": "2 pilot interviews took 44 and 46 minutes"
+        }
+      ]
+    },
+    {
+      "id": "R30",
+      "subject": "the autumn issue of a history journal",
+      "subject_laconic": "autumn issue of history journal",
+      "claims": [
+        {
+          "id": "A",
+          "status": "verified",
+          "english": "the article by Tobias Renk is 1,200 words over the word limit",
+          "laconic": "article by Tobias Renk is 1,200 words over word limit",
+          "basis": "a word count gave 9,200 words against a limit of 8,000",
+          "basis_laconic": "word count gave 9,200 words against limit of 8,000",
+          "topic": "The length of the article by Tobias Renk",
+          "action": "Tell Tobias Renk how many words to cut"
+        },
+        {
+          "id": "B",
+          "status": "unknown",
+          "english": "which museum owns the map in figure 3",
+          "laconic": "which museum owns map in figure 3",
+          "basis": "the figure 3 caption names no source",
+          "basis_laconic": "figure 3 caption names no source",
+          "topic": "The owner of the map in figure 3",
+          "action": "Send the permission request for the map in figure 3"
+        },
+        {
+          "id": "C",
+          "status": "assumed",
+          "english": "reviewer 2 will return the report by 20 August 2027",
+          "laconic": "reviewer 2 will return report by 2027-08-20",
+          "basis": "the deadline is 20 August 2027 and reviewer 2 met the last 4 deadlines",
+          "basis_laconic": "deadline is 2027-08-20 and reviewer 2 met last 4 deadlines",
+          "topic": "The return date of the report from reviewer 2",
+          "action": "Schedule the editor meeting about the report from reviewer 2"
+        }
+      ],
+      "notes": [
+        {
+          "status": "assumed",
+          "english": "the printer Oakhurst closes for 1 week in August",
+          "laconic": "printer Oakhurst closes for 1 week in August",
+          "basis": "Oakhurst closed for 1 week in August 2025 and in August 2026",
+          "basis_laconic": "Oakhurst closed for 1 week in 2025-08 and in 2026-08"
+        },
+        {
+          "status": "verified",
+          "english": "the issue has 6 book reviews",
+          "laconic": "issue has 6 book reviews",
+          "basis": "the issue folder holds 6 review files",
+          "basis_laconic": "issue folder holds 6 review files"
+        },
+        {
+          "status": "unknown",
+          "english": "whether the online edition of the journal has its own ISSN",
+          "laconic": "whether online edition of journal has its own ISSN",
+          "basis": "the publisher's ISSN list covers print editions only",
+          "basis_laconic": "publisher's ISSN list covers print editions only"
+        }
+      ]
+    },
+    {
+      "id": "R31",
+      "subject": "a school day trip to a science museum",
+      "subject_laconic": "school day trip to science museum",
+      "claims": [
+        {
+          "id": "A",
+          "status": "assumed",
+          "english": "the Pellam Travel coach has 57 seats",
+          "laconic": "Pellam Travel coach has 57 seats",
+          "basis": "the Pellam Travel coach on the 2026 trip had 57 seats",
+          "basis_laconic": "Pellam Travel coach on 2026 trip had 57 seats",
+          "topic": "The seat count of the Pellam Travel coach",
+          "action": "Enter the coach seat count in the trip plan"
+        },
+        {
+          "id": "B",
+          "status": "verified",
+          "english": "the Stellan Science Museum closes on Mondays",
+          "laconic": "Stellan Science Museum closes on Mondays",
+          "basis": "the museum opening hours page lists Monday as closed",
+          "basis_laconic": "museum opening hours page lists Monday as closed",
+          "topic": "Monday opening at the Stellan Science Museum",
+          "action": "Mark Mondays as possible or not possible in the list of trip days"
+        },
+        {
+          "id": "C",
+          "status": "unknown",
+          "english": "how many adults the museum requires for every 10 pupils",
+          "laconic": "how many adults museum requires for every 10 pupils",
+          "basis": "the supervision page is missing from the museum group guide",
+          "basis_laconic": "supervision page is missing from museum group guide",
+          "topic": "The adult-to-pupil ratio the museum requires",
+          "action": "Write the museum adult-to-pupil ratio in the staff request"
+        }
+      ],
+      "notes": [
+        {
+          "status": "verified",
+          "english": "the museum car park has a height limit of 3.2 m",
+          "laconic": "museum car park has height limit of 3.2 m",
+          "basis": "a photo of the car park sign shows 3.2 m",
+          "basis_laconic": "photo of car park sign shows 3.2 m"
+        },
+        {
+          "status": "unknown",
+          "english": "whether the planetarium show has subtitles",
+          "laconic": "whether planetarium show has subtitles",
+          "basis": "the museum help desk passed the question to another team and sent no answer",
+          "basis_laconic": "museum help desk passed question to another team and sent no answer"
+        },
+        {
+          "status": "assumed",
+          "english": "the drive back to school takes 90 minutes",
+          "laconic": "drive back to school takes 90 minutes",
+          "basis": "the same drive took 90 minutes in 2026",
+          "basis_laconic": "same drive took 90 minutes in 2026"
+        }
+      ]
+    },
+    {
+      "id": "R32",
+      "subject": "a company booth at a trade fair",
+      "subject_laconic": "company booth at trade fair",
+      "claims": [
+        {
+          "id": "A",
+          "status": "unknown",
+          "english": "what the organizer Expora charges for a power outlet at the booth",
+          "laconic": "what organizer Expora charges for power outlet at booth",
+          "basis": "the Expora price list shows power outlets without a price",
+          "basis_laconic": "Expora price list shows power outlets without price",
+          "topic": "The Expora charge for a power outlet",
+          "action": "Enter the power outlet cost in the booth budget"
+        },
+        {
+          "id": "B",
+          "status": "assumed",
+          "english": "Lodestar Haulage needs 4 days to deliver the booth panels",
+          "laconic": "Lodestar Haulage needs 4 days to deliver booth panels",
+          "basis": "Lodestar Haulage took 4 days on the same route in 2026",
+          "basis_laconic": "Lodestar Haulage took 4 days on same route in 2026",
+          "topic": "The delivery time of Lodestar Haulage for the booth panels",
+          "action": "Book the pickup date for the booth panels"
+        },
+        {
+          "id": "C",
+          "status": "verified",
+          "english": "booth 214 measures 6 m by 3 m",
+          "laconic": "booth 214 measures 6 m by 3 m",
+          "basis": "the Expora hall plan gives the measurements of booth 214",
+          "basis_laconic": "Expora hall plan gives measurements of booth 214",
+          "topic": "The size of booth 214",
+          "action": "Order the carpet for booth 214"
+        }
+      ],
+      "notes": [
+        {
+          "status": "assumed",
+          "english": "the fair Wi-Fi is too slow for the live demo",
+          "laconic": "fair Wi-Fi is too slow for live demo",
+          "basis": "the demo froze 2 times on the fair Wi-Fi in 2026",
+          "basis_laconic": "demo froze 2 times on fair Wi-Fi in 2026"
+        },
+        {
+          "status": "unknown",
+          "english": "whether another company has rented booth 215",
+          "laconic": "whether another company has rented booth 215",
+          "basis": "the exhibitor list leaves out booth 215",
+          "basis_laconic": "exhibitor list leaves out booth 215"
+        },
+        {
+          "status": "verified",
+          "english": "the demo kit weighs 18 kg",
+          "laconic": "demo kit weighs 18 kg",
+          "basis": "the office scale showed 18 kg",
+          "basis_laconic": "office scale showed 18 kg"
+        }
+      ]
+    },
+    {
+      "id": "R33",
+      "subject": "the observing run of a star study at Mount Corrath Observatory",
+      "subject_laconic": "observing run of star study at Mount Corrath Observatory",
+      "claims": [
+        {
+          "id": "A",
+          "status": "unknown",
+          "english": "how many nights Mount Corrath Observatory has free in April 2027",
+          "laconic": "how many nights Mount Corrath Observatory has free in 2027-04",
+          "basis": "the observatory schedule page needs a login that the team does not have",
+          "basis_laconic": "observatory schedule page needs login that team does not have",
+          "topic": "The free nights at Mount Corrath Observatory in April 2027",
+          "action": "Enter the number of free nights in the observing plan"
+        },
+        {
+          "id": "B",
+          "status": "verified",
+          "english": "the spectrograph covers wavelengths from 380 nm to 920 nm",
+          "laconic": "spectrograph covers wavelengths from 380 nm to 920 nm",
+          "basis": "the instrument manual lists the range",
+          "basis_laconic": "instrument manual lists range",
+          "topic": "The wavelength range of the spectrograph",
+          "action": "Choose the spectral lines to observe with the spectrograph"
+        },
+        {
+          "id": "C",
+          "status": "assumed",
+          "english": "an exposure of the target star needs 20 minutes",
+          "laconic": "exposure of target star needs 20 minutes",
+          "basis": "a star of the same brightness needed 20 minutes in 2025",
+          "basis_laconic": "star of same brightness needed 20 minutes in 2025",
+          "topic": "The exposure time for the target star",
+          "action": "Enter the exposure time in the observing script"
+        }
+      ],
+      "notes": [
+        {
+          "status": "verified",
+          "english": "the project drive has 2 TB of free space",
+          "laconic": "project drive has 2 TB of free space",
+          "basis": "the storage dashboard shows 2 TB free",
+          "basis_laconic": "storage dashboard shows 2 TB free"
+        },
+        {
+          "status": "assumed",
+          "english": "the dome closes when the wind passes 60 km per hour",
+          "laconic": "dome closes when wind passes 60 km per hour",
+          "basis": "another dome of the same model closes at 60 km per hour",
+          "basis_laconic": "another dome of same model closes at 60 km per hour"
+        },
+        {
+          "status": "unknown",
+          "english": "who pays for lodging at the observatory",
+          "laconic": "who pays for lodging at observatory",
+          "basis": "the grant agreement does not mention lodging",
+          "basis_laconic": "grant agreement does not mention lodging"
+        }
+      ]
+    },
+    {
+      "id": "R34",
+      "subject": "the move of supplier payments to Corvane Bank",
+      "subject_laconic": "move of supplier payments to Corvane Bank",
+      "claims": [
+        {
+          "id": "A",
+          "status": "verified",
+          "english": "Corvane Bank charges $0.85 per outgoing supplier payment",
+          "laconic": "Corvane Bank fee = $0.85 per outgoing supplier payment",
+          "basis": "the signed Corvane fee schedule lists it",
+          "basis_laconic": "listed on signed Corvane fee schedule",
+          "topic": "The fee Corvane Bank charges per outgoing supplier payment",
+          "action": "Enter the Corvane payment fee in the treasury budget"
+        },
+        {
+          "id": "B",
+          "status": "assumed",
+          "english": "Corvane Bank accepts payment files in the same layout as Aldmere Bank",
+          "laconic": "Corvane Bank accepts payment files in same layout as Aldmere Bank",
+          "basis": "both banks use the same payment software vendor",
+          "basis_laconic": "both banks use same payment software vendor",
+          "topic": "The payment file layout Corvane Bank accepts",
+          "action": "Reuse the Aldmere file export for Corvane payments"
+        },
+        {
+          "id": "C",
+          "status": "unknown",
+          "english": "what the daily cutoff time is for same-day payments at Corvane Bank",
+          "laconic": "daily cutoff time for same-day payments at Corvane Bank",
+          "basis": "the Corvane help desk has not answered the email",
+          "basis_laconic": "Corvane help desk has not answered email",
+          "topic": "The daily cutoff time for same-day payments at Corvane Bank",
+          "action": "Set the daily deadline for same-day payment runs at Corvane Bank"
+        }
+      ],
+      "notes": [
+        {
+          "status": "assumed",
+          "english": "the Aldmere Bank account will stay open for 60 days after the switch",
+          "laconic": "Aldmere Bank account will stay open for 60 days after switch",
+          "basis": "the last bank switch kept the old account open for 60 days",
+          "basis_laconic": "last bank switch kept old account open for 60 days"
+        },
+        {
+          "status": "verified",
+          "english": "the supplier master file holds 412 active suppliers",
+          "laconic": "supplier master file holds 412 active suppliers",
+          "basis": "the count came from an export of the supplier master file",
+          "basis_laconic": "count came from export of supplier master file"
+        },
+        {
+          "status": "unknown",
+          "english": "who at Corvane Bank will handle failed payments",
+          "laconic": "who at Corvane Bank will handle failed payments",
+          "basis": "the Corvane welcome letter names no contact",
+          "basis_laconic": "Corvane welcome letter names no contact"
+        }
+      ]
+    },
+    {
+      "id": "R35",
+      "subject": "the appointment reminder texts at Linden Row Clinic",
+      "subject_laconic": "appointment reminder texts at Linden Row Clinic",
+      "claims": [
+        {
+          "id": "A",
+          "status": "unknown",
+          "english": "how many Linden Row Clinic patients have opted out of text messages",
+          "laconic": "number of Linden Row Clinic patients opted out of text messages",
+          "basis": "the opt-out report needs an administrator login",
+          "basis_laconic": "opt-out report needs administrator login",
+          "topic": "The number of Linden Row Clinic patients opted out of text messages",
+          "action": "Order 1 paper reminder card for each opted-out patient"
+        },
+        {
+          "id": "B",
+          "status": "verified",
+          "english": "the Pellwick reminder tool sends texts 48 hours before an appointment",
+          "laconic": "Pellwick reminder tool sends texts 48 hours before appointment",
+          "basis": "the timing setting in the Pellwick console shows it",
+          "basis_laconic": "shown in timing setting in Pellwick console",
+          "topic": "How long before an appointment the Pellwick tool sends reminder texts",
+          "action": "Print the reminder text timing in the patient leaflet"
+        },
+        {
+          "id": "C",
+          "status": "assumed",
+          "english": "the Linden Row front desk takes replies to reminder texts",
+          "laconic": "Linden Row front desk takes replies to reminder texts",
+          "basis": "the front desk handles all other patient messages",
+          "basis_laconic": "front desk handles all other patient messages",
+          "topic": "Who takes replies to reminder texts at Linden Row",
+          "action": "Add text replies to the front desk duty list"
+        }
+      ],
+      "notes": [
+        {
+          "status": "verified",
+          "english": "the reminder text is offered in English and Spanish",
+          "laconic": "reminder text is offered in English and Spanish",
+          "basis": "the template folder holds both versions",
+          "basis_laconic": "template folder holds both versions"
+        },
+        {
+          "status": "unknown",
+          "english": "what Pellwick charges for texts to foreign phone numbers",
+          "laconic": "Pellwick price for texts to foreign phone numbers",
+          "basis": "the Pellwick price sheet leaves the foreign number line blank",
+          "basis_laconic": "Pellwick price sheet leaves foreign number line blank"
+        },
+        {
+          "status": "assumed",
+          "english": "missed appointments are highest on Mondays",
+          "laconic": "missed appointments are highest on Mondays",
+          "basis": "the practice manager recalled the pattern from last year",
+          "basis_laconic": "practice manager recalled pattern from last year"
+        }
+      ]
+    },
+    {
+      "id": "R36",
+      "subject": "the start of compost collection in Harrow Vale",
+      "subject_laconic": "start of compost collection in Harrow Vale",
+      "claims": [
+        {
+          "id": "A",
+          "status": "assumed",
+          "english": "each Harrow Vale compost truck can serve 900 homes per day",
+          "laconic": "each Harrow Vale compost truck can serve 900 homes per day",
+          "basis": "the recycling trucks of the same size serve 900 homes per day",
+          "basis_laconic": "recycling trucks of same size serve 900 homes per day",
+          "topic": "The number of homes a Harrow Vale compost truck can serve per day",
+          "action": "Set the number of homes on each daily compost route"
+        },
+        {
+          "id": "B",
+          "status": "unknown",
+          "english": "whether the Dunmore compost site accepts cooked food",
+          "laconic": "whether Dunmore compost site accepts cooked food",
+          "basis": "the Dunmore site manager is on leave until next week",
+          "basis_laconic": "Dunmore site manager is on leave until next week",
+          "topic": "The rule on cooked food at the Dunmore compost site",
+          "action": "Print the cooked food rule on the compost bin lids"
+        },
+        {
+          "id": "C",
+          "status": "verified",
+          "english": "the council approved $64,000 for compost bins",
+          "laconic": "council approved $64,000 for compost bins",
+          "basis": "the signed council minutes record the vote",
+          "basis_laconic": "signed council minutes record vote",
+          "topic": "The amount of money the council approved for compost bins",
+          "action": "Set the spending limit on the compost bin order"
+        }
+      ],
+      "notes": [
+        {
+          "status": "unknown",
+          "english": "how many apartment buildings lack space for a compost bin",
+          "laconic": "number of apartment buildings without space for compost bin",
+          "basis": "the building survey covers only houses",
+          "basis_laconic": "building survey covers only houses"
+        },
+        {
+          "status": "verified",
+          "english": "the Dunmore compost site is 11 miles by road from the Harrow Vale truck depot",
+          "laconic": "Dunmore compost site is 11 miles by road from Harrow Vale truck depot",
+          "basis": "the route planner measured the road distance",
+          "basis_laconic": "route planner measured road distance"
+        },
+        {
+          "status": "assumed",
+          "english": "the recycling crews can drive the compost trucks without extra training",
+          "laconic": "recycling crews can drive compost trucks without extra training",
+          "basis": "both truck types have the same controls",
+          "basis_laconic": "both truck types have same controls"
+        }
+      ]
+    },
+    {
+      "id": "R37",
+      "subject": "the switch to the Marlet gradebook at Thornby School",
+      "subject_laconic": "switch to Marlet gradebook at Thornby School",
+      "claims": [
+        {
+          "id": "A",
+          "status": "verified",
+          "english": "the Marlet gradebook keeps deleted grades for 30 days",
+          "laconic": "Marlet gradebook keeps deleted grades for 30 days",
+          "basis": "the Marlet retention setting shows 30 days",
+          "basis_laconic": "Marlet retention setting shows 30 days",
+          "topic": "How long the Marlet gradebook keeps deleted grades",
+          "action": "Write the recovery period for deleted grades in the teacher handbook"
+        },
+        {
+          "id": "B",
+          "status": "unknown",
+          "english": "how many Thornby School parents have no email address on file",
+          "laconic": "number of Thornby School parents with no email address on file",
+          "basis": "the contact export failed 2 times",
+          "basis_laconic": "contact export failed 2 times",
+          "topic": "The number of Thornby School parents with no email address on file",
+          "action": "Order 1 printed login letter for each parent without an email address"
+        },
+        {
+          "id": "C",
+          "status": "assumed",
+          "english": "the Marlet gradebook rounds final grades to the nearest whole number",
+          "laconic": "Marlet gradebook rounds final grades to nearest whole number",
+          "basis": "the old Quillby gradebook rounds final grades to the nearest whole number",
+          "basis_laconic": "old Quillby gradebook rounds final grades to nearest whole number",
+          "topic": "How the Marlet gradebook rounds final grades",
+          "action": "Publish the Marlet rounding rule to students"
+        }
+      ],
+      "notes": [
+        {
+          "status": "assumed",
+          "english": "teachers will need 2 hours of Marlet training",
+          "laconic": "teachers will need 2 hours of Marlet training",
+          "basis": "the Quillby training took 2 hours",
+          "basis_laconic": "Quillby training took 2 hours"
+        },
+        {
+          "status": "verified",
+          "english": "Thornby School has 1,140 enrolled students",
+          "laconic": "Thornby School has 1,140 enrolled students",
+          "basis": "the enrollment register lists a total of 1,140",
+          "basis_laconic": "enrollment register lists total of 1,140"
+        },
+        {
+          "status": "unknown",
+          "english": "what day the Quillby contract ends",
+          "laconic": "day Quillby contract ends",
+          "basis": "the contract file is missing its last page",
+          "basis_laconic": "contract file is missing last page"
+        }
+      ]
+    },
+    {
+      "id": "R38",
+      "subject": "the year-end asset count at Brackwell Tools",
+      "subject_laconic": "year-end asset count at Brackwell Tools",
+      "claims": [
+        {
+          "id": "A",
+          "status": "unknown",
+          "english": "which site holds forklift FL-208",
+          "laconic": "which site holds forklift FL-208",
+          "basis": "the location field for forklift FL-208 is blank in the asset register",
+          "basis_laconic": "location field for forklift FL-208 is blank in asset register",
+          "topic": "The location of forklift FL-208",
+          "action": "Send a counter to the site of forklift FL-208 to tag it"
+        },
+        {
+          "id": "B",
+          "status": "assumed",
+          "english": "the Ostrey warehouse racks have 6 years of useful life left",
+          "laconic": "Ostrey warehouse racks have 6 years of useful life left",
+          "basis": "the same racks at the Kelmer warehouse were given 6 years",
+          "basis_laconic": "same racks at Kelmer warehouse were given 6 years",
+          "topic": "The remaining useful life of the Ostrey warehouse racks",
+          "action": "Enter the remaining life of the Ostrey racks in the asset register"
+        },
+        {
+          "id": "C",
+          "status": "verified",
+          "english": "the Kelmer warehouse count found 318 assets",
+          "laconic": "Kelmer warehouse count found 318 assets",
+          "basis": "the signed Kelmer count sheets add up to 318",
+          "basis_laconic": "signed Kelmer count sheets add up to 318",
+          "topic": "The number of assets found in the Kelmer warehouse count",
+          "action": "Enter the Kelmer count total in the year-end report"
+        }
+      ],
+      "notes": [
+        {
+          "status": "verified",
+          "english": "the asset register was last updated at 17:00 UTC on 30 November 2026",
+          "laconic": "asset register last updated 2026-11-30T17:00+00:00",
+          "basis": "the register log shows the time of the last entry",
+          "basis_laconic": "register log shows time of last entry"
+        },
+        {
+          "status": "unknown",
+          "english": "who approved the sale of delivery van DV-14",
+          "laconic": "who approved sale of delivery van DV-14",
+          "basis": "the approval line on the sale form is blank",
+          "basis_laconic": "approval line on sale form is blank"
+        },
+        {
+          "status": "assumed",
+          "english": "the auditors will ask for a photo of each forklift",
+          "laconic": "auditors will ask for photo of each forklift",
+          "basis": "the auditors asked for forklift photos last year",
+          "basis_laconic": "auditors asked for forklift photos last year"
+        }
+      ]
+    },
+    {
+      "id": "R39",
+      "subject": "the denied insurance claims at Averley Hospital",
+      "subject_laconic": "denied insurance claims at Averley Hospital",
+      "claims": [
+        {
+          "id": "A",
+          "status": "assumed",
+          "english": "the Fenholt plan denied the Averley claims over missing referral numbers",
+          "laconic": "Fenholt plan denied Averley claims over missing referral numbers",
+          "basis": "the first 5 denial letters gave missing referral numbers as the reason",
+          "basis_laconic": "first 5 denial letters gave missing referral numbers as reason",
+          "topic": "The reason the Fenholt plan denied the Averley claims",
+          "action": "Add referral numbers to all the denied Fenholt claims"
+        },
+        {
+          "id": "B",
+          "status": "verified",
+          "english": "the Fenholt plan allows 90 days to appeal a denied claim",
+          "laconic": "Fenholt plan allows 90 days to appeal denied claim",
+          "basis": "page 14 of the Fenholt provider manual states it",
+          "basis_laconic": "stated on page 14 of Fenholt provider manual",
+          "topic": "The time the Fenholt plan allows to appeal a denied claim",
+          "action": "Enter the Fenholt appeal window in the claims system"
+        },
+        {
+          "id": "C",
+          "status": "unknown",
+          "english": "what the total dollar amount of the denied Fenholt claims is",
+          "laconic": "total dollar amount of denied Fenholt claims",
+          "basis": "the billing export leaves out claim amounts",
+          "basis_laconic": "billing export leaves out claim amounts",
+          "topic": "The total dollar amount of the denied Fenholt claims",
+          "action": "Report the denied Fenholt total to the finance director"
+        }
+      ],
+      "notes": [
+        {
+          "status": "unknown",
+          "english": "which clerk submitted the denied Fenholt claims",
+          "laconic": "which clerk submitted denied Fenholt claims",
+          "basis": "all the clerks share 1 login",
+          "basis_laconic": "all clerks share 1 login"
+        },
+        {
+          "status": "assumed",
+          "english": "the Fenholt plan pays appealed claims within 45 days",
+          "laconic": "Fenholt plan pays appealed claims within 45 days",
+          "basis": "the Corrin plan pays appealed claims within 45 days",
+          "basis_laconic": "Corrin plan pays appealed claims within 45 days"
+        },
+        {
+          "status": "verified",
+          "english": "the Averley claims team has 4 billing clerks",
+          "laconic": "Averley claims team has 4 billing clerks",
+          "basis": "the team roster lists 4 billing clerks",
+          "basis_laconic": "team roster lists 4 billing clerks"
+        }
+      ]
+    },
+    {
+      "id": "R40",
+      "subject": "the opening of a winter warming center in the Stanmoor community hall",
+      "subject_laconic": "opening of winter warming center in Stanmoor community hall",
+      "claims": [
+        {
+          "id": "A",
+          "status": "unknown",
+          "english": "how many cots the fire code allows in the Stanmoor community hall",
+          "laconic": "number of cots fire code allows in Stanmoor community hall",
+          "basis": "the fire marshal has not returned 2 calls",
+          "basis_laconic": "fire marshal has not returned 2 calls",
+          "topic": "The number of cots the fire code allows in the Stanmoor community hall",
+          "action": "Order the full number of cots allowed in the community hall"
+        },
+        {
+          "id": "B",
+          "status": "verified",
+          "english": "the community hall generator runs for 14 hours on a full tank",
+          "laconic": "community hall generator runs for 14 hours on full tank",
+          "basis": "a timed run on a full tank lasted 14 hours",
+          "basis_laconic": "timed run on full tank lasted 14 hours",
+          "topic": "How long the community hall generator runs on a full tank",
+          "action": "Set the refueling schedule for the community hall generator"
+        },
+        {
+          "id": "C",
+          "status": "assumed",
+          "english": "the Route 9 bus stops at the community hall on Sundays",
+          "laconic": "Route 9 bus stops at community hall on Sundays",
+          "basis": "the Route 9 bus stops at the community hall on all other days",
+          "basis_laconic": "Route 9 bus stops at community hall on all other days",
+          "topic": "Sunday service of the Route 9 bus at the community hall",
+          "action": "State on the warming center flyer whether the Route 9 bus stops there on Sundays"
+        }
+      ],
+      "notes": [
+        {
+          "status": "assumed",
+          "english": "the warming center will need 3 volunteers per night",
+          "laconic": "warming center will need 3 volunteers per night",
+          "basis": "the Eastmoor warming center used 3 volunteers per night",
+          "basis_laconic": "Eastmoor warming center used 3 volunteers per night"
+        },
+        {
+          "status": "unknown",
+          "english": "whether the community hall insurance covers overnight guests",
+          "laconic": "whether community hall insurance covers overnight guests",
+          "basis": "the insurer has not replied to the question",
+          "basis_laconic": "insurer has not replied to question"
+        },
+        {
+          "status": "verified",
+          "english": "the community hall has 2 accessible restrooms",
+          "laconic": "community hall has 2 accessible restrooms",
+          "basis": "both restrooms were seen during a site visit",
+          "basis_laconic": "both restrooms were seen during site visit"
+        }
+      ]
+    }
+  ],
+  "practice": [
+    {
+      "id": "P01",
+      "subject": "the evening classes for adults at Wexcombe College",
+      "subject_laconic": "evening classes for adults at Wexcombe College",
+      "claims": [
+        {
+          "id": "A",
+          "status": "assumed",
+          "english": "the Wexcombe pottery class will fill all 16 places",
+          "laconic": "Wexcombe pottery class will fill all 16 places",
+          "basis": "last year's pottery class filled all 16 places",
+          "basis_laconic": "last year's pottery class filled all 16 places",
+          "topic": "The number of places the Wexcombe pottery class will fill",
+          "action": "Order clay for a full pottery class"
+        },
+        {
+          "id": "B",
+          "status": "unknown",
+          "english": "what the Wexcombe language lab costs to rent per evening",
+          "laconic": "Wexcombe language lab rent per evening",
+          "basis": "the facilities office has not sent its price list",
+          "basis_laconic": "facilities office has not sent price list",
+          "topic": "The rent of the Wexcombe language lab per evening",
+          "action": "Enter the language lab rent in the evening class budget"
+        },
+        {
+          "id": "C",
+          "status": "verified",
+          "english": "the evening bookkeeping class meets in room 214",
+          "laconic": "evening bookkeeping class meets in room 214",
+          "basis": "the published room schedule lists room 214",
+          "basis_laconic": "published room schedule lists room 214",
+          "topic": "The room where the evening bookkeeping class meets",
+          "action": "Print the room number on the bookkeeping class welcome sheet"
+        }
+      ],
+      "notes": [
+        {
+          "status": "verified",
+          "english": "Wexcombe College has 9 evening instructors under contract",
+          "laconic": "Wexcombe College has 9 evening instructors under contract",
+          "basis": "the contract folder holds 9 signed contracts",
+          "basis_laconic": "contract folder holds 9 signed contracts"
+        },
+        {
+          "status": "assumed",
+          "english": "most evening students come straight from work",
+          "laconic": "most evening students come straight from work",
+          "basis": "most of last year's evening students listed a day job",
+          "basis_laconic": "most of last year's evening students listed day job"
+        },
+        {
+          "status": "unknown",
+          "english": "who will lock the building after evening classes",
+          "laconic": "who will lock building after evening classes",
+          "basis": "the caretaker schedule is not out yet",
+          "basis_laconic": "caretaker schedule is not out yet"
+        }
+      ]
+    },
+    {
+      "id": "P02",
+      "subject": "the change of payroll system at Tolvane Foods",
+      "subject_laconic": "change of payroll system at Tolvane Foods",
+      "claims": [
+        {
+          "id": "A",
+          "status": "verified",
+          "english": "the Sefton payroll system allows up to 5 approvers per pay run",
+          "laconic": "Sefton payroll system allows up to 5 approvers per pay run",
+          "basis": "the approver settings page shows the limit",
+          "basis_laconic": "approver settings page shows limit",
+          "topic": "The number of approvers the Sefton payroll system allows per pay run",
+          "action": "Write the approver limit in the payroll procedure"
+        },
+        {
+          "id": "B",
+          "status": "unknown",
+          "english": "how the Sefton payroll system handles unpaid leave",
+          "laconic": "how Sefton payroll system handles unpaid leave",
+          "basis": "the leave module is turned off in the trial account",
+          "basis_laconic": "leave module is turned off in trial account",
+          "topic": "The handling of unpaid leave in the Sefton payroll system",
+          "action": "Write the unpaid leave steps for the payroll clerks"
+        },
+        {
+          "id": "C",
+          "status": "assumed",
+          "english": "the Sefton payroll system exports tax reports as CSV files",
+          "laconic": "Sefton payroll system exports tax reports as CSV files",
+          "basis": "the older Sefton version exported tax reports as CSV files",
+          "basis_laconic": "older Sefton version exported tax reports as CSV files",
+          "topic": "The file format of tax reports from the Sefton payroll system",
+          "action": "Build the import tool for Sefton tax reports"
+        }
+      ],
+      "notes": [
+        {
+          "status": "unknown",
+          "english": "how many Tolvane employees still get paper checks",
+          "laconic": "number of Tolvane employees who still get paper checks",
+          "basis": "the bank list and the payroll list disagree",
+          "basis_laconic": "bank list and payroll list disagree"
+        },
+        {
+          "status": "assumed",
+          "english": "the system change will add 1 day of work to the first pay run",
+          "laconic": "system change will add 1 day of work to first pay run",
+          "basis": "the last system change added 1 day of work to the first pay run",
+          "basis_laconic": "last system change added 1 day of work to first pay run"
+        },
+        {
+          "status": "verified",
+          "english": "Tolvane Foods pays its staff every 2 weeks",
+          "laconic": "Tolvane Foods pays staff every 2 weeks",
+          "basis": "the last 6 pay runs are 14 days apart",
+          "basis_laconic": "last 6 pay runs are 14 days apart"
+        }
+      ]
+    }
+  ]
+}

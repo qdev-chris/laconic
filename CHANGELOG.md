@@ -122,6 +122,11 @@ Second E2 calibration:
 - E2 task set: 54 tasks changed after a model pre-review that saw only the English texts. Most changes fix a check that failed a correct wording or passed a wrong answer. 13 change the question or the stubs. The set still has 155 tasks and awaits a person's review.
 - The 54 changed tasks were run on the English texts only (Actions run 50943143622, $0.67). 106 of 108 trials passed. Both failures are S1-p03 and are described in `2026-12-22-e2-second-calibration.md`.
 
+Relay experiment, plan and harness:
+
+- `evals/relay/` and `tools/eval-relay.js` hold the first of the 3 experiments on the brain-inspired AI page: whether a guess stays marked as a guess after 3 relays, in 4 formats. A model wrote the 42 source reports and no person has read them, so the full run refuses to start. No model call has been made.
+- The size went from about 1,300 calls to 4,000 for each model, because a simulation (`evals/relay/power.js`) showed that 1 run per report would usually end unclear.
+
 Project site, and an audit of the docs:
 
 - `site/` holds a website with 4 pages: an overview with the linter in the browser, a proposal for brain-inspired AI marked as untested, a list of starter tasks read from GOOD_FIRST_ISSUES.md, and a page for reviewing the E2 tasks that shows only the English. `npm run site` builds it into `_site/`, and `.github/workflows/pages.yml` puts it on GitHub Pages. The token counts, the latest E1 score, the playground examples and the task lists are read from the repo's files at build time. Other numbers in the text, such as the 5 E1 runs, are typed by hand and must be updated by hand.

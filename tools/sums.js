@@ -4,7 +4,7 @@
 // so `cd fixtures && sha256sum -c SHA256SUMS` reads the same file. This tool is
 // stricter: it also fails on a fixture file that is not listed, on a duplicate
 // entry, and on a malformed line. It covers the files directly in fixtures/,
-// not subdirectories or dotfiles, plus the E2 files in EXTRA. Those are named
+// not subdirectories or dotfiles, plus the E2 and relay files in EXTRA. Those are named
 // relative to fixtures/ (../evals/e2/tasks.json), so sha256sum -c finds them too.
 // The E2 runner reads the line of tasks.json to check that the reviewed task set
 // is the one that runs (evals/e2/PLAN.md, owner decision 4).
@@ -20,7 +20,7 @@ const SUMS = path.join(DIR, 'SHA256SUMS');
 
 // Files outside fixtures/ that the checksums cover, relative to fixtures/. A file here that does not
 // exist is skipped by --write and reported by --check only when SHA256SUMS lists it.
-const EXTRA = ['../evals/e2/PLAN.md', '../evals/e2/author-prompt.md', '../evals/e2/profiles.json', '../evals/e2/tasks.json'];
+const EXTRA = ['../evals/e2/PLAN.md', '../evals/e2/author-prompt.md', '../evals/e2/profiles.json', '../evals/e2/tasks.json', '../evals/relay/PLAN.md', '../evals/relay/authoring.md', '../evals/relay/reports.json'];
 
 const hash = (file, dir = DIR) => crypto.createHash('sha256').update(fs.readFileSync(path.join(dir, file))).digest('hex');
 // Every file the checksums cover: the files directly in fixtures/, then the EXTRA files that exist.
@@ -65,7 +65,7 @@ function problemsOf(text, dir = DIR, extra = EXTRA) {
     else if (listed.get(f) !== hash(f, dir)) problems.push(`${f}: checksum differs`);
   }
   for (const f of listed.keys()) {
-    if (f.includes('/') && !extra.includes(f)) problems.push(`${f}: a file outside fixtures/ that is not one of the E2 files`);
+    if (f.includes('/') && !extra.includes(f)) problems.push(`${f}: a file outside fixtures/ that is not one of the evaluation files`);
     else if (!fs.existsSync(path.join(dir, f))) problems.push(`${f}: listed but missing`);
   }
   return problems;

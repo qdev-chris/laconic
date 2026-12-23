@@ -41,7 +41,7 @@
     "cards/"
   ],
   "scripts": {
-    "test": "node --test --test-reporter=spec tools/lint.test.js tools/tools.test.js tools/eval-e1.test.js tools/cli.test.js tools/e2/e2.test.js tools/eval-e2.test.js tools/count-claude.test.js tools/site.test.js",
+    "test": "node --test --test-reporter=spec tools/lint.test.js tools/tools.test.js tools/eval-e1.test.js tools/cli.test.js tools/e2/e2.test.js tools/eval-e2.test.js tools/count-claude.test.js tools/site.test.js tools/eval-relay.test.js",
     "lint": "node tools/lint.js",
     "site": "node tools/site.js",
     "lint:fixtures": "node tools/lint.js --pairs fixtures/pairs.json --field laconic --strict && node tools/lint.js --pairs fixtures/variants.json --field laconic --strict",
@@ -52,6 +52,7 @@
     "sums:write": "node tools/sums.js --write",
     "eval:e1": "node tools/eval-e1.js",
     "eval:e2": "node tools/eval-e2.js",
+    "eval:relay": "node tools/eval-relay.js",
     "counts:claude": "node tools/count-claude.js",
     "verify": "npm run sums:check && npm test && npm run counts:check && npm run lint:fixtures"
   },

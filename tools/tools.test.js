@@ -100,11 +100,11 @@ test('sums: the E2 files are covered by paths relative to fixtures/', () => {
     assert.deepEqual(problemsOf(text, dir), ['../evals/e2/tasks.json: checksum differs']);
     fs.writeFileSync(path.join(root, 'evals', 'e2', 'PLAN.md'), '# plan');
     assert.ok(problemsOf(text, dir).includes('../evals/e2/PLAN.md: not listed in SHA256SUMS'));
-    assert.deepEqual(problemsOf(`${SUM}  ../secret.txt\n`, dir).filter((p) => p.startsWith('../secret')), ['../secret.txt: a file outside fixtures/ that is not one of the E2 files']);
+    assert.deepEqual(problemsOf(`${SUM}  ../secret.txt\n`, dir).filter((p) => p.startsWith('../secret')), ['../secret.txt: a file outside fixtures/ that is not one of the evaluation files']);
     fs.rmSync(path.join(root, 'evals', 'e2', 'PLAN.md'));
     fs.rmSync(path.join(root, 'evals', 'e2', 'tasks.json'));
     assert.deepEqual(problemsOf(text, dir), ['../evals/e2/tasks.json: listed but missing']);
-    assert.ok(EXTRA.includes('../evals/e2/tasks.json') && EXTRA.includes('../evals/e2/PLAN.md'));
+    assert.ok(EXTRA.includes('../evals/e2/tasks.json') && EXTRA.includes('../evals/e2/PLAN.md') && EXTRA.includes('../evals/relay/reports.json'));
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
