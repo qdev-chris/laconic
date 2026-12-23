@@ -292,6 +292,20 @@ A person reviews every task and its checks before any paired run (owner decision
 
 `npm test` replays every pass and fail trace through the real checks, so a broken edit shows up at once. When the whole set is done, set `meta.review` to `{"reviewer": "<name or handle>", "date": "YYYY-MM-DD"}` and `meta.status` to `frozen`, run `npm run sums:write`, and open a pull request. A slice of tasks, such as 1 fixture, is a good first contribution ([GOOD_FIRST_ISSUES.md](../GOOD_FIRST_ISSUES.md)). The set counts as reviewed only when every slice is done.
 
+## The relay experiment
+
+This is not one of the 4 tests of the spec. It asks whether a guess stays marked as a guess when agents pass it on, in plain English, tagged English, Laconic and JSON. [evals/relay/PLAN.md](relay/PLAN.md) fixes how it is run and read. No model call has been made, and no person has read the 42 reports it starts from.
+
+To review the reports, read `evals/relay/reports.json` against the 10 rules in [evals/relay/authoring.md](relay/authoring.md). Fix what is wrong, set `meta.review` to `{"reviewer": "<name or handle>", "date": "YYYY-MM-DD"}`, run `npm run sums:write` and open a pull request. A reviewer should not have written the reports.
+
+```
+node tools/eval-relay.js --stage smoke --models claude-haiku-5-5 --dry-run
+node tools/eval-relay.js --stage smoke --models claude-haiku-5-5
+node tools/eval-relay.js --stage full --models claude-haiku-5-5 --max-usd 10
+```
+
+The first command prints the plan and its cost and spends nothing. The second runs the 2 practice reports. The third is refused until the reports have been reviewed. The `eval-relay` GitHub Actions workflow runs the same commands and saves the results to the `relay-results` branch. A run that stops part way can be finished with `--resume <file>`, or with the workflow's `resume_run` input.
+
 ## Why E3 exists
 
 A 2026 preprint, [CAVEWOMAN](https://arxiv.org/abs/2606.24083), tested 8 models on 5 datasets. Compressing what models wrote cut cost, but compressing what they read raised net cost, because models wrote longer answers to compensate and accuracy fell. That study compressed question text mechanically. Laconic is written under a lossless rule and aims at light compression, which may avoid the effect. Only E2 and E3 can show whether it does.
