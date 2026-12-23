@@ -1,5 +1,5 @@
 {
-  "pairs_checksum": "88b53b924bad74af7bc9695bdd9b966ef1a6966ac723fc30b0a998fc2ca29afc",
+  "pairs_checksum": "348fe94495468b439b1e251826cc030a1e9c60db6fedca71a2e9f3d1e07a17e4",
   "method": "input_tokens of a one-message request holding the text, less that of a one-message request holding \".\", plus 1",
   "models": [
     "claude-haiku-5-5",
@@ -79,11 +79,11 @@
     "M3": {
       "claude-haiku-5-5": {
         "english": 103,
-        "laconic": 59
+        "laconic": 61
       },
       "claude-sonnet-5-5": {
         "english": 103,
-        "laconic": 59
+        "laconic": 61
       }
     },
     "M4": {

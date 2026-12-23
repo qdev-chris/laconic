@@ -1,0 +1,45 @@
+name: pages
+
+# Builds the site from site/ and deploys it to GitHub Pages.
+# In the repo's settings, Pages must have "GitHub Actions" as its source.
+
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', 'tools/site.js', 'tools/site-review.js', 'evals/e2/**', 'tools/lint.js', 'fixtures/**', 'evals/results/**', 'GOOD_FIRST_ISSUES.md', 'package.json', 'package-lock.json', '.github/workflows/pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 'lts/*'
+          cache: npm
+      - run: npm ci
+      - run: node --test tools/site.test.js
+      - run: npm run site
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

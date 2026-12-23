@@ -1,0 +1,17 @@
+name: Research question or experiment
+description: Question the idea behind Laconic, point to a paper, or propose an experiment.
+title: "Research: "
+labels: ["question"]
+body:
+  - type: textarea
+    id: point
+    attributes:
+      label: Your question, objection, or experiment
+      description: For an experiment, say what would count as a failure.
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources
+      description: Links to papers, code, or data. Say which ones you have read in full.

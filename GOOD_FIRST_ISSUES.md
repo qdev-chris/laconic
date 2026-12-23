@@ -1,6 +1,12 @@
 # Good first issues
 
-Each task below comes from a gap that the repo already names, and each one cites the file and line that names it. Line numbers are as of the commit that added this file. If a line has moved, search for the quoted words.
+Have a few hours? Pick one:
+
+- **No code:** review the 13 E2 tasks of fixture T1 (task 10). Laconic cannot be compared with English until a person has reviewed all 155 tasks. The [review page](https://qdev-chris.github.io/laconic/review.html) shows only the English, and you can send your answers in an issue.
+- **Code:** teach the linter to flag dates such as `12/22/2026` (task 1).
+- **You run agents:** offer 1 message with private details removed (task 7). You can leave the Laconic side blank.
+
+Each task below comes from a gap that the repo already names, and each one cites the file and line that names it. Line numbers were last checked on 2026-12-22. If a line has moved, search for the quoted words.
 
 Before you start, read [CONTRIBUTING.md](CONTRIBUTING.md). Run `npm ci` once, and run `npm run verify` before you open a pull request. Open an issue for the task first, so 2 people do not take the same one.
 
@@ -27,7 +33,7 @@ Sizes: **small** is a few hours for someone new to the repo, **medium** is a day
 ## 3. Check symbols outside the allowlist beyond the ones L02 names
 
 - **Named in:** [SPEC.md, line 181](SPEC.md?plain=1#L181): "It does not flag symbols outside the allowlist other than those L02 names". The allowlist is in [SPEC.md section 3.5, lines 88 to 99](SPEC.md?plain=1#L88).
-- **Why it matters:** section 3.5 allows 6 symbols and rules out every other shorthand. L02 checks only `w/`, `w/o`, `b/c`, and a standalone `&`, `+`, or `@`. Shorthand such as `=>`, `<-`, `w.r.t.`, `b4`, or `|` used as "or" passes today.
+- **Why it matters:** section 3.5 allows 7 symbols and rules out every other shorthand. L02 checks only `w/`, `w/o`, `b/c`, and a standalone `&`, `+`, or `@`. Shorthand such as `=>`, `<-`, `w.r.t.`, `b4`, or `|` used as "or" passes today.
 - **Files to touch:** `tools/lint.js`, `tools/lint.test.js`, `SPEC.md` section 6, `README.md`, and `CHANGELOG.md`.
 - **Watch for:** start with a short list of common shorthand and keep it an error only where a script can be sure. Markdown tables, code, and paths must not trigger it. Open the issue with your list so the spec owner can agree to it first.
 - **How to test:** cases in `tools/lint.test.js` for each new symbol, flagged and in verbatim spans, then `npm run verify`.
@@ -36,7 +42,7 @@ Sizes: **small** is a few hours for someone new to the repo, **medium** is a day
 ## 4. Add a Claude token count to the token counter
 
 - **Named in:** [docs/background.md, line 60](docs/background.md?plain=1#L60): "The `count` command does not use a current Claude tokenizer", closed by "The Claude API token-counting endpoint, per model". Also in the header of [tools/count.js, lines 15 and 16](tools/count.js?plain=1#L15) and the [README limitations](README.md#limitations).
-- **Why it matters:** the 31.6% figure comes from an OpenAI tokenizer. On Claude Haiku 5.5 and Sonnet 5.5 the fixtures save 26.7%, and the `count` command cannot show that figure.
+- **Why it matters:** the 31.6% figure comes from an OpenAI tokenizer. On Claude Haiku 5.5 and Sonnet 5.5 the fixtures save 26.5%, and the `count` command cannot show that figure.
 - **Files to touch:** `tools/count.js` (an opt-in flag, such as `--claude <model>`, that calls the endpoint for each fixture and prints a column), `tools/tools.test.js`, and the token counter section of `README.md`.
 - **Watch for:** `npm run verify` and CI must keep working offline with no API key, so the new column stays out of `fixtures/counts.json` and out of `--check`, or goes in a separate file. Load `@anthropic-ai/sdk` only when the flag is given, as `tools/eval-e1.js` does, because `count.js` ships in the npm package and the SDK is a devDependency. Test against a stand-in client, as `tools/eval-e1.test.js` does. Tests must not call the API.
 - **How to test:** unit tests with a stand-in client, then 1 run by hand with your own key, with its output pasted in the pull request.
@@ -56,10 +62,10 @@ Sizes: **small** is a few hours for someone new to the repo, **medium** is a day
 
 - **Named in:** [evals/README.md, line 209](evals/README.md?plain=1#L209): "A result is provisional until a person has filled in the Human column of all 3 tables." [docs/background.md, line 59](docs/background.md?plain=1#L59) lists it as a known gap, and the [second read, line 5](evals/results/2026-12-21-020436Z-e1-second-read.md?plain=1#L5) says the Human column is still blank.
 - **Why it matters:** every E1 result in this repo is provisional until a person checks the judge. The protocol asks a person to check 20% of the judgments, chosen by the harness.
-- **Files to touch:** the run reports in `evals/results/`. Start with `2026-12-21-031153Z-e1-*.md`, the latest full run whose JSON file is in the repo. Fill in the Human column of every table that has one. In that report these are the Possible additions, Atoms to check, and Human check tables. The later run `2026-12-21-112027Z-e1-*.md` has no JSON file in the repo yet, so leave it until its JSON file is added. The [second read, lines 29 to 37](evals/results/2026-12-21-020436Z-e1-second-read.md?plain=1#L29) lists open questions about the expansions of the `2026-12-21-020436Z` run. Check them when you do the human check of that run.
+- **Files to touch:** the run reports in `evals/results/`. Start with `2026-12-21-135636Z-e1-*.md`, the latest full run, whose JSON file is in the repo. Fill in the Human column of the Human check table, the only table in that report that has one. It has 336 rows, so you can take 1 model or 1 fixture and say which in the issue. The run used the M3 line that was replaced on 2026-12-22. The run `2026-12-21-112027Z-e1-*.md` has no JSON file in the repo, so leave it. The [second read, lines 29 to 37](evals/results/2026-12-21-020436Z-e1-second-read.md?plain=1#L29) lists open questions about the expansions of the `2026-12-21-020436Z` run. Check them when you do the human check of that run.
 - **Watch for:** you need no API key, only the report, its JSON file, and `fixtures/pairs.json`. Write what you found in each row, and do not change the judge's verdicts. Say in the pull request that you did not write the fixtures.
 - **How to test:** a reviewer reads a sample of your rows against the JSON file. `npm run verify` must pass.
-- **Size:** medium.
+- **Size:** medium. No code is needed, and the task needs careful reading.
 
 ## 7. Contribute a fixture from real agent traffic
 
@@ -91,8 +97,8 @@ Sizes: **small** is a few hours for someone new to the repo, **medium** is a day
 ## 10. Review a slice of the E2 task set
 
 - **Named in:** [evals/e2/PLAN.md, line 5](evals/e2/PLAN.md?plain=1#L5): "The task set in `tasks.json` is a draft. It was drafted by a model that saw only the English texts, and no person has reviewed it yet."
-- **Why it matters:** the runner refuses the E2 paired pilot and the full run until a person has reviewed every task (owner decision 4 in `evals/e2/PLAN.md`). A task whose checks do not follow from the English text would make one arm look worse for the wrong reason.
-- **Files to touch:** `evals/e2/tasks.json`. Take 1 fixture, such as M2 (12 tasks) or T1 (13 tasks), and say which in the issue. Follow the steps in [evals/README.md, Reviewing the task set](evals/README.md#reviewing-the-task-set). Record each change and each task you checked in `meta.review_notes`.
+- **Why it matters:** Laconic cannot be compared with English until a person has reviewed every task. The runner refuses the E2 paired pilot and the full run before that (owner decision 4 in `evals/e2/PLAN.md`). A task whose checks do not follow from the English text would make one arm look worse for the wrong reason.
+- **Files to touch:** none, if you use the [review page](https://qdev-chris.github.io/laconic/review.html). It shows only the English, and its form sends your answers as an issue. Take 1 fixture, such as T1 (13 tasks), and say which in the issue. To edit `evals/e2/tasks.json` yourself, follow the steps in [evals/README.md, Reviewing the task set](evals/README.md#reviewing-the-task-set). Record each change and each task you checked in `meta.review_notes`.
 - **Watch for:** read the English side of `fixtures/pairs.json` and the atoms in `fixtures/atoms.json`, and do not read the Laconic side while you review. Change a task only when its expected behaviour does not follow from the English, its checks grade something else, or its fail trace fails for another reason. Leave `meta.review` null. It is set once, when every slice is done. Run `npm run sums:write` after you edit the file.
 - **How to test:** `npm test` replays every pass trace and fail trace through the real checks. `node tools/eval-e2.js --stage smoke --models claude-haiku-5-5 --dry-run` validates the whole task set and calls no API.
 - **Size:** small for 1 fixture. No code is needed, and the task needs careful reading.
@@ -101,5 +107,5 @@ Sizes: **small** is a few hours for someone new to the repo, **medium** is a day
 
 These are named in the repo and are larger than a starter task:
 
-- E4 has no harness here. E2 and E3 have a harness that has not been run, and its first paid runs wait on the task review above and on the owner's go-ahead ([evals/e2/PLAN.md](evals/e2/PLAN.md), section 10).
+- E4 has no harness here. The E2 and E3 harness has run on the English texts only, to calibrate its tasks. Its first paired run waits on the task review above and on the owner's go-ahead ([evals/e2/PLAN.md](evals/e2/PLAN.md), section 10).
 - E1 has not been run on a model outside the Claude family. The harness can run models on Amazon Bedrock, and that path has been tested only with stand-in clients ([CHANGELOG.md, line 71](CHANGELOG.md?plain=1#L71)).

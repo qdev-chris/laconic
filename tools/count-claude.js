@@ -14,7 +14,7 @@
 // input_tokens of a request whose only message is a single full stop, plus 1 for the full stop. This
 // removes the tokens the request adds around a message.
 //
-// The repository does not hold fixtures/counts-claude.json. The eval-e2 workflow creates it on every
+// The repository holds fixtures/counts-claude.json. The eval-e2 workflow writes it again on every
 // run and uploads it with the results. A copy saved in fixtures/ must be added to fixtures/SHA256SUMS
 // with npm run sums:write, or npm run verify fails.
 //

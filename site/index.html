@@ -1,0 +1,65 @@
+{{head|Laconic: English for AI agents, with the glue words removed|An open spec for writing prompts and agent messages in fewer tokens, with a linter, a live playground and an open test plan. {{o200k}}% fewer tokens on 10 test pairs.|}}
+{{nav|index}}
+<main id="main">
+<header class="band red hero">
+{{shield}}
+<div class="in">
+<div><h1>English for AI agents, with the glue words removed</h1>
+<p>Laconic is an open spec for prompts and agent messages. Its rules drop articles, greetings and filler, and require every fact, number, condition and reason to stay. What is left is still plain English.</p>
+<div class="acts"><a class="btn a" href="#try">Try it on your text</a><a class="btn b" href="contribute.html">Help test it</a></div></div>
+<div class="msg">
+<div class="en"><h2><span>A status update in English</span><b>{{M3.en}} tokens</b></h2>
+<del>Just a quick update on where things stand. I have completed</del> <strong>3 of</strong> <del>the</del> <strong>5 steps</strong>. <del>The</del> <strong>data</strong> <del>has been</del> <strong>downloaded</strong> <del>and</del> <strong>cleaned</strong>, <del>and the</del> <strong>first model</strong> <del>has been</del> <strong>trained</strong>. <strong>I</strong> <del>am currently</del> <strong>running</strong> <del>the</del> <strong>evaluation</strong>, <del>which I expect will take</del> <strong>about 20</strong> <del>more</del> <strong>minutes</strong>. <del>The</del> <strong>final step, writing</strong> <del>the</del> <strong>report</strong>, <del>has</del> <strong>not</strong> <del>been</del> <strong>started</strong> <del>yet</del>. <del>There are</del> <strong>no blockers</strong> <del>at the moment</del>.</div>
+<div class="la"><h2><span>The same update in Laconic</span><b>{{M3.la}} tokens</b></h2><pre>{{M3.text}}</pre></div>
+</div></div></header>
+
+<section class="band" id="evidence"><div class="in">
+<h2>What has been tested, and what has not</h2>
+<p>Laconic is a draft. The token savings are measured. Whether agents work as well on it is still an open question, and answering it is the main job right now.</p>
+<ul class="state">
+<li><b>Does it save tokens?</b><span>Measured</span><div>{{o200k}}% fewer on OpenAI's o200k_base and {{claude}}% fewer on Claude Haiku 5.5 and Sonnet 5.5, across 10 pairs. The spec's author wrote the pairs, so your text may save less.</div></li>
+<li><b>Does the meaning survive?</b><span>Provisional</span><div>In the latest of 5 full runs, 3 Claude models that had never seen the spec each gave back {{e1}} facts ({{e1atoms}} facts, 5 tries each), and lost or changed no “not”, number, name or condition. The proposed pass mark is none of those lost and at least 98% of facts kept. Some models missed it in earlier runs, and none passed a stricter reading in which a changed “must” or “should” also counts as a failure. One line of the test set has changed since. One of the 3 models judged the results, its own included, and no person has checked them yet. <a href="{{blob}}/evals/results/2026-12-21-e1-fixed-fixtures.md">Read the run</a></div></li>
+<li><b>Do agents work as well with it?</b><span class="no">Not tested yet</span><div>A set of 155 agent tasks is built and has run on the English texts only. People have to <a href="review.html">review the tasks</a> before Laconic and English are compared. <a href="{{blob}}/evals/e2/PLAN.md">Read the plan</a></div></li>
+<li><b>Does the total bill go down?</b><span class="no">Not tested yet</span><div>The <a href="https://arxiv.org/abs/2606.24083">CAVEWOMAN preprint</a> reports that compressing what models read raised net cost by about 15% on average and hurt accuracy. We have read only its abstract. Our cost test runs together with the task test.</div></li>
+<li><b>Do replies to people stay in full English?</b><span class="no">Not built</span><div>The spec asks for it. The test still needs someone to build it.</div></li>
+</ul></div></section>
+
+<section class="band panel"><div class="in two">
+<div><div class="big">{{o200k}}%</div><h2>fewer tokens across the 10 test pairs</h2>
+<p>From {{total.en}} tokens to {{total.la}} on o200k_base, an OpenAI tokenizer. The example at the top saves more than most. The grey bar is the English and the red bar is the Laconic.</p>
+<p class="note">Messages between agents should return the most, because each one is billed as output for the sender and as input for the reader. That is a prediction from prices, and it has not been measured.</p></div>
+<div class="bars">{{bars}}</div></div></section>
+
+<section class="band" id="try"><div class="in">
+<h2>Try it on your own text</h2>
+<p>Put your English on the left and rewrite it on the right. The linter checks the right side as you type. Everything runs in your browser, and no text is sent anywhere.</p>
+<div class="wide"><label for="pair">Start from an example</label><select id="pair">{{options}}</select></div>
+<div class="play">
+<div><label for="en">English</label><textarea id="en" spellcheck="false"></textarea><div class="count" id="en-n"></div></div>
+<div><label for="la">Laconic</label><textarea id="la" spellcheck="false"></textarea><div class="count" id="la-n"></div></div></div>
+<div class="acts"><button id="go" type="button">Count tokens</button><span class="count" id="out" role="status"></span></div>
+<p class="wide" id="lint-h" role="status"></p><ul class="finds" id="finds"></ul>
+<p class="note">A clean result means no rule that a script can check is broken. It does not show that every fact survived, so compare the two sides yourself. The count uses o200k_base, and other models count differently.</p>
+<noscript><style>#try .wide,#try .play,#try .acts,#try .note{display:none}</style><p>The playground needs JavaScript. You can run the same linter with <code>npx github:qdev-chris/laconic lint prompt.txt</code>.</p></noscript>
+<div class="acts"><a class="btn a" id="send" hidden href="https://github.com/qdev-chris/laconic/issues/new?template=fixture.yml">Offer this pair as a test case</a></div>
+<p class="note" id="send-no">Put your own English in the left box, and you can offer the pair to the project as a test case.</p>
+<p class="note" id="send-yes" hidden>This opens a GitHub form with your texts filled in. You can leave the Laconic side blank. If your text is too long for a link, the form opens empty and you paste it in. You decide there whether to submit it. The form is public, so remove names, keys and customer data first.</p>
+</div></section>
+
+<section class="band gold"><div class="in">
+<h2>The rules, in short</h2>
+<div class="cols">
+<div><h3>Drop</h3><ul><li>Articles, such as “the” and “a”</li><li>Greetings, thanks and sign-offs</li><li>Wrappers, such as “I want you to”</li><li>Filler hedges, such as “just” and “it seems”</li></ul></div>
+<div><h3>Keep</h3><ul><li>Every “not”, “only” and “never”</li><li>Every condition, limit and reason</li><li>Numbers with units, names and dates</li><li>Code, paths, error text and quotes, copied exactly</li></ul></div>
+<div><h3>Say what you checked</h3><ul><li><code>verified</code> for what the writer checked</li><li><code>assumed</code> for what the writer guessed</li><li><code>unknown</code> for what the writer could not find</li><li>If a line could be read 2 ways, write the full English sentence</li></ul></div></div>
+<p><a href="{{blob}}/SPEC.md">Read the full spec</a>. To have your agents write Laconic, paste the <a href="{{blob}}/cards/writer-card.md">writer card</a> into their system prompt. Test it on your own tasks before you use it in production.</p>
+</div></section>
+
+<section class="band"><div class="in two">
+<div><h2>A question for brain-inspired AI</h2><p>Several brain-inspired designs split a system into parts that must keep each other informed. When those parts are language models, does a tag such as <code>assumed</code> survive several handoffs, or does a guess turn into a fact? Nobody has tested this with Laconic, so we wrote down 3 experiments that could prove the idea wrong.</p><p><a href="brain-inspired.html">Read the proposal and its experiments</a></p></div>
+<div><h2>Three ways to help</h2><ul><li><b>In a few minutes:</b> offer a real prompt or agent message as a test case, with private details removed.</li><li><b>In an evening:</b> fix a gap in the linter, or start on a review of the agent tasks, which needs no code.</li><li><b>With an API key:</b> run the meaning test on a model we have not tried, and send in the report.</li></ul><p><a href="contribute.html">See the open tasks</a></p></div>
+</div></section>
+</main>
+{{footer}}
+<script src="lint.js"></script><script src="play.js"></script>
+</body></html>

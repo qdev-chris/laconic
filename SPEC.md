@@ -1,12 +1,12 @@
 # Laconic specification
 
-Version 0.1.0 (draft), 2026-12-20
+Version 0.1.0 (draft), last changed 2026-12-22
 
-Laconic is English with the glue words removed, written for AI agents to read. It covers 2 kinds of text: standing instructions (system prompts and tool descriptions) and the messages agents send each other. A model that has never seen this spec reads Laconic without help, so every rule here binds writers, not readers.
+Laconic is English with the glue words removed, written for AI agents to read. It covers 2 kinds of text: standing instructions (system prompts and tool descriptions) and the messages agents send each other. It is designed so that a model that has never seen this spec can read it without help, so every rule here binds the writer. Whether models do read it correctly is what evaluation E1 tests, and its results so far are provisional.
 
 ## Status
 
-The token counts in this repo are measured and reproducible: on 10 test pairs, Laconic cut tokens by 31.6% on o200k_base (1,027 to 702). On Claude Haiku 5.5 and Sonnet 5.5 the cut was 26.7% (1,399 to 1,026), counted before fixture M3 gained 2 words. Agent performance on Laconic has not been evaluated. Do not run a production agent on a Laconic prompt until the evaluation in [evals/README.md](evals/README.md) passes for that agent's model.
+The token counts in this repo are measured and reproducible: on 10 test pairs, Laconic cut tokens by 31.6% on o200k_base (1,027 to 702). On Claude Haiku 5.5 and Sonnet 5.5 the cut was 26.5% (1,399 to 1,028). Agent performance on Laconic has not been evaluated. Do not run a production agent on a Laconic prompt until you have tested it on that agent's model and tasks. Of the 4 tests in [evals/README.md](evals/README.md), only E1 can be run in full today.
 
 ## 1. Scope
 
@@ -182,12 +182,12 @@ The linter checks less than the rules say. It does not flag symbols outside the 
 
 ## 7. Evaluation
 
-Laconic passes for a model when 4 tests pass on it. The pass bars below are proposals and have not been adopted.
+Laconic passes for a model when 4 tests pass on it. The E1 and E4 pass bars are proposals that have not been adopted. The owner fixed the E2 and E3 bars on 2026-12-21, before any paired run ([evals/e2/PLAN.md](evals/e2/PLAN.md), sections 2, 3 and 11).
 
-| ID | Question | Proposed pass bar |
+| ID | Question | Pass bar |
 | --- | --- | --- |
 | E1 | Round trip: did any content get lost? | 0 missing or changed negations, numbers, names, or conditions; at least 98% of all content atoms present |
-| E2 | Task parity: do agents perform the same? | Task success no more than 2 points below English |
+| E2 | Task parity: do agents perform the same? | Lower bound of the 95% confidence interval for the change in task success above -2 points |
 | E3 | Net cost: does the total bill go down? | Lower dollars per completed task; receiver output tokens up no more than 5% |
 | E4 | Register: does the style leak to people? | 50 of 50 sampled human-facing outputs in complete English sentences |
 
