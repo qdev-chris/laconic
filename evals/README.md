@@ -294,7 +294,7 @@ A person reviews every task and its checks before any paired run (owner decision
 
 ## The relay experiment
 
-This is not one of the 4 tests of the spec. It asks whether a guess stays marked as a guess when agents pass it on, in plain English, tagged English, Laconic and JSON. [evals/relay/PLAN.md](relay/PLAN.md) fixes how it is run and read. No full run has been made, and no person has read the 48 reports it starts from.
+This is not one of the 4 tests of the spec. It asks whether a guess stays marked as a guess when agents pass it on, in plain English, tagged English, Laconic and JSON. [evals/relay/PLAN.md](relay/PLAN.md) fixes how it is run and read. The tune stage has run, without Laconic. In 336 chains no tagged guess or gap turned into a fact, and no setting met the rule for the full run, so none has been made. No person has read the 48 reports.
 
 To review the reports, read `evals/relay/reports.json` against the 10 rules in [evals/relay/authoring.md](relay/authoring.md). Fix what is wrong, set `meta.review` to `{"reviewer": "<name or handle>", "date": "YYYY-MM-DD"}`, run `npm run sums:write` and open a pull request. A reviewer should not have written the reports.
 

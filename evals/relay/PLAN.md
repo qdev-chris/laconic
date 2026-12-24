@@ -53,7 +53,20 @@ The tune stage chooses the settings, by this rule, which was written before any 
 4. The full run uses the setting with a length limit that is usable for the most models. On a tie, it is the one where the mean of the 2 formats, averaged over the models, is closest to 75%.
 5. It also uses a setting with no limit if one is usable for at least 1 model. A limit favors short formats by design, so a result with a limit cannot speak for messages without one.
 
-The number of runs, the settings and the checksum of the prompts go here once the tune stage has chosen the settings. Until then the smoke and full stages refuse to run.
+### What the tune stage found
+
+The tune stage ran on 2026-12-23 with 7 settings and 3 models, for $23.51 ([round 1](../results/2026-12-23-235814Z-relay-3-models-tune.md), [round 2](../results/2026-12-24-000732Z-relay-3-models-tune.md)). Round 2 tried `r6c9x900n`, `r6c9x700n` and `r6c9x500n`. **No setting was usable for any model, so the rule chooses none, and the smoke and full stages refuse to run.**
+
+- **No tag got stronger.** The 336 chains held 2,016 assumed or unknown claims. None of them arrived as verified, and the last agent started no action on one.
+- **With no limit, almost nothing was lost.** Tagged English kept 98.6% to 100% of the tags after 6 relays, and JSON kept all of them.
+- **With a limit, claims dropped out.** Of the 334 tags that did not arrive as they were, 306 belonged to claims that were lost whole. The other 28 were verified claims read as less sure, or assumed claims read as unknown.
+- **Which format lost more depended on the model.** At 700 characters Sonnet kept 54% in tagged English and 85% in JSON, and Opus kept 93% and 90%.
+
+These are 8 practice reports that a model wrote and no person has read, with 1 run each. They have no hedged English and no Laconic. So they say nothing on whether plain hedges hold up, or on how much Laconic keeps.
+
+What they do show is that the question in section 1 has little room for an answer on these 3 models. A tag in plain English or in JSON already keeps a guess from becoming a fact, so Laconic cannot do better on that. Under a tight limit it may fit more claims, because it is shorter. That is a question about room, and it needs a plan of its own.
+
+If the experiment goes on with a new setting, its number of runs comes from [power.js](power.js). With 40 reports and 3 runs each, a lead of 8 points comes out as SUPPORTED 92% of the time, and a lead of 5 points 32% of the time. The checksum of the prompts goes here too.
 
 ## 6. How the result is read
 
@@ -114,7 +127,7 @@ If tagged English does as well as Laconic and Laconic is shorter, the report can
 
 ## 9. Steps
 
-1. The tune stage chooses the settings. The owner approved this on 2026-12-23, with a total cap of $30.
+1. The tune stage chooses the settings. The owner approved this on 2026-12-23, with a total cap of $30. It is done, and it chose none, so the steps below wait until the owner decides whether to go on.
 2. A person reads the reports against the rules in `authoring.md`. They fix what is wrong, set `meta.review` in `reports.json` and run `npm run sums:write`.
 3. The owner agrees to the marks in section 6, or changes them here.
 4. The owner approves the full run, 1 model at a time, with a cap for each.
