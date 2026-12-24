@@ -13,12 +13,13 @@ on:
         required: true
         default: claude-haiku-5-5
       stage:
-        description: tune tries settings on the practice reports, without Laconic. smoke runs 2 practice reports once. full runs the 40 reports 3 times and needs a reviewed report set
+        description: tune tries settings and hedges compares plain hedges with tags, both on the practice reports without Laconic. smoke runs 2 practice reports once. full runs the 40 reports 3 times and needs a reviewed report set
         required: true
         type: choice
         default: smoke
         options:
           - tune
+          - hedges
           - smoke
           - full
       settings:
@@ -26,7 +27,7 @@ on:
         required: false
         default: ''
       max_usd:
-        description: Stop before spend passes this many US dollars. At most 5 for smoke, 30 for tune and 150 for full. On a resume it covers the whole result
+        description: Stop before spend passes this many US dollars. At most 5 for smoke, 6 for hedges, 30 for tune and 150 for full. On a resume it covers the whole result
         required: true
         default: '1'
       dry_run:

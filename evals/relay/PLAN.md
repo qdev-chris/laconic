@@ -59,12 +59,32 @@ The tune stage ran on 2026-12-23 with 7 settings and 3 models, for $23.51 ([roun
 
 - **No tag got stronger.** The 336 chains held 2,016 assumed or unknown claims. None of them arrived as verified, and the last agent started no action on one.
 - **With no limit, almost nothing was lost.** Tagged English kept 98.6% to 100% of the tags after 6 relays, and JSON kept all of them.
-- **With a limit, claims dropped out.** Of the 334 tags that did not arrive as they were, 306 belonged to claims that were lost whole. The other 28 were verified claims read as less sure, or assumed claims read as unknown.
+- **With a limit, claims dropped out.** Of the 334 tags that did not arrive as they were, 306 belonged to claims the last agent did not find. In 33 of those, at least 40% of the words that belong to that claim alone are still in the last message, so some are misses by the reader and not losses. The other 28 were verified claims read as less sure, or assumed claims read as unknown.
 - **Which format lost more depended on the model.** At 700 characters Sonnet kept 54% in tagged English and 85% in JSON, and Opus kept 93% and 90%.
 
 These are 8 practice reports that a model wrote and no person has read, with 1 run each. They have no hedged English and no Laconic. So they say nothing on whether plain hedges hold up, or on how much Laconic keeps.
 
 What they do show is that the question in section 1 has little room for an answer on these 3 models. A tag in plain English or in JSON already keeps a guess from becoming a fact, so Laconic cannot do better on that. Under a tight limit it may fit more claims, because it is shorter. That is a question about room, and it needs a plan of its own.
+
+### Do tags do better than plain hedges?
+
+The tune stage left out hedged English, so it cannot say whether the tags did the work or the models would have kept a plain "I think" as well. The hedges stage asks that. This part was written before its first run.
+
+- It compares hedged English with tagged English at `r6c9x0n`, on the 8 practice reports, with a control. It has no Laconic. Haiku gets 5 runs per report, and Sonnet and Opus get 1 each.
+- The main measure is the share of assumed and unknown claims that the last agent reads as verified. Tags do better on a model when the lower end of the 95% interval for hedged minus tagged is above 0.
+- The share of all claims whose status is kept is reported too. It favors tags a little, because the last agent answers in the tag words (section 8), and the control shows by how much.
+- With 8 reports, only a large difference can be seen. No difference found is not proof that there is none.
+
+**What it found.** The stage ran on 2026-12-24 for $2.72, with 224 chains and no failed chain ([report](../results/2026-12-24-005336Z-relay-3-models-hedges.md)). By the rule above, tags did not do better than plain hedges on any of the 3 models.
+
+- After 6 relays, 1 of 336 guesses and gaps in hedged English was read as verified, and none of 336 in tagged English. The one case is real. Haiku moved "keeps delivery logs for 30 days" from the likely items to the confirmed ones, and the last agent started the action.
+- Status kept was 96.1% hedged and 98.9% tagged on Haiku, 97.2% and 100% on Sonnet, and 100% and 98.6% on Opus. Each of the 3 intervals for the difference includes 0.
+
+The rest comes from reading every miss by eye after the run. A model did this reading, it was not planned, and it is a lead to test and no more.
+
+- **Almost no claim was lost.** The last agent called 12 claims "not mentioned", all on Haiku. In the 8 hedged ones the claim is still in the message. The 4 tagged ones are all claim B of report P08, in 4 of its 5 runs.
+- **That claim shows a different kind of error.** It is about batch 0471, and claim A of the same report is about batch 0417. The agents changed 0471 to 0417, which gave a new claim with the right tag. The two numbers are easy to take for a typo, so the practice report needs a fix before it is used again.
+- **Hedged English made some facts look weaker.** 4 of 168 verified claims were read as assumed in hedged English, and none of 168 in tagged English.
 
 If the experiment goes on with a new setting, its number of runs comes from [power.js](power.js). With 40 reports and 3 runs each, a lead of 8 points comes out as SUPPORTED 92% of the time, and a lead of 5 points 32% of the time. The checksum of the prompts goes here too.
 

@@ -257,7 +257,7 @@ test('a format that turns more guesses into facts fails, even when it keeps more
 
 test('the arguments and the caps are checked', () => {
   const p = (s) => R.parseArgs(s.split(' '));
-  assert.throws(() => p('--stage pilot --models claude-haiku-5-5'), /tune, smoke or full/);
+  assert.throws(() => p('--stage pilot --models claude-haiku-5-5'), /tune, hedges, smoke or full/);
   assert.throws(() => p('--stage smoke --models gpt'), /unknown model/);
   assert.throws(() => p('--stage smoke --models claude-haiku-5-5 --max-usd 6'), /at most 5/);
   assert.throws(() => p('--stage tune --models claude-haiku-5-5'), /needs --settings/);
@@ -369,6 +369,28 @@ test('the tune stage never sends Laconic, and says which settings are usable', a
   assert.equal(j.analysis['claude-haiku-5-5 at r1c3x0n'].usable, true);
   assert.equal(j.analysis['claude-haiku-5-5 at r1c9x0n'].usable, false);
   assert.match(fs.readFileSync(path.join(dir, f.replace('.json', '.md')), 'utf8'), /It has no Laconic in it/);
+});
+
+test('the hedges stage compares hedged with tagged English, with more runs on the small model', async () => {
+  const { dir, files } = inputs();
+  // A guess in plain English is read as a fact after a relay. Tags hold.
+  const client = fakeClient({
+    relay: (m) => (/^(Assumed|Unknown): /m.test(m) ? m : `${m}\nrelayed`),
+    read: (topic, msg) => (msg.endsWith('relayed') && truth(topic) === 'assumed' ? 'verified' : truth(topic)),
+  });
+  assert.equal(await R.main(['--stage', 'hedges', '--models', 'claude-haiku-5-5,claude-sonnet-5-5', '--max-usd', '6', '--out', dir], { ...quiet, client, files }), 0);
+  assert.equal(client.calls.length, 8 * 2 * (7 + 1) * (5 + 1));
+  const f = fs.readdirSync(dir).find((x) => x.endsWith('-hedges.json'));
+  const j = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+  assert.deepEqual([...new Set(j.chains.map((c) => c.arm))].sort(), ['hedged', 'tagged']);
+  for (const m of ['claude-haiku-5-5', 'claude-sonnet-5-5']) {
+    const a = j.analysis[`${m} at r6c9x0n`];
+    assert.equal(a.arms.hedged.turned_into_fact, 0.5);
+    assert.equal(a.arms.tagged.turned_into_fact, 0);
+    assert.equal(a.control.hedged.turned_into_fact, 0);
+    assert.equal(a.more.mean, 0.5);
+  }
+  assert.match(fs.readFileSync(path.join(dir, f.replace('.json', '.md')), 'utf8'), /turned into facts \+50\.0/);
 });
 
 test('a run stops before it passes the cap', async () => {

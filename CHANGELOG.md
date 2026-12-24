@@ -128,6 +128,7 @@ Relay experiment, plan and harness:
 - The size went from about 1,300 calls to 4,000 for each model, because a simulation (`evals/relay/power.js`) showed that 1 run per report would usually end unclear.
 - A first smoke run on 2 practice reports kept every tag in every format, so the test was made harder: up to 6 relays, 9 claims a report, a length limit, and no reminder to keep every claim. A tune stage picks the difficulty on practice reports without Laconic. Claude Opus 5.5 can be tested too, and the 90% pass mark is gone, because a chosen difficulty makes it meaningless.
 - The tune stage ran on 3 models for $23.51. Tagged English and JSON turned no guess or gap into a fact in 336 chains, and no setting met the rule, so the full run stays off. Both reports are in `evals/results/`.
+- A hedges stage compares ordinary hedges with tags, without Laconic. It ran on 3 models for $2.72. 1 of 336 hedged guesses and gaps turned into a fact and 0 of 336 tagged ones, so tags showed no clear gain over plain hedges.
 
 Project site, and an audit of the docs:
 

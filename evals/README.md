@@ -294,18 +294,19 @@ A person reviews every task and its checks before any paired run (owner decision
 
 ## The relay experiment
 
-This is not one of the 4 tests of the spec. It asks whether a guess stays marked as a guess when agents pass it on, in plain English, tagged English, Laconic and JSON. [evals/relay/PLAN.md](relay/PLAN.md) fixes how it is run and read. The tune stage has run, without Laconic. In 336 chains no tagged guess or gap turned into a fact, and no setting met the rule for the full run, so none has been made. No person has read the 48 reports.
+This is not one of the 4 tests of the spec. It asks whether a guess stays marked as a guess when agents pass it on, in plain English, tagged English, Laconic and JSON. [evals/relay/PLAN.md](relay/PLAN.md) fixes how it is run and read. The tune stage has run, without Laconic. In 336 chains no tagged guess or gap turned into a fact, and no setting met the rule for the full run, so none has been made. The hedges stage then compared plain hedges with tags. 1 of 336 hedged guesses and gaps turned into a fact and 0 of 336 tagged ones, which is no clear difference. No person has read the 48 reports.
 
 To review the reports, read `evals/relay/reports.json` against the 10 rules in [evals/relay/authoring.md](relay/authoring.md). Fix what is wrong, set `meta.review` to `{"reviewer": "<name or handle>", "date": "YYYY-MM-DD"}`, run `npm run sums:write` and open a pull request. A reviewer should not have written the reports.
 
 ```
 node tools/eval-relay.js --stage tune --models claude-haiku-5-5 --settings r6c9x1200n --max-usd 5 --dry-run
 node tools/eval-relay.js --stage tune --models claude-haiku-5-5 --settings r6c9x1200n --max-usd 5
+node tools/eval-relay.js --stage hedges --models claude-haiku-5-5
 node tools/eval-relay.js --stage smoke --models claude-haiku-5-5
 node tools/eval-relay.js --stage full --models claude-haiku-5-5 --max-usd 10
 ```
 
-The first command prints the plan and its cost and spends nothing. The tune stage chooses how hard the test is, on 8 practice reports and without Laconic. The smoke stage runs 2 practice reports in all 4 formats. The full stage is refused until the settings are chosen and the reports have been reviewed. The `eval-relay` GitHub Actions workflow runs the same commands and saves the results to the `relay-results` branch. A run that stops part way can be finished with `--resume <file>`, or with the workflow's `resume_run` input.
+The first command prints the plan and its cost and spends nothing. The tune stage chooses how hard the test is, on 8 practice reports and without Laconic. The hedges stage compares plain hedges with tags on the same practice reports, also without Laconic. The smoke stage runs 2 practice reports in all 4 formats. The full stage is refused until the settings are chosen and the reports have been reviewed. The `eval-relay` GitHub Actions workflow runs the same commands and saves the results to the `relay-results` branch. A run that stops part way can be finished with `--resume <file>`, or with the workflow's `resume_run` input.
 
 ## Why E3 exists
 

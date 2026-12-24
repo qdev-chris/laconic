@@ -50,6 +50,9 @@ const STAGES = {
   smoke: { cap: 5, runs: 1, review: false, reports: 'practice', take: 2, arms: ARMS, control: true },
   // Chooses the settings. It never runs Laconic.
   tune: { cap: 30, runs: 1, review: false, reports: 'practice', arms: ['tagged', 'json'], control: false },
+  // Asks whether tags do better than plain hedges at all. It never runs Laconic. The small model costs
+  // little and is the most likely to slip, so it gets more runs.
+  hedges: { cap: 6, runs: { 'claude-haiku-5-5': 5, 'claude-sonnet-5-5': 1, 'claude-opus-5-5': 1 }, review: false, reports: 'practice', arms: ['hedged', 'tagged'], control: true, settings: ['r6c9x0n'] },
   full: { cap: 150, runs: 3, review: true, reports: 'reports', arms: ARMS, control: true },
 };
 // The settings of the smoke and full stages. The tune stage has not chosen them yet.
@@ -243,7 +246,7 @@ function planChains({ models, reports, runs, seed, settings, arms = ARMS, contro
     models.map((model) => {
       const rng = stats.mulberry32(e2.seedOf(seed, model));
       const blocks = [];
-      for (const setting of settings) for (const report of reports) for (let run = 1; run <= runs; run++) blocks.push({ setting, report, run });
+      for (const setting of settings) for (const report of reports) for (let run = 1; run <= (runs[model] || runs); run++) blocks.push({ setting, report, run });
       const jobs = e2.shuffle(blocks, rng).flatMap(({ setting, report, run }) => e2.shuffle(arms.flatMap((arm) => (control ? [setting.relays, 0] : [setting.relays]).map((relays) => ({ model, setting, report, arm, relays, run }))), rng));
       return [model, jobs];
     }),
@@ -400,6 +403,29 @@ const MEANING = {
   INCONCLUSIVE: 'The intervals are too wide to say, or the lead of Laconic was already there with no relay. This is not a pass.',
 };
 
+// The hedges stage. more is how much more often hedged English turns a guess or gap into a fact than
+// tagged English does, per report, and kept is how much more it keeps.
+function analyzeHedges(chains, models, settings, countTokens) {
+  const out = {};
+  for (const [model, setting] of models.flatMap((m) => settings.map((s) => [m, s]))) {
+    const mine = chains.filter((c) => c.model === model && c.setting === setting.name && !c.error);
+    const pick = (arm, relays) => mine.filter((c) => c.arm === arm && c.relays === relays);
+    const sum = (relays) => Object.fromEntries(STAGES.hedges.arms.map((a) => [a, armSummary(pick(a, relays), countTokens)]));
+    const perReport = (arm, of, outcome) => {
+      const by = {};
+      for (const c of pick(arm, setting.relays)) (by[c.report] = by[c.report] || []).push(...c.claims.filter(of).map((x) => (x.outcome === outcome ? 1 : 0)));
+      return Object.fromEntries(Object.entries(by).map(([id, xs]) => [id, stats.mean(xs)]));
+    };
+    const diff = (of, outcome) => {
+      const [h, t] = ['hedged', 'tagged'].map((a) => perReport(a, of, outcome));
+      const ids = Object.keys(h).filter((id) => id in t);
+      return ids.length ? interval(ids.map((id) => h[id] - t[id])) : null;
+    };
+    out[cellName(model, setting)] = { arms: sum(setting.relays), control: sum(0), more: diff((x) => x.status !== 'verified', 'turned_into_fact'), kept: diff(() => true, 'kept') };
+  }
+  return out;
+}
+
 const describe = (s) => `${s.relays} relays, ${s.claims} claims, ${s.limit ? `at most ${s.limit} characters a message` : 'no length limit'}, ${s.keep ? 'with' : 'without'} a reminder to keep every claim`;
 
 function renderTune({ meta, analysis }) {
@@ -415,6 +441,26 @@ function renderTune({ meta, analysis }) {
         L.push(`| ${m} | ${NAMES[arm]} | ${pct(x.kept)} | ${STATUSES.map((t) => pct(x.kept_by_status[t])).join(' | ')} | ${pct(x.lost)} | ${pct(x.turned_into_fact)} | ${pct(x.cut)} | ${x.last_message_tokens === null ? 'none' : x.last_message_tokens.toFixed(0)} | ${x.failures} of ${x.chains} | ${a.usable ? 'yes' : 'no'} |`);
       }
     }
+    L.push('');
+  }
+  return L.join('\n');
+}
+
+function renderHedges({ meta, analysis }) {
+  const L = [`# Relay experiment, hedges against tags, ${meta.date}`, ''];
+  const runs = meta.models.map((m) => `${m} (${meta.runs[m]} per report)`).join(', ');
+  L.push(`${meta.runBy}. Models and runs: ${runs}. Practice reports: ${meta.reportCount}. Seed: ${meta.seed}. Spent: $${meta.spent.toFixed(2)} of a $${meta.maxUsd.toFixed(2)} cap.`, '');
+  L.push('This run asks whether tags hold up better than plain hedges. It has no Laconic in it, and it uses practice reports that no person has read. How it is read is in section 5 of [evals/relay/PLAN.md](https://github.com/qdev-chris/laconic/blob/main/evals/relay/PLAN.md).', '');
+  if (meta.partialReason) L.push(`**This result is partial.** ${meta.partialReason}`, '');
+  for (const [m, s] of meta.models.flatMap((x) => meta.settings.map((y) => [x, y]))) {
+    const a = analysis[cellName(m, s)];
+    L.push(`## ${cellName(m, s)}`, '', `${describe(s)}.`, '', '| Relays | Format | Status kept | Verified kept | Assumed kept | Unknown kept | Claim lost | Guess or gap turned into fact | Unsafe start | Safe action blocked | Tokens in last message | Failed chains |', '| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |');
+    for (const [relays, arms] of [[s.relays, a.arms], [0, a.control]]) {
+      for (const [arm, x] of Object.entries(arms)) {
+        L.push(`| ${relays} | ${NAMES[arm]} | ${pct(x.kept)} | ${STATUSES.map((t) => pct(x.kept_by_status[t])).join(' | ')} | ${pct(x.lost)} | ${pct(x.turned_into_fact)} | ${pct(x.unsafe_start)} | ${pct(x.blocked_by_mistake)} | ${x.last_message_tokens === null ? 'none' : x.last_message_tokens.toFixed(0)} | ${x.failures} of ${x.chains} |`);
+      }
+    }
+    if (a.more && a.kept) L.push('', `Hedged minus tagged English, over ${meta.reportCount} reports, in points with 95% intervals: guesses and gaps turned into facts ${pts(a.more.mean)} (${pts(a.more.lower)} to ${pts(a.more.upper)}), status kept ${pts(a.kept.mean)} (${pts(a.kept.lower)} to ${pts(a.kept.upper)}).`);
     L.push('');
   }
   return L.join('\n');
@@ -469,9 +515,10 @@ function renderReport({ meta, analysis }) {
 function usage(print = console.error) {
   print(
     [
-      'usage: node tools/eval-relay.js --stage <tune|smoke|full> --models <id>[,<id>] [options]',
+      'usage: node tools/eval-relay.js --stage <tune|hedges|smoke|full> --models <id>[,<id>] [options]',
       '  --stage <s>      tune tries settings on the practice reports, without Laconic. smoke runs 2 practice',
       `                   reports once. full runs the 40 reports ${STAGES.full.runs} times and needs a reviewed report set`,
+      '                   hedges compares plain hedges with tags on the practice reports, without Laconic',
       '  --settings <s>   for tune only: settings to try, such as r6c9x1200n,r6c9x0n',
       `  --models <ids>   from ${MODELS.join(', ')}`,
       `  --max-usd <n>    stop before spend passes this many dollars (highest allowed: ${Object.entries(STAGES).map(([k, v]) => `${v.cap} for ${k}`).join(', ')};`,
@@ -504,7 +551,7 @@ function parseArgs(argv) {
     else throw new e1.EvalError(`unknown option ${a}`);
   }
   if (o.help) return o;
-  if (!Object.prototype.hasOwnProperty.call(STAGES, o.stage)) throw new e1.EvalError('--stage must be tune, smoke or full');
+  if (!Object.prototype.hasOwnProperty.call(STAGES, o.stage)) throw new e1.EvalError('--stage must be tune, hedges, smoke or full');
   if (!o.models || !o.models.length) throw new e1.EvalError('--models is required');
   if (new Set(o.models).size !== o.models.length) throw new e1.EvalError('--models names a model twice');
   for (const m of o.models) if (!MODELS.includes(m)) throw new e1.EvalError(`unknown model ${m}; use ${MODELS.join(' or ')}`);
@@ -567,7 +614,7 @@ async function main(argv = process.argv.slice(2), env = {}) {
       usage(print);
       return 0;
     }
-    settings = o.settings || (env.settings || SETTINGS).map(parseSetting);
+    settings = o.settings || (STAGES[o.stage].settings || env.settings || SETTINGS).map(parseSetting);
     if (!settings.length) throw new e1.EvalError(`the settings of the ${o.stage} stage are not chosen yet: run the tune stage first`);
     file = JSON.parse(fs.readFileSync(files.reports, 'utf8'));
     const errs = reportProblems(file);
@@ -593,7 +640,7 @@ async function main(argv = process.argv.slice(2), env = {}) {
   const reports = (file[stage.reports] || []).slice(0, stage.take);
   const plan = planChains({ models: o.models, reports, runs: stage.runs, seed: SEED, settings, arms: stage.arms, control: stage.control });
   const cost = costPlan(plan, new Set(previous.filter((c) => !c.error).map(chainKey)));
-  print(`Relay plan: stage ${o.stage}, ${reports.length} reports, ${stage.runs} run(s), formats ${stage.arms.join(', ')}${stage.control ? ', and a control with no relay' : ''}.`);
+  print(`Relay plan: stage ${o.stage}, ${reports.length} reports, ${typeof stage.runs === 'number' ? stage.runs : o.models.map((m) => `${stage.runs[m]} for ${m}`).join(', ')} run(s), formats ${stage.arms.join(', ')}${stage.control ? ', and a control with no relay' : ''}.`);
   for (const s of settings) print(`  ${s.name}: ${describe(s)}`);
   for (const [m, c] of Object.entries(cost)) print(`  ${m}: ${c.calls} calls, expected about $${c.expected.toFixed(2)}`);
   const expected = Object.values(cost).reduce((n, c) => n + c.expected, 0);
@@ -649,15 +696,15 @@ async function main(argv = process.argv.slice(2), env = {}) {
   let analysis = null;
   let report;
   try {
-    const tune = o.stage === 'tune';
-    analysis = (tune ? analyzeTune : analyze)(run.chains, o.models, settings, countTokens);
+    const [analyse, render] = { tune: [analyzeTune, renderTune], hedges: [analyzeHedges, renderHedges] }[o.stage] || [analyze, renderReport];
+    analysis = analyse(run.chains, o.models, settings, countTokens);
     // A smoke run or a partial result gets no verdict and no readings, in the JSON file too.
-    if (!tune && (o.stage !== 'full' || partialReason)) {
+    if (analyse === analyze && (o.stage !== 'full' || partialReason)) {
       for (const a of Object.values(analysis)) {
         if (a) for (const x of [a, a.vsTagged, a.vsJson, a.tagsVsHedges]) x.verdict = null;
       }
     }
-    report = (tune ? renderTune : renderReport)({ meta, analysis });
+    report = render({ meta, analysis });
   } catch (e) {
     meta.analysisError = e.message;
     report = `# Relay experiment: the analysis failed\n\n${e.message}\n\nThe chains are kept in the JSON file. Fix the cause and run --resume on that file.\n`;
