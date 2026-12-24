@@ -219,7 +219,7 @@ const MEANING = {
   CONTINUE: 'Laconic written by the models is at least 10 points shorter than brief English and keeps the meaning as well.',
   STOP: 'Laconic is not at least 10 points shorter than brief English at the same meaning, either as the models write it or in the hand-made examples.',
   SPLIT: 'Only the hand-made examples reach the mark. Laconic as the models write it from the writer card does not. The owner decides.',
-  'NOT COMPARABLE': 'Brief English kept over 2 points less of the meaning than Laconic, so the lengths do not compare like with like. The owner decides.',
+  'NOT COMPARABLE': 'Brief English kept over 2 points less of the meaning than one of the Laconic arms, so the lengths do not compare like with like. The owner decides.',
 };
 
 const pct = (x) => `${(100 * x).toFixed(1)}%`;
