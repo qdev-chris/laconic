@@ -66,6 +66,15 @@ These are 8 practice reports that a model wrote and no person has read, with 1 r
 
 What they do show is that the question in section 1 has little room for an answer on these 3 models. A tag in plain English or in JSON already keeps a guess from becoming a fact, so Laconic cannot do better on that. Under a tight limit it may fit more claims, because it is shorter. That is a question about room, and it needs a plan of its own.
 
+### Do tags do better than plain hedges?
+
+The tune stage left out hedged English, so it cannot say whether the tags did the work or the models would have kept a plain "I think" as well. The hedges stage asks that. This part was written before its first run.
+
+- It compares hedged English with tagged English at `r6c9x0n`, on the 8 practice reports, with a control. It has no Laconic. Haiku gets 5 runs per report, and Sonnet and Opus get 1 each.
+- The main measure is the share of assumed and unknown claims that the last agent reads as verified. Tags do better on a model when the lower end of the 95% interval for hedged minus tagged is above 0.
+- The share of all claims whose status is kept is reported too. It favors tags a little, because the last agent answers in the tag words (section 8), and the control shows by how much.
+- With 8 reports, only a large difference can be seen. No difference found is not proof that there is none.
+
 If the experiment goes on with a new setting, its number of runs comes from [power.js](power.js). With 40 reports and 3 runs each, a lead of 8 points comes out as SUPPORTED 92% of the time, and a lead of 5 points 32% of the time. The checksum of the prompts goes here too.
 
 ## 6. How the result is read
