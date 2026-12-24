@@ -11,9 +11,9 @@ const stats = require('../../tools/e2/stats.js');
 const { interval, gainVerdict, verdictOf } = require('../../tools/eval-relay.js');
 
 const REPORTS = 40;
-const CLAIMS = 3;
+const CLAIMS = 9;
 const SD = { report: 0.7, claim: 0.97, gain: 0.4 };
-const SIMS = 3000;
+const SIMS = 1000;
 
 const expit = (x) => 1 / (1 + Math.exp(-x));
 const logit = (p) => Math.log(p / (1 - p));
@@ -96,7 +96,6 @@ function simulateVerdict({ others, laconic, runs, sims = SIMS, seed = 11 }) {
     }
     const diff = (b) => interval(rows.laconic.map((x, i) => x - rows[b][i]));
     seen[verdictOf({
-      kept: interval(rows.laconic),
       vsTagged: diff('tagged'),
       vsJson: diff('json'),
       arms: Object.fromEntries(Object.entries(rows).map(([a, xs]) => [a, { kept: stats.mean(xs) }])),
@@ -111,15 +110,15 @@ module.exports = { simulate, simulateVerdict };
 
 if (require.main === module) {
   console.log('base  gain  runs  better  no useful gain  unclear');
-  for (const base of [0.7, 0.85]) for (const gain of [0, 0.05, 0.1]) for (const runs of [1, 3, 5]) {
+  for (const base of [0.65, 0.75, 0.85]) for (const gain of [0, 0.05, 0.1]) for (const runs of [1, 2, 3]) {
     const r = simulate({ base, gain, runs });
     const p = (x, w) => `${(100 * x).toFixed(0)}%`.padStart(w);
     console.log(`${base.toFixed(2)}  ${gain.toFixed(2)}  ${String(runs).padStart(4)}  ${p(r.BETTER, 6)}  ${p(r['NO USEFUL GAIN'], 14)}  ${p(r.UNCLEAR, 7)}`);
   }
-  console.log('\n5 runs, whole verdict\nothers  Laconic  supported  idea fails  inconclusive  too easy');
-  for (const [others, laconic] of [[0.7, 0.8], [0.8, 0.9], [0.85, 0.85], [0.85, 0.9], [0.85, 0.95], [0.92, 0.95], [0.97, 0.97]]) {
-    const r = simulateVerdict({ others, laconic, runs: 5 });
+  console.log('\nwhole verdict\nruns  others  Laconic  supported  idea fails  inconclusive  too easy');
+  for (const runs of [1, 2, 3]) for (const [others, laconic] of [[0.75, 0.75], [0.75, 0.8], [0.75, 0.83], [0.75, 0.85], [0.85, 0.9]]) {
+    const r = simulateVerdict({ others, laconic, runs });
     const p = (x, w) => `${(100 * x).toFixed(0)}%`.padStart(w);
-    console.log(`${others.toFixed(2).padStart(6)}  ${laconic.toFixed(2).padStart(7)}  ${p(r.SUPPORTED, 9)}  ${p(r['IDEA FAILS'], 10)}  ${p(r.INCONCLUSIVE, 12)}  ${p(r['TOO EASY'], 8)}`);
+    console.log(`${String(runs).padStart(4)}  ${others.toFixed(2).padStart(6)}  ${laconic.toFixed(2).padStart(7)}  ${p(r.SUPPORTED, 9)}  ${p(r['IDEA FAILS'], 10)}  ${p(r.INCONCLUSIVE, 12)}  ${p(r['TOO EASY'], 8)}`);
   }
 }

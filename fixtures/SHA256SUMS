@@ -8,6 +8,6 @@ c835c9f636f8b1b9ea106b0d366d47cb0ab4aa3d71cfc10d4c0204cd9485d561  counts-claude.
 fbcdd2815b817e454cdf5974befa6423a08056da762027bc6495b49d87dbe000  ../evals/e2/author-prompt.md
 eff9c5c16ebb6e4833b08bf11849f850f4aa31780d916638c01387fb26ba62d0  ../evals/e2/profiles.json
 9a4e7e8c4543d007d70f70dea8ff1508c38e0d3a1be68d4c38114ac50d897ad1  ../evals/e2/tasks.json
-e2c562ce306b9e470bbea81b9e2b26102a74d0843b4e8cdcf45c563ee5209801  ../evals/relay/PLAN.md
-124f454d71c3154b3c991f7bfe149a5c140977dfdbce7f5d06bcec3c165e80fb  ../evals/relay/authoring.md
-64e0cdc45136bf62cf3e0bb5f23dfb36e9aa8925b373e8e293b44733b0f91c86  ../evals/relay/reports.json
+eebdde7ee921aece1f42ace518e3c53fd5c3baf61fe5d67a9f406fba0a8339f7  ../evals/relay/PLAN.md
+a4f532c5448d0490ab1a12f9da449c534eebd5f414a0b2c6507c28860715782a  ../evals/relay/authoring.md
+d4de40f8ca9d1f66f44c94f8072845c54cc6c44c2a901279051f076a87f29730  ../evals/relay/reports.json

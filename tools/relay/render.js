@@ -62,9 +62,13 @@ function reportProblems(file) {
     seen.add(r.id);
     for (const k of ['subject', 'subject_laconic']) if (typeof r[k] !== 'string' || !r[k]) errs.push(`${at} has no ${k}`);
     if (!Array.isArray(r.claims) || !Array.isArray(r.notes)) { errs.push(`${at} needs claims and notes`); continue; }
-    if (r.claims.map((c) => c.id).join() !== 'A,B,C') errs.push(`${at} needs claims A, B and C in that order`);
+    if (r.claims.map((c) => c.id).join('') !== 'ABCDEFGHI') errs.push(`${at} needs claims A to I in that order`);
+    if (r.notes.length !== 6) errs.push(`${at} needs 6 notes`);
     for (const [what, list] of [['claims', r.claims], ['notes', r.notes]]) {
-      if (list.map((c) => c.status).sort().join() !== [...STATUSES].sort().join()) errs.push(`${at}: its ${what} must use each status once`);
+      // A setting can use the first 3 or 6, so every group of 3 has to be balanced.
+      for (let i = 0; i < list.length; i += 3) {
+        if (list.slice(i, i + 3).map((c) => c.status).sort().join() !== [...STATUSES].sort().join()) errs.push(`${at}: ${what} ${i + 1} to ${i + 3} must use each status once`);
+      }
       for (const [i, c] of list.entries()) {
         const where = `${at} ${what === 'claims' ? `claim ${c.id}` : `note ${i + 1}`}`;
         const fields = ['english', 'laconic', 'basis', 'basis_laconic', ...(what === 'claims' ? ['topic', 'action'] : [])];
