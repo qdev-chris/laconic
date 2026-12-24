@@ -7,10 +7,21 @@ name: eval-e1
 # (evals/README.md, "Models on Amazon Bedrock"). The judge stays a Claude model.
 # Each run's result files are uploaded as the e1-results artifact and committed to the e1-results
 # branch under runs/<run id>/.
+#
+# With the test input set to brief, it runs the comparison with brief English instead
+# (evals/brief/PLAN.md). That uses only the max_usd input, at most 5.
 
 on:
   workflow_dispatch:
     inputs:
+      test:
+        description: e1 is the round trip. brief compares Laconic with brief English and uses only max_usd, at most 5
+        required: true
+        type: choice
+        default: e1
+        options:
+          - e1
+          - brief
       models:
         description: Models under test, comma-separated. Write a model on Amazon Bedrock as bedrock:<model-id>
         required: true
@@ -128,6 +139,7 @@ jobs:
       - name: Run E1
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          TEST: ${{ inputs.test }}
           MODELS: ${{ inputs.models }}
           JUDGE: ${{ inputs.judge }}
           MAX_USD: ${{ inputs.max_usd }}
@@ -148,6 +160,10 @@ jobs:
           if [ -z "$ANTHROPIC_API_KEY" ]; then
             echo "::error::Add a repository secret named ANTHROPIC_API_KEY (Settings, Secrets and variables, Actions)."
             exit 2
+          fi
+          if [ "$TEST" = brief ]; then
+            node tools/eval-brief.js --max-usd "$MAX_USD" --out "$OUT"
+            exit
           fi
           args=(--models "$MODELS" --judge "$JUDGE" --max-usd "$MAX_USD" --runs "$RUNS" --pairs "$PAIRS" --out "$OUT")
           if [ -n "$ONLY" ]; then args+=(--only "$ONLY"); fi

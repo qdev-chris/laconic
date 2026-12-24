@@ -389,6 +389,7 @@ Not yet. `npx github:qdev-chris/laconic lint <file>` runs the linter from GitHub
 | `fixtures/counts-claude.json` | Token counts on Claude Haiku 5.5 and Sonnet 5.5 |
 | `evals/` | Evaluation protocol and results |
 | `evals/e2/` | Pre-registration, task set, and agent profiles for E2 and E3 |
+| `tools/eval-brief.js`, `evals/brief/` | Compares Laconic with a model's own brief English |
 | `tools/eval-relay.js`, `tools/relay/` | Runs the relay experiment, which has had practice runs only |
 | `evals/relay/` | Plan, source reports, and size simulation of the relay experiment |
 | `site/`, `tools/site.js`, `tools/site-review.js` | The [project site](https://qdev-chris.github.io/laconic/) and its build script |

@@ -20,7 +20,7 @@ const SUMS = path.join(DIR, 'SHA256SUMS');
 
 // Files outside fixtures/ that the checksums cover, relative to fixtures/. A file here that does not
 // exist is skipped by --write and reported by --check only when SHA256SUMS lists it.
-const EXTRA = ['../evals/e2/PLAN.md', '../evals/e2/author-prompt.md', '../evals/e2/profiles.json', '../evals/e2/tasks.json', '../evals/relay/PLAN.md', '../evals/relay/authoring.md', '../evals/relay/reports.json'];
+const EXTRA = ['../evals/brief/PLAN.md', '../evals/e2/PLAN.md', '../evals/e2/author-prompt.md', '../evals/e2/profiles.json', '../evals/e2/tasks.json', '../evals/relay/PLAN.md', '../evals/relay/authoring.md', '../evals/relay/reports.json'];
 
 const hash = (file, dir = DIR) => crypto.createHash('sha256').update(fs.readFileSync(path.join(dir, file))).digest('hex');
 // Every file the checksums cover: the files directly in fixtures/, then the EXTRA files that exist.

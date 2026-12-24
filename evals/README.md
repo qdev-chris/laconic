@@ -292,6 +292,10 @@ A person reviews every task and its checks before any paired run (owner decision
 
 `npm test` replays every pass and fail trace through the real checks, so a broken edit shows up at once. When the whole set is done, set `meta.review` to `{"reviewer": "<name or handle>", "date": "YYYY-MM-DD"}` and `meta.status` to `frozen`, run `npm run sums:write`, and open a pull request. A slice of tasks, such as 1 fixture, is a good first contribution ([GOOD_FIRST_ISSUES.md](../GOOD_FIRST_ISSUES.md)). The set counts as reviewed only when every slice is done.
 
+## Laconic against brief English
+
+This is not one of the 4 tests of the spec. It asks whether Laconic is shorter than a model's own brief English at the same meaning. [evals/brief/PLAN.md](brief/PLAN.md) fixes how it is run and read. `node tools/eval-brief.js --dry-run` prints the plan and its cost. On GitHub, run the `eval-e1` workflow with `test` set to `brief`.
+
 ## The relay experiment
 
 This is not one of the 4 tests of the spec. It asks whether a guess stays marked as a guess when agents pass it on, in plain English, tagged English, Laconic and JSON. [evals/relay/PLAN.md](relay/PLAN.md) fixes how it is run and read. The tune stage has run, without Laconic. In 336 chains no tagged guess or gap turned into a fact, and no setting met the rule for the full run, so none has been made. The hedges stage then compared plain hedges with tags. 1 of 336 hedged guesses and gaps turned into a fact and 0 of 336 tagged ones, which is no clear difference. No person has read the 48 reports.
