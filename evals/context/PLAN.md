@@ -1,6 +1,6 @@
 # Plan: the same result with less context
 
-Written on 2026-12-24, before any run. No harness exists yet and nothing here has been measured with a model. Numbers marked "proposed" are this project's choices, and they can change until the first paid run.
+Written on 2026-12-24, before any run. Nothing here has been measured with a model. The harness of stage 1 is `tools/eval-read.js`. Stage 2 has none yet. Numbers marked "proposed" are this project's choices, and they can change until the first paid run.
 
 ## 1. The question
 
@@ -41,7 +41,7 @@ We found no test with a text control and enough items that shows whether a curre
 
 Every text holds 1 code and 1 number per 1,000 characters, and at least 3 of each. A code is 12 hexadecimal characters. A number has 4 to 6 digits.
 
-**Questions.** 12 per text, asked in 1 call: 3 codes, 3 numbers, 3 facts with 4 choices each, and 3 things that the text never states. The model answers in JSON and is told to answer null when the text does not say. Code scores every answer, so there is no judge.
+**Questions.** 12 per text, asked in 1 call: 3 codes, 3 numbers, 3 facts with 4 choices each, and 3 things that the text never states. The model answers in JSON and is told to answer null when the text does not say. A reply that says so in words, such as "not stated", counts as null. Code scores every answer, so there is no judge. The unit in a question about something never stated is in the text, and the text gives that attribute for another unit.
 
 **Arms**
 
@@ -54,20 +54,22 @@ Every text holds 1 code and 1 number per 1,000 characters, and at least 3 of eac
 | Medium image and list | The same with the medium image |
 | List only | The list without the image. It shows what can be guessed |
 
-**Settings.** Claude Opus 5.6, Sonnet 5.6 and Haiku 5.5, all at effort medium. No tools, so the model cannot zoom in or read the source. Images are PNG, at least 224 px on each side and at most 1,568 × 728 px, placed before the questions, with `oversized_image` set to `error` so that nothing is shrunk unseen. The font file and its license are stored in the repo.
+**Settings.** Claude Opus 5.6, Sonnet 5.6 and Haiku 5.5, all at effort medium. No tools, so the model cannot zoom in or read the source. Images are PNG, at least 224 px on each side and at most 1,568 × 728 px, placed before the questions, with `oversized_image` set to `error` so that nothing is shrunk unseen. The font files and their license are in `evals/context/fonts/`. Lines run on in an image, and `|` marks a line break, because short lines would leave most of the image empty. Every arm gets the same instructions, and the calls of all arms run in 1 random order.
+
+**Failures.** A reply that is cut off, refused or malformed is asked for once more. If that fails too, the 12 answers count as blanks. An API failure is retried, and then the run is partial and can be resumed.
 
 **The rule.** `rules.js` holds it as code. Each image setting is compared with the text arm of the same model:
 
 1. Codes and numbers: at most 4 fewer right, of 216.
 2. Facts: at most 4 fewer right, of 108.
 3. Things never stated: at most 4 more answered as if they were stated, of 108.
-4. At least 40% fewer input tokens over the 36 texts.
+4. At least 40% fewer input tokens over the 36 texts. This counts the text, images and list, and leaves out the instructions and questions, which are the same in every arm.
 
 - **USABLE:** all 4 hold.
-- **UNCLEAR:** 4 holds, and none of 1 to 3 is missed by more than double its mark. The owner decides whether to repeat with 36 new texts.
+- **UNCLEAR:** 4 holds, and none of 1 to 3 is missed by more than double its mark. The owner decides whether to repeat with 36 new texts. An unclear setting does not stop the image idea.
 - **NOT USABLE:** anything else.
 
-If more than 1 setting is usable for a model, the one with the fewest input tokens goes to stage 2. If none is usable for Opus 5.6 or Sonnet 5.6, the image idea stops for this plan and the result is published, with Haiku 5.5 if it did better.
+If more than 1 setting is usable for a model, the one with the fewest input tokens goes to stage 2. If every setting is NOT USABLE for both Opus 5.6 and Sonnet 5.6, the image idea stops for this plan and the result is published, with Haiku 5.5 if it did better.
 
 Cost does not decide here, because 1 question call per text is the worst case for images. The report gives it, with output tokens per arm, results per length, and wrong answers and blanks apart.
 
@@ -124,9 +126,9 @@ So it separates clear cases, and a gap of 4 points between lookup and compaction
 | Step | Work | Expected | Cap (proposed) |
 | --- | --- | ---: | ---: |
 | 1 | Build the text generator, the image renderer, the scorer and their tests | $0 | |
-| 2 | A person reads 6 of the 36 texts with their questions | $0 | |
+| 2 | A person reads 6 of the 36 texts with their questions. `review.json` records it, and the full run is refused without it | $0 | |
 | 3 | Smoke run of stage 1 on 3 practice texts, to replace the guesses in `cost.js` | about $1 | $2 |
-| 4 | Stage 1: 648 calls | about $12 | $18 |
+| 4 | Stage 1: 648 calls | about $13 | $18 |
 | 5 | Build stage 2, only after stage 1 is read | $0 | |
 | 6 | A person reads 3 of the 20 jobs with their questions | $0 | |
 | 7 | Smoke run of stage 2 on 2 practice jobs | about $6 | $8 |

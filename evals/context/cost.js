@@ -117,5 +117,5 @@ function main() {
   console.log(`  total for ${STAGE2.tasks} tasks $${total.toFixed(2)}`);
 }
 
-module.exports = { imageTokens, textTokens, stage1, stage2, SIZES };
+module.exports = { imageTokens, textTokens, stage1, stage2, SIZES, PRICES, ASSUMED };
 if (require.main === module) main();

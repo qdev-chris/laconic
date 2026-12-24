@@ -131,6 +131,7 @@ Relay experiment, plan and harness:
 - A hedges stage compares ordinary hedges with tags, without Laconic. It ran on 3 models for $2.72. 1 of 336 hedged guesses and gaps turned into a fact and 0 of 336 tagged ones, so tags showed no clear gain over plain hedges.
 - A comparison with brief English: each model rewrites the 10 examples briefly and in Laconic, and the harness measures length and meaning. The rule for going on or stopping is in `evals/brief/PLAN.md`, written before the run. Neither form of Laconic was 10 points shorter: brief English saved 19.7%, Laconic by the models 16.9%, and the hand-made examples 26.5%.
 - A plan to test 2 ways to hold less in the context window: text drawn as images, and notes with lookup. It is in `evals/context/PLAN.md`, with its cost and a simulation of its rules. Nothing has been run.
+- `tools/eval-read.js`, the first stage of that plan: a reading test of dense images against text, with made-up texts, a bitmap font (Spleen, BSD 2-Clause) and scoring by code. The `eval-relay` workflow runs it when `test` is `read`.
 
 Project site, and an audit of the docs:
 
