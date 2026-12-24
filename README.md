@@ -7,7 +7,7 @@ Laconic is English with the glue words removed, written for AI agents to read. I
 
 This repo holds the specification, a writer card to paste into system prompts, a linter, a token counter, the test pairs, and an evaluation protocol.
 
-> **Status: draft 0.1.0.** The token savings are measured. Whether agents perform as well on Laconic has not been tested. Only test E1 of the [evaluation](evals/README.md) can be run in full from this repo today, so test a Laconic prompt on your own tasks before you put it in production.
+> **Status: draft 0.1.0.** The token savings are measured against the original English. [Asking a model for brief English](evals/README.md#laconic-against-brief-english) saved 19.7% on the same examples, against 26.5% for the hand-made Laconic and 16.9% for Laconic the models wrote themselves. Whether agents perform as well on Laconic has not been tested. Only test E1 of the [evaluation](evals/README.md) can be run in full from this repo today, so test a Laconic prompt on your own tasks before you put it in production.
 
 **Help test it:** the [project site](https://qdev-chris.github.io/laconic/) has a linter you can try in the browser, the open questions, and [tasks to pick up](https://qdev-chris.github.io/laconic/contribute.html), including some that need no code.
 
@@ -389,6 +389,7 @@ Not yet. `npx github:qdev-chris/laconic lint <file>` runs the linter from GitHub
 | `fixtures/counts-claude.json` | Token counts on Claude Haiku 5.5 and Sonnet 5.5 |
 | `evals/` | Evaluation protocol and results |
 | `evals/e2/` | Pre-registration, task set, and agent profiles for E2 and E3 |
+| `tools/eval-brief.js`, `evals/brief/` | Compares Laconic with a model's own brief English |
 | `tools/eval-relay.js`, `tools/relay/` | Runs the relay experiment, which has had practice runs only |
 | `evals/relay/` | Plan, source reports, and size simulation of the relay experiment |
 | `site/`, `tools/site.js`, `tools/site-review.js` | The [project site](https://qdev-chris.github.io/laconic/) and its build script |

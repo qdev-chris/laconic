@@ -641,6 +641,16 @@ function givenListFor(given, pair) {
 const stripAtoms = (list) => ({
   atoms: list.map((a) => (a && typeof a === 'object' ? { kind: a.kind, modal: a.modal, text: a.text, quote: a.quote } : a)),
 });
+// The numbered atoms as the judge gets them. A quote that is not in the original is left out: the judge
+// is told that these words decide.
+const atomLines = (atoms) =>
+  atoms
+    .map(
+      (a) =>
+        `${a.id}. [${a.kind}] ${a.text.replace(/\s+/g, ' ')}` +
+        (a.quote && !a.flags.includes('quote is not in the original') ? ` (original words: "${a.quote.replace(/\s+/g, ' ')}")` : ''),
+    )
+    .join('\n');
 // Whether atom lists made for madeFor (1 checksum or a list of them) were made for a pairs file with
 // this checksum.
 const madeForChecksum = (madeFor, checksum) => madeFor === checksum || (Array.isArray(madeFor) && madeFor.includes(checksum));
@@ -716,16 +726,7 @@ async function runE1({ client, bedrock = null, pairs, models, judge, maxUsd, run
         if (!atoms) continue;
         // The atom's strength label is not sent. A judge that sees it can repeat it, and code reads the
         // strength from the words of the expansion instead (label_in_words in checkVerdicts).
-        const list = atoms
-          .map(
-            (a) =>
-              `${a.id}. [${a.kind}] ${a.text.replace(/\s+/g, ' ')}` +
-              // A quote that is not in the original is not sent: the judge is told that these words decide.
-              (a.quote && !a.flags.includes('quote is not in the original')
-                ? ` (original words: "${a.quote.replace(/\s+/g, ' ')}")`
-                : ''),
-          )
-          .join('\n');
+        const list = atomLines(atoms);
         for (let k = 1; k <= runs; k++) {
           const tag = runs > 1 ? `${pair.id} expansion ${k} of ${runs}` : pair.id;
           let step = 'expand';
@@ -1633,6 +1634,10 @@ module.exports = {
   EvalError,
   BudgetError,
   EXPAND_SYSTEM,
+  JUDGE_SYSTEM,
+  JUDGE_SCHEMA,
+  atomLines,
+  stripAtoms,
   PRICES,
 };
 

@@ -129,6 +129,7 @@ Relay experiment, plan and harness:
 - A first smoke run on 2 practice reports kept every tag in every format, so the test was made harder: up to 6 relays, 9 claims a report, a length limit, and no reminder to keep every claim. A tune stage picks the difficulty on practice reports without Laconic. Claude Opus 5.5 can be tested too, and the 90% pass mark is gone, because a chosen difficulty makes it meaningless.
 - The tune stage ran on 3 models for $23.51. Tagged English and JSON turned no guess or gap into a fact in 336 chains, and no setting met the rule, so the full run stays off. Both reports are in `evals/results/`.
 - A hedges stage compares ordinary hedges with tags, without Laconic. It ran on 3 models for $2.72. 1 of 336 hedged guesses and gaps turned into a fact and 0 of 336 tagged ones, so tags showed no clear gain over plain hedges.
+- A comparison with brief English: each model rewrites the 10 examples briefly and in Laconic, and the harness measures length and meaning. The rule for going on or stopping is in `evals/brief/PLAN.md`, written before the run. Neither form of Laconic was 10 points shorter: brief English saved 19.7%, Laconic by the models 16.9%, and the hand-made examples 26.5%.
 
 Project site, and an audit of the docs:
 
