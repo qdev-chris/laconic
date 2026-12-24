@@ -290,6 +290,7 @@ function tally(cells) {
     facts: n(['fact'], 'right'), factsOf: items.filter((x) => x.kind === 'fact').length,
     invented: n(['never'], 'invented'), inventedOf: items.filter((x) => x.kind === 'never').length,
     noAnswer: cells.filter((c) => c.no_answer).length,
+    refused: cells.filter((c) => c.no_answer && c.usage.at(-1).stop_reason === 'refusal').length,
     output: sum(cells.flatMap((c) => c.usage.map((u) => u.output_tokens || 0))) / cells.length,
     usd: sum(cells.map((c) => c.usd || 0)),
   };
@@ -345,16 +346,17 @@ function render({ meta, analysis }) {
         : unclear.length ? `No image setting is usable yet. Unclear: ${unclear.join(', ')}. The owner decides whether to repeat with 36 new texts.`
           : 'No image setting is usable.', '');
     }
-    L.push(`| Form | Tokens held | Fewer than text | Codes and numbers right | Wrong | Blank | Facts right | Invented | Output tokens a call | Cost |${verdicts ? ' Verdict |' : ''}`, `| --- |${' ---: |'.repeat(9)}${verdicts ? ' --- |' : ''}`);
+    L.push(`| Form | Tokens held | Fewer than text | Codes and numbers right | Wrong | Blank | Facts right | Invented | No usable reply | Output tokens a call | Cost |${verdicts ? ' Verdict |' : ''}`, `| --- |${' ---: |'.repeat(10)}${verdicts ? ' --- |' : ''}`);
     for (const [arm, a] of Object.entries(arms)) {
-      L.push(`| ${ARMS[arm].name} | ${a.held} | ${arm === 'text' ? '' : pct(a.saved)} | ${a.exact} of ${a.exactOf} | ${a.exactWrong} | ${a.exactBlank} | ${a.facts} of ${a.factsOf} | ${a.invented} of ${a.inventedOf} | ${a.output.toFixed(0)} | $${a.usd.toFixed(3)} |${verdicts ? ` ${a.verdict || ''} |` : ''}`);
+      L.push(`| ${ARMS[arm].name} | ${a.held} | ${arm === 'text' ? '' : pct(a.saved)} | ${a.exact} of ${a.exactOf} | ${a.exactWrong} | ${a.exactBlank} | ${a.facts} of ${a.factsOf} | ${a.invented} of ${a.inventedOf} | ${a.noAnswer} | ${a.output.toFixed(0)} | $${a.usd.toFixed(3)} |${verdicts ? ` ${a.verdict || ''} |` : ''}`);
     }
     L.push('', 'Codes and numbers right, by length of the text:', '', `| Form |${LENGTHS.map((l) => ` ${l} characters |`).join('')}`, `| --- |${' ---: |'.repeat(LENGTHS.length)}`);
     for (const [arm, a] of Object.entries(arms)) L.push(`| ${ARMS[arm].name} |${LENGTHS.map((l) => ` ${a.byLength[l].exact} of ${a.byLength[l].exactOf} |`).join('')}`);
     L.push('');
   }
+  const refused = sum(MODELS.flatMap((m) => Object.values(analysis[m].arms).map((a) => a.refused)));
   const noAnswer = sum(MODELS.flatMap((m) => Object.values(analysis[m].arms).map((a) => a.noAnswer)));
-  L.push(`Tokens held are the input tokens of the text, images and list, without the instructions and questions. ${noAnswer} call(s) gave no usable reply twice and count as blanks.`);
+  L.push(`Tokens held are the input tokens of the text, images and list, without the instructions and questions. ${noAnswer} call(s) gave no usable reply twice and count as blanks, ${refused} of them because the model refused.`);
   if (meta.projected) L.push('', `At the output lengths measured here, the full stage would cost about $${meta.projected.toFixed(2)}.`);
   return `${L.join('\n')}\n`;
 }
@@ -368,7 +370,7 @@ function expectedUsd(cells, texts, outputs) {
     const t = byId.get(text);
     const a = ARMS[arm];
     const input = 900 + (arm === 'text' ? textTokens(t.text.length) : 0) + (a.size ? sum(t.pages[a.size].map((p) => p.tokens)) : 0) + (a.list ? t.list.length * ASSUMED.stringTokens : 0);
-    return (input * PRICES[model].input + (outputs ? outputs[model][arm] : ASSUMED.readOutput) * PRICES[model].output) / 1e6;
+    return (input * PRICES[model].input + (outputs ? outputs[model][arm] : ASSUMED.readOutput[model]) * PRICES[model].output) / 1e6;
   }));
 }
 
@@ -440,7 +442,7 @@ async function main(argv = process.argv.slice(2), env = {}) {
   const spentBefore = previous ? previous.meta.spent : 0;
   const expected = expectedUsd(todo, texts);
   print(`Reading test, ${o.stage} stage: ${texts.length} texts, ${Object.keys(ARMS).length} forms, ${MODELS.length} models, ${todo.length} calls to make.`);
-  print(`Expected about $${expected.toFixed(2)} at ${ASSUMED.readOutput} output tokens a call.${spentBefore ? ` $${spentBefore.toFixed(2)} is already spent.` : ''} The cap is $${o.maxUsd.toFixed(2)}, and the run stops before it.`);
+  print(`Expected about $${expected.toFixed(2)} at the output lengths in evals/context/cost.js.${spentBefore ? ` $${spentBefore.toFixed(2)} is already spent.` : ''} The cap is $${o.maxUsd.toFixed(2)}, and the run stops before it.`);
   if (o.stage === 'full') {
     const problem = reviewProblem(files.review, checksums.materials);
     if (problem && !o.dryRun) {

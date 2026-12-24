@@ -3,8 +3,8 @@
 // The expected size and cost of the 2 stages in PLAN.md. It makes no network call.
 // Run: node evals/context/cost.js
 //
-// Prices are from the Claude pricing page, read on 2026-12-24, in dollars per million tokens. Every
-// number in ASSUMED is a guess to be replaced by the smoke run.
+// Prices are from the Claude pricing page, read on 2026-12-24, in dollars per million tokens. The
+// first 2 numbers in ASSUMED were measured by the smoke run of 2026-12-24. The others are guesses.
 
 const PRICES = {
   'claude-opus-5-6': { input: 4, write: 5, read: 0.2, output: 20 },
@@ -12,9 +12,9 @@ const PRICES = {
   'claude-haiku-5-5': { input: 0.1, write: 0.125, read: 0.01, output: 0.5 },
 };
 const ASSUMED = {
-  charsPerToken: 3, // Claude text tokens. The 10 English fixtures have 3.4, and text with codes has fewer.
+  charsPerToken: 2.75, // Claude text tokens, for text with codes. The 10 English fixtures have 3.4.
+  readOutput: { 'claude-opus-5-6': 230, 'claude-sonnet-5-6': 430, 'claude-haiku-5-5': 1590 }, // output tokens for 12 answers, with thinking, over the 5 forms with content
   lineFill: 0.9, // share of each image line that wrapped text fills
-  readOutput: 1500, // output tokens for 12 answers, with thinking
   stringTokens: 7, // 1 code or number in the list of exact strings
   answerOutput: 700, // output tokens for 1 follow-up answer, with thinking
   noteTokens: 3000, // the notes
@@ -57,7 +57,7 @@ function stage1(model, more = 1) {
     const list = listTokens(chars);
     arms.push(arms[1] + list, arms[2] + list, list);
     for (const [i, input] of arms.entries()) {
-      const output = ASSUMED.readOutput * (i >= 1 && i <= 4 ? more : 1);
+      const output = ASSUMED.readOutput[model] * (i >= 1 && i <= 4 ? more : 1);
       calls += STAGE1.textsPerLength;
       usd += (STAGE1.textsPerLength * ((input + 500) * p.input + output * p.output)) / 1e6;
     }

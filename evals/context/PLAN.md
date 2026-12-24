@@ -1,6 +1,6 @@
 # Plan: the same result with less context
 
-Written on 2026-12-24, before any run. Nothing here has been measured with a model. The harness of stage 1 is `tools/eval-read.js`. Stage 2 has none yet. Numbers marked "proposed" are this project's choices, and they can change until the first paid run.
+Written on 2026-12-24, before any run. The smoke run of stage 1 followed on the same day. The harness of stage 1 is `tools/eval-read.js`. Stage 2 has none yet. Numbers marked "proposed" are this project's choices, and they can change until the first paid run.
 
 ## 1. The question
 
@@ -27,7 +27,7 @@ A strong language model can store English in under 1 bit a character, and a toke
 
 ## 3. What is known about text as images
 
-- **Price.** An image costs `ceil(width / 28) × ceil(height / 28)` tokens, whatever it shows ([Claude vision docs](https://platform.claude.com/docs/en/build-with-claude/vision)). By that formula, 24,000 characters at 5×10 px each take about 1,900 tokens, against about 8,000 as text.
+- **Price.** An image costs `ceil(width / 28) × ceil(height / 28)` tokens, whatever it shows ([Claude vision docs](https://platform.claude.com/docs/en/build-with-claude/vision)). By that formula, 24,000 characters at 5×10 px each take about 1,900 tokens, against about 8,700 as text.
 - **Reading depends on the model.** The [pxpipe](https://github.com/teamchong/pxpipe) project reports that Claude Opus 5.6 read 15 of 15 codes of 12 characters from images alone, Sonnet 5.6 read 9 of 15, and the 5.5 models 0 to 3 of 15. These are the author's own small tests, with no text control. In the same project, Opus 5.6 got 100 of 100 short arithmetic problems right both as text and as images, and its output did not grow.
 - **An outside data set** ([TokenSave](https://github.com/johnisking/token-cost-by-language/tree/main/text-as-image)) has Opus 5.5 at 14 of 60 codes from images alone and 60 of 60 from text. It has no Opus 5.6.
 - **Output can grow.** In the same data, Opus 5.5 wrote about 7 times more output tokens with images. That cut the saving in cost from 85% of the input to about 35% in total. The data does not say why.
@@ -56,7 +56,7 @@ Every text holds 1 code and 1 number per 1,000 characters, and at least 3 of eac
 
 **Settings.** Claude Opus 5.6, Sonnet 5.6 and Haiku 5.5, all at effort medium. No tools, so the model cannot zoom in or read the source. Images are PNG, at least 224 px on each side and at most 1,568 × 728 px, placed before the questions, with `oversized_image` set to `error` so that nothing is shrunk unseen. The font files and their license are in `evals/context/fonts/`. Lines run on in an image, and `|` marks a line break, because short lines would leave most of the image empty. Every arm gets the same instructions, and the calls of all arms run in 1 random order.
 
-**Failures.** A reply that is cut off, refused or malformed is asked for once more. If that fails too, the 12 answers count as blanks. An API failure is retried, and then the run is partial and can be resumed.
+**Failures.** A reply that is cut off, refused or malformed is asked for once more. If that fails too, the 12 answers count as blanks. The report counts such replies per arm, because a refusal is not a reading error. In the smoke run Opus 5.6 and Sonnet 5.6 each refused the longest list on its own, and no form that held the text or the images. An API failure is retried, and then the run is partial and can be resumed.
 
 **The rule.** `rules.js` holds it as code. Each image setting is compared with the text arm of the same model:
 
@@ -127,14 +127,14 @@ So it separates clear cases, and a gap of 4 points between lookup and compaction
 | --- | --- | ---: | ---: |
 | 1 | Build the text generator, the image renderer, the scorer and their tests | $0 | |
 | 2 | A person reads 6 of the 36 texts with their questions. `review.json` records it, and the full run is refused without it | $0 | |
-| 3 | Smoke run of stage 1 on 3 practice texts, to replace the guesses in `cost.js` | about $1 | $2 |
-| 4 | Stage 1: 648 calls | about $13 | $18 |
+| 3 | Smoke run of stage 1 on 3 practice texts, to replace the guesses in `cost.js` | done, $0.39 | $2 |
+| 4 | Stage 1: 648 calls | about $5 | $18 |
 | 5 | Build stage 2, only after stage 1 is read | $0 | |
 | 6 | A person reads 3 of the 20 jobs with their questions | $0 | |
 | 7 | Smoke run of stage 2 on 2 practice jobs | about $6 | $8 |
-| 8 | Stage 2: 20 jobs | about $60 | $80 |
+| 8 | Stage 2: 20 jobs | about $62 | $80 |
 
-Each paid step needs the owner's go-ahead. The largest guess is how much the models write when they read images. If the image arms write 5 times the assumed 1,500 tokens, stage 1 would cost about $39 and stop at its cap. The smoke run is there to find that out first.
+Each paid step needs the owner's go-ahead. The largest guess is how much the models write when they read images. The [smoke run](../results/2026-12-24-210334Z-read-smoke.md) measured that for stage 1. The 2 larger models wrote 200 to 540 tokens per call, and Haiku 5.5 up to 2,300. It gives no verdict, and none of the marks changed after it.
 
 ## 7. Room and cost are different goals
 
