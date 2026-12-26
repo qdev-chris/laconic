@@ -1,0 +1,72 @@
+{
+  "about": "What tools/context/pack.js rests on. Every default and every refusal of pack() is read from this file, so a later result changes them here and needs no code change. To record a new run: add it under sources with its own caveat, then point each model at it and update use, size, list, why and forms from its report. The why of a model completes the sentence \"In the trial MODEL ...\". pack() prints it for a model that is refused, and for a form that has no row under forms. For every other form it builds the sentence from that form's row, so the reason describes what is sent. The gap of a source names what the tool sends and the trial never showed to a model.",
+  "defaultModel": "claude-opus-5-6",
+  "marks": {
+    "minSavedPercent": 40,
+    "maxEscapePercent": 2,
+    "manyPages": 20
+  },
+  "sources": {
+    "smoke-2026-12-24": {
+      "file": "evals/results/2026-12-24-210334Z-read-smoke.md",
+      "date": "2026-12-24",
+      "stage": "smoke",
+      "trials": 1,
+      "texts": 3,
+      "itemsPerForm": 18,
+      "answersPerCall": 12,
+      "caveat": "1 trial on 3 made-up texts, not proof",
+      "gap": "The trial drew its pages with tools/context/image.js, and its list held every code and number of the text, in random order. The marks, the escapes, the lines layout, the mixed layout and a list that holds only part of the exact strings have never been shown to a model."
+    }
+  },
+  "models": {
+    "claude-opus-5-6": {
+      "source": "smoke-2026-12-24",
+      "use": true,
+      "size": "small",
+      "list": true,
+      "why": "read 18 of 18 codes and numbers at small print with the list, and wrote no more output than from text",
+      "forms": {
+        "text": { "right": 18, "of": 18, "facts": 9, "invented": 0, "output": 198 },
+        "small": { "right": 18, "of": 18, "facts": 9, "invented": 0, "output": 363 },
+        "medium": { "right": 18, "of": 18, "facts": 9, "invented": 0, "output": 198 },
+        "small+list": { "right": 18, "of": 18, "facts": 9, "invented": 0, "output": 198 },
+        "medium+list": { "right": 18, "of": 18, "facts": 9, "invented": 0, "output": 198 }
+      }
+    },
+    "claude-sonnet-5-6": {
+      "source": "smoke-2026-12-24",
+      "use": true,
+      "size": "medium",
+      "list": true,
+      "why": "read 18 of 18 codes and numbers at medium print with the list, and 15 of 18 at small print without it",
+      "forms": {
+        "text": { "right": 18, "of": 18, "facts": 9, "invented": 0, "output": 282 },
+        "small": { "right": 15, "of": 18, "facts": 9, "invented": 0, "output": 540 },
+        "medium": { "right": 18, "of": 18, "facts": 9, "invented": 0, "output": 404 },
+        "small+list": { "right": 18, "of": 18, "facts": 9, "invented": 0, "output": 521 },
+        "medium+list": { "right": 18, "of": 18, "facts": 9, "invented": 0, "output": 383 }
+      }
+    },
+    "claude-haiku-5-5": {
+      "source": "smoke-2026-12-24",
+      "use": false,
+      "size": "medium",
+      "list": true,
+      "why": "read at most 16 of 18 codes and numbers and 7 of 9 facts from images, against 18 and 9 from text, and wrote about 5 times the output",
+      "forms": {
+        "text": { "right": 18, "of": 18, "facts": 9, "invented": 0, "output": 477 },
+        "small": { "right": 6, "of": 18, "facts": 7, "invented": 1, "output": 1436 },
+        "medium": { "right": 13, "of": 18, "facts": 7, "invented": 0, "output": 1580 },
+        "small+list": { "right": 13, "of": 18, "facts": 6, "invented": 1, "output": 2166 },
+        "medium+list": { "right": 16, "of": 18, "facts": 7, "invented": 2, "output": 2286 }
+      }
+    }
+  },
+  "unknown": {
+    "use": false,
+    "size": "medium",
+    "list": true,
+    "why": "this project has not measured how it reads text in images"
+  }
+}

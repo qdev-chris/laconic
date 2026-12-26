@@ -310,6 +310,10 @@ This is not one of the 4 tests of the spec. It asks whether Laconic is shorter t
 - One of the 60 Laconic rewrites, of the 8-token example P1, contained the model's own reasoning. Without P1, Laconic by the models saves 18.3% and brief English 19.7%.
 - On the 3 standing texts (S1, S2, T1), Laconic by the models saved 19.5% and brief English 17.9%. It kept 96.3% of the atoms there, and brief English kept all of them.
 
+## The same result with less context
+
+Only a [smoke run](results/2026-12-24-210334Z-read-smoke.md) on 3 practice texts has been made, and it gives no verdict. The plan asks whether Claude models read dense text drawn as images reliably, and whether an agent does the same work from short notes when it can open the originals. [evals/context/PLAN.md](context/PLAN.md) has the design, the rules and the cost. Stage 1, the reading test, is `tools/eval-read.js`: 36 made-up texts and 12 texts cut from real files, 6 forms, 3 models, 864 calls, scored by code. `node tools/pack.js FILE` applies the same idea to a document of your own, and [context/USE.md](context/USE.md) says how far the evidence goes. `npm run eval:read -- --stage full --dry-run` prints its size. A full run is refused until a person has checked a sample of the texts. `node evals/context/cost.js` prints the expected cost, and `node evals/context/rules.js` simulates the rules. Those 2 call no model.
+
 ## The relay experiment
 
 This is not one of the 4 tests of the spec. It asks whether a guess stays marked as a guess when agents pass it on, in plain English, tagged English, Laconic and JSON. [evals/relay/PLAN.md](relay/PLAN.md) fixes how it is run and read. The tune stage has run, without Laconic. In 336 chains no tagged guess or gap turned into a fact, and no setting met the rule for the full run, so none has been made. The hedges stage then compared plain hedges with tags. 1 of 336 hedged guesses and gaps turned into a fact and 0 of 336 tagged ones, which is no clear difference. No person has read the 48 reports.

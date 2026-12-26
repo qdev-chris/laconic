@@ -1,6 +1,7 @@
 name: eval-relay
 
-# Runs the relay experiment against the Claude API (evals/relay/PLAN.md). Started by hand from the
+# Runs the relay experiment (evals/relay/PLAN.md) or, with test set to read, the reading test of images
+# (evals/context/PLAN.md, stage 1) against the Claude API. Started by hand from the
 # Actions tab. Needs a repository secret named ANTHROPIC_API_KEY. Every run but a dry run spends API
 # credits, up to max_usd, and needs the owner's go-ahead. The result files are uploaded as the
 # relay-results artifact and committed to the relay-results branch under runs/<run id>/.
@@ -8,6 +9,14 @@ name: eval-relay
 on:
   workflow_dispatch:
     inputs:
+      test:
+        description: relay is the relay experiment. read is the reading test of images, which uses stage (smoke or full), max_usd, dry_run and resume_run, and ignores the other inputs. Set max_usd to 2 for smoke and 18 for full
+        required: true
+        type: choice
+        default: relay
+        options:
+          - relay
+          - read
       models:
         description: Models, comma-separated, from claude-haiku-5-5, claude-sonnet-5-5 and claude-opus-5-5
         required: true
@@ -84,6 +93,7 @@ jobs:
           REPO: ${{ github.repository }}
           SERVER: ${{ github.server_url }}
           RESUME_RUN: ${{ inputs.resume_run }}
+          TEST: ${{ inputs.test }}
           BRANCH: relay-results
         run: |
           set -euo pipefail
@@ -97,9 +107,9 @@ jobs:
           auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
           git -c "http.$SERVER/.extraheader=$auth" fetch -q --depth 1 "$SERVER/$REPO.git" "$BRANCH"
           git checkout -q FETCH_HEAD -- "runs/$RESUME_RUN"
-          files=(runs/"$RESUME_RUN"/*-relay-*.json)
+          files=(runs/"$RESUME_RUN"/*-"$TEST"-*.json)
           if [ "${#files[@]}" -ne 1 ] || [ ! -f "${files[0]}" ]; then
-            echo "::error::Expected 1 relay result file in runs/$RESUME_RUN on branch $BRANCH."
+            echo "::error::Expected 1 $TEST result file in runs/$RESUME_RUN on branch $BRANCH."
             exit 2
           fi
           cp "${files[0]}" "$RUNNER_TEMP/relay-resume.json"
@@ -107,9 +117,10 @@ jobs:
           rm -rf "$work"
           echo "file=$RUNNER_TEMP/relay-resume.json" >> "$GITHUB_OUTPUT"
       # Inputs reach the script as environment variables, never as text pasted into the command.
-      - name: Run the relay experiment
+      - name: Run the test
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          TEST: ${{ inputs.test }}
           MODELS: ${{ inputs.models }}
           STAGE: ${{ inputs.stage }}
           SETTINGS: ${{ inputs.settings }}
@@ -118,8 +129,14 @@ jobs:
           RESUME: ${{ steps.resume.outputs.file }}
           OUT: evals/results/run-${{ github.run_id }}
         run: |
-          args=(--stage "$STAGE" --models "$MODELS" --max-usd "$MAX_USD" --out "$OUT")
-          if [ -n "$SETTINGS" ]; then args+=(--settings "$SETTINGS"); fi
+          args=(--stage "$STAGE" --max-usd "$MAX_USD" --out "$OUT")
+          if [ "$TEST" = read ]; then
+            script=tools/eval-read.js
+          else
+            script=tools/eval-relay.js
+            args+=(--models "$MODELS")
+            if [ -n "$SETTINGS" ]; then args+=(--settings "$SETTINGS"); fi
+          fi
           if [ -n "$RESUME" ]; then args+=(--resume "$RESUME"); fi
           if [ "$DRY_RUN" = 'true' ]; then
             args+=(--dry-run)
@@ -129,7 +146,8 @@ jobs:
           fi
           # The job stops at 360 minutes. The harness gets a TERM signal at 330 minutes and writes the
           # chains it has finished, and a later run can resume it.
-          timeout --signal=TERM --kill-after=120 330m node tools/eval-relay.js "${args[@]}"
+          # exec gives the job's cancel signal to timeout, which passes it on, so a cancelled run saves too.
+          exec timeout --signal=TERM --kill-after=120 330m node "$script" "${args[@]}"
       # A failed or incomplete run still has results worth keeping.
       - uses: actions/upload-artifact@v7
         if: always()
