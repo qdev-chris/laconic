@@ -2,11 +2,17 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
-const { imageTokens, textTokens, stage1, stage2, proseSaving, SIZES, ASSUMED } = require('../evals/context/cost.js');
+const { imageTokens, textTokens, stage1, stage2, stage2Parts, proseSaving, SIZES, ASSUMED, JOBS } = require('../evals/context/cost.js');
 const read = require('./eval-read.js');
+const harness = require('./eval-jobs.js');
+const { makeJobs, EPISODES } = require('./context/jobs.js');
+const page = require('./context/page.js');
+const { mulberry32 } = require('./e2/stats.js');
+const exact = require('./context/exact.js');
 const { stage1Verdict, stage1Overall, marksFor, stage2Verdict } = require('../evals/context/rules.js');
 
 test('image tokens follow the page limits and beat text at both sizes', () => {
@@ -178,6 +184,139 @@ test('PLAN.md says how much of the asked values the list of the real files holds
   quoted(read.workedNote(read.loadTexts('full')));
   const long = REAL.find((t) => t.id === 'R12');
   quoted(`With its tabs drawn as 4 spaces and ${long.planted.length} planted commits, its long text is the whole log and has about ${(Math.round(long.text.length / 1000) * 1000).toLocaleString('en-US')} characters.`);
+});
+
+test('cost.js prices the jobs of stage 2 as they are built', () => {
+  const jobs = makeJobs('full');
+  assert.deepEqual([JOBS.jobs, JOBS.questions, JOBS.episodes], [jobs.length, jobs[0].questions.length, EPISODES]);
+  const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
+  const chars = mean(jobs.map((j) => j.text.length));
+  assert.ok(Math.abs(JOBS.chars - chars) < 0.005 * chars, `chars is ${JOBS.chars}, and the built jobs have ${chars}`);
+  // Drawing all 20 takes long, so 3 stand for them.
+  const drawn = jobs.slice(0, 3).map((j) => page.render(j.text, { size: 'small', layout: 'flow' }).tokens);
+  const lists = jobs.slice(0, 3).map((j, i) => exact.budgetList(exact.extractExact(j.text, { max: Infinity }), { maxTokens: exact.defaultListBudget(drawn[i]) }));
+  assert.ok(Math.abs(JOBS.images - mean(drawn)) < 0.01 * JOBS.images, `images is ${JOBS.images}, and the built pages have ${mean(drawn)}`);
+  assert.ok(Math.abs(JOBS.listed - mean(lists.map((l) => l.items.length))) <= 2);
+  assert.ok(Math.abs(JOBS.listTokens - mean(lists.map((l) => l.tokens))) < 0.01 * JOBS.listTokens);
+});
+
+test('the parts of stage 2 add up to its arms, and counted sizes take the place of the estimates', () => {
+  for (const model of harness.MODELS) {
+    const { notes, compaction, answers } = stage2Parts(model);
+    assert.deepEqual(Object.keys(answers), harness.ARMS);
+    const arms = Object.values(stage2(model)).map((r) => r.usd);
+    const parts = [answers.full, answers.compaction + compaction, answers.notes + notes, answers.lookup, answers.images];
+    parts.forEach((usd, i) => assert.ok(Math.abs(usd - arms[i]) < 1e-12));
+    // The same sizes as the estimates change nothing, and a larger one costs more where it is used.
+    const full = textTokens(JOBS.chars) + JOBS.shell + JOBS.ask;
+    const images = JOBS.images + JOBS.listTokens + JOBS.shell + JOBS.ask;
+    assert.deepEqual(stage2Parts(model, { full, images }), stage2Parts(model));
+    const more = stage2Parts(model, { full: 1.2 * full, images: 2 * images });
+    for (const arm of ['full', 'lookup', 'images']) assert.ok(more.answers[arm] > answers[arm], arm);
+    for (const arm of ['compaction', 'notes']) assert.equal(more.answers[arm], answers[arm]);
+    assert.ok(more.notes > notes && more.compaction > compaction);
+  }
+  // 1 call by hand: the first of the 6 questions writes the whole context and reads nothing.
+  const window = Object.values(stage2('claude-opus-5-6')).map((r) => r.window);
+  const first = [textTokens(JOBS.chars), ASSUMED.compactionTokens, ASSUMED.noteTokens].map((n) => n + JOBS.shell + JOBS.ask);
+  // Each later call holds 1 more answer and 1 more question, so the mean is 2.5 of them above the first.
+  assert.deepEqual(window.slice(0, 3), first.map((n) => Math.round(n + 2.5 * (ASSUMED.answerOutput + JOBS.ask))));
+});
+
+test('PLAN.md quotes the cost of stage 2 that the dry runs and cost.js print', async () => {
+  const dry = {};
+  for (const stage of ['smoke', 'full']) {
+    const lines = [];
+    assert.equal(await harness.main(['--stage', stage, '--dry-run'], { print: (x) => lines.push(x), printErr: (x) => lines.push(x) }), 0);
+    [, dry[stage]] = /Expected about \$(\d+\.\d\d) /.exec(lines.join('\n'));
+  }
+  const out = execFileSync(process.execPath, [path.join(__dirname, '..', 'evals', 'context', 'cost.js')], { encoding: 'utf8' });
+  assert.ok(out.includes(`total for 20 jobs $${dry.full}, and for the 2 practice jobs of the smoke run $${dry.smoke}`), out);
+  quoted(`expects about $${dry.full} for the full stage and $${dry.smoke} for the smoke run`);
+  const names = { 'full history': 'Full history', 'built-in compaction': 'Built-in compaction', notes: 'Notes', 'notes and lookup': 'Notes and lookup', 'image archive': 'Image archive' };
+  const [opus, sonnet] = harness.MODELS.map((m) => stage2(m));
+  for (const [arm, label] of Object.entries(names)) quoted(`| ${label} | $${opus[arm].usd.toFixed(2)} | $${sonnet[arm].usd.toFixed(2)} | ${(100 * Math.round(opus[arm].window / 100)).toLocaleString('en-US')} |`);
+});
+
+test('PLAN.md says how far the guesses of cost.js move the full stage', () => {
+  const [opus] = harness.MODELS;
+  const full = () => 20 * harness.MODELS.flatMap((m) => Object.values(stage2(m))).reduce((a, r) => a + r.usd, 0);
+  const held = () => (100 * Math.round(stage2(opus)['notes and lookup'].window / 100)).toLocaleString('en-US');
+  // f() with 1 guess set to another value for that time.
+  const at = (table, key, value, f) => {
+    const before = table[key];
+    table[key] = value;
+    try {
+      return f();
+    } finally {
+      table[key] = before;
+    }
+  };
+  assert.deepEqual([JOBS.shortens, ASSUMED.lookups], [1, 4]);
+  quoted(`With 2 requests to shorten each note the full stage comes to about $${at(JOBS, 'shortens', 2, full).toFixed(0)}, and with 6 opened episodes a job to about $${at(ASSUMED, 'lookups', 6, full).toFixed(0)}. With no opened episode lookup holds about ${at(ASSUMED, 'lookups', 0, held)} tokens, and with 6 about ${at(ASSUMED, 'lookups', 6, held)}.`);
+  quoted(`the notes of a job cost about ${(100 * stage2Parts(opus).notes).toFixed(0)} cents to write on Opus 5.6`);
+});
+
+test('PLAN.md and the report say how much of the score is exact values, and what the best notes can get', () => {
+  const jobs = makeJobs('full');
+  const asked = jobs.flatMap((j) => j.questions.filter((q) => [].concat(q.answer).some((a) => j.exact.includes(a))));
+  assert.deepEqual([asked.length, new Set(asked.map((q) => q.key))], [60, new Set(['code', 'number', 'pair'])]);
+  // An ideal writer has 235 tokens a note. It keeps what the 3 other questions need, then as many of the
+  // 30 values as fit. The other questions are all right, and these 3 are right for the values it kept.
+  const best = (each) => {
+    const kept = jobs.flatMap((j) => j.episodes.map((e) => {
+      const gist = [e.cause, ...e.special.filter((s) => s.kind !== 'incident').map((s) => s.line.replace(/^A (word on|standing rule for the rest of the job:) /, ''))].join('; ') + (e.end === 'hold' ? ' on hold' : ' finished');
+      return Math.min(30, Math.floor((235 - textTokens(gist.length)) / each)) / 30;
+    }));
+    return Math.round(60 + (60 * kept.reduce((a, b) => a + b, 0)) / kept.length);
+  };
+  quoted(`gets ${best(13)} of 120 right at 13 tokens for each kept value, ${best(10)} at 10 tokens and ${best(8)} at 8. The mark is 116 when the full history has 120. So plain notes can pass only if the full history falls to about ${best(13) + 4} to ${best(8) + 4}.`);
+  assert.ok(harness.LIMITS.some((l) => l.includes(`the best possible notes get ${best(13)} to ${best(8)} of 120 right, and 116 are needed`)));
+});
+
+test('the limits of the report quote how often 2 equal arms bring a CONTINUE', () => {
+  const rng = mulberry32(3);
+  const draw = (p) => {
+    let k = 0;
+    for (let i = 0; i < 120; i++) if (rng() < p) k++;
+    return k;
+  };
+  const saved = { compaction: 0.75, notes: 0.95, lookup: 0.78, images: 0.75 };
+  const SIMS = 40000;
+  let alone = 0;
+  let both = 0;
+  for (let i = 0; i < SIMS; i++) {
+    const right = { full: draw(0.95), compaction: draw(0.95), notes: draw(0.75), lookup: draw(0.95) };
+    if (stage2Verdict(right, saved) === 'CONTINUE') alone += 1;
+    if (stage2Verdict({ ...right, images: draw(0.95) }, saved) === 'CONTINUE') both += 1;
+  }
+  // The table of the plan has 9% for lookup alone, from rules.js.
+  assert.ok(Math.abs(alone / SIMS - 0.09) < 0.01, `${alone / SIMS}`);
+  quoted('| 95%, 95%, 75%, 95% | 9% | 89% | 2% |');
+  assert.ok(harness.LIMITS.some((l) => l.includes(`it comes up ${((100 * both) / SIMS).toFixed(0)}% of the time with both and 9% with lookup alone`)), `${both / SIMS}`);
+});
+
+test('a reader that guesses can meet the rule, as PLAN.md says', () => {
+  const [opus] = harness.MODELS;
+  const right = Object.fromEntries(harness.ARMS.map((arm) => [arm, makeJobs('full').flatMap((job) => job.questions.map((q) => {
+    // The guess is drawn from the model, the arm and the question.
+    const hex = createHash('sha256').update(`${opus}|${arm}|${q.ask}`).digest('hex');
+    const x = parseInt(hex.slice(0, 8), 16) / 2 ** 32;
+    const guess = q.choices ? q.choices[Math.floor(x * q.choices.length)] : q.type === 'topics' ? 'search index and mail queue' : q.type === 'code' ? hex.slice(0, 12) : String(1000 + Math.floor(x * 90000));
+    return harness.scoreAnswer(job, q, guess).outcome === 'right';
+  })).filter(Boolean).length]));
+  const arms = stage2(opus);
+  const names = { compaction: 'built-in compaction', notes: 'notes', lookup: 'notes and lookup', images: 'image archive' };
+  const saved = Object.fromEntries(Object.entries(names).map(([arm, name]) => [arm, 1 - arms[name].window / arms['full history'].window]));
+  quoted(`In a test with a reader that guesses, the full history had ${right.full} of 120 right, the image archive ${right.images}, and the verdict was ${stage2Verdict(right, saved)}.`);
+});
+
+test('PLAN.md quotes the checksum and the sizes of the built jobs', async () => {
+  const lines = [];
+  await harness.main(['--digest'], { print: (x) => lines.push(x) });
+  quoted(`\`${lines[0]}\``);
+  quoted(`${JOBS.chars.toLocaleString('en-US')} characters`);
+  quoted(`about ${JOBS.images.toLocaleString('en-US')} tokens as small images`);
 });
 
 test('stage 2 verdicts, with a method that works never told to stop', () => {

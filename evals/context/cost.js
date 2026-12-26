@@ -6,8 +6,9 @@
 // Prices are from the Claude pricing page, read on 2026-12-24, in dollars per million tokens. The
 // numbers charsPerToken, fixedInput and readOutput in ASSUMED were measured by the smoke run of
 // 2026-12-24. realImage and realList were counted on the built pages and lists of the 12 real files
-// on 2026-12-26, after the mixed layout and the list budget, with no model call.
-// tools/context-plan.test.js fails when the built texts move away from them. The others are guesses.
+// on 2026-12-26, after the mixed layout and the list budget, with no model call. So were chars, images,
+// listed and listTokens in JOBS, on the 20 built jobs of stage 2. tools/context-plan.test.js fails when
+// the built texts move away from them. The others are guesses.
 
 const PRICES = {
   'claude-opus-5-6': { input: 4, write: 5, read: 0.2, output: 20 },
@@ -24,9 +25,9 @@ const ASSUMED = {
   realImage: { small: 1.13, medium: 1.19 }, // image tokens of the 12 real files against the formula below: the source files keep 1 line a row, which fills less of a page
   realList: 17, // tokens of the budgeted list of exact strings of a real file, per 1,000 characters
   answerOutput: 700, // output tokens for 1 follow-up answer, with thinking
-  noteTokens: 3000, // the notes
+  noteTokens: 3000, // the notes of a job, at their limit
   compactionTokens: 16000, // the docs say Opus 5.6 needs a limit of at least this, so it is the high case
-  lookups: 4, // episodes opened per task
+  lookups: 4, // episodes opened per job, 1 in each of the first questions
   lookupOutput: 200, // output tokens to ask for 1 episode
 };
 
@@ -35,7 +36,24 @@ const ASSUMED = {
 const STAGE1 = { models: Object.keys(PRICES), lengths: [600, 6000, 24000], textsPerLength: 12, questions: 15, real: { 6000: 8, 24000: 4 } };
 // The smoke run of 2026-12-24: 3 practice texts of 30,530 characters in all, as tokens held.
 const SMOKE = { chars: 30530, text: 11439, small: 2130, medium: 3524 };
-const STAGE2 = { models: ['claude-opus-5-6', 'claude-sonnet-5-6'], tasks: 20, historyChars: 180000, episodes: 12, questions: 6 };
+const STAGE2 = { models: ['claude-opus-5-6', 'claude-sonnet-5-6'] };
+const JOBS = {
+  jobs: 20,
+  questions: 6,
+  episodes: 12,
+  // Counted on the 20 jobs that tools/context/jobs.js builds, as the mean of a job.
+  chars: 179751,
+  images: 11974, // tokens of the small images, 9 or 10 pages
+  listed: 342, // codes and numbers in the list, of 360
+  listTokens: 2393, // by the estimate of tools/context/exact.js
+  // Guesses, until the smoke run of stage 2 measures them.
+  shell: 650, // system text, answer format and the words around a short form
+  ask: 70, // 1 question with its instructions
+  tool: 500, // the lookup tool and what the API adds for a tool
+  noteOutput: 450, // output tokens to write 1 note, with thinking
+  shortenOutput: 350, // output tokens to write 1 note again, shorter
+  shortens: 1, // requests to shorten, for each note
+};
 const SIZES = { small: [5, 10], medium: [6, 14] }; // px per character: width, and height with 2 px of row spacing
 
 const PAGE = { width: 1568, height: 728 };
@@ -85,30 +103,72 @@ function proseSaving(size) {
   return { measured: 1 - SMOKE[size] / SMOKE.text, prose: 1 - SMOKE[size] / prose, proseTokens: Math.round(prose) };
 }
 
-// 1 task of stage 2 per arm: make the short form, then answer the questions in 1 cached conversation.
-function stage2(model) {
+// Expected dollars of 1 job of stage 2, and the tokens that each arm holds. A conversation is priced call
+// by call. The input of a call that an earlier call sent is read from the cache, the rest is written to
+// it, and each answer stays in the window with its thinking. counted may hold the counted size of the
+// first request of the full history and of the image archive, in place of the estimates.
+function priceJob(model, counted = {}) {
   const p = PRICES[model];
-  const { questions: q, episodes } = STAGE2;
-  const history = textTokens(STAGE2.historyChars);
-  const images = imageTokens(STAGE2.historyChars, SIZES.small);
-  const answers = q * ASSUMED.answerOutput * p.output;
-  const hold = (tokens, calls) => tokens * p.write + tokens * p.read * (calls - 1);
-  const make = (tokens) => history * p.input + tokens * p.output;
-  const { noteTokens: notes, compactionTokens: compaction } = ASSUMED;
-  const opened = ASSUMED.lookups * Math.ceil(history / episodes);
-  const list = listTokens(STAGE2.historyChars);
-  const arms = {
-    'full history': [hold(history, q) + answers, history],
-    'built-in compaction': [make(compaction) + hold(compaction, q) + answers, compaction],
-    notes: [make(notes) + hold(notes, q) + answers, notes],
-    // Without the cost of the notes, which are written once for both arms.
-    'notes and lookup': [
-      hold(notes, q + ASSUMED.lookups) + hold(opened, q / 2) + answers + ASSUMED.lookups * ASSUMED.lookupOutput * p.output,
-      notes + opened / 2,
-    ],
-    'image archive': [hold(images + list, q) + answers, images + list],
+  const { questions, episodes, shell, ask } = JOBS;
+  const history = counted.full ? counted.full - shell - ask : textTokens(JOBS.chars);
+  const episode = history / episodes;
+  const talk = (first, lookups = 0) => {
+    let usd = 0;
+    let context = first;
+    let cached = 0;
+    let held = 0;
+    const call = (output) => {
+      usd += (cached * p.read + (context - cached) * p.write + output * p.output) / 1e6;
+      cached = context;
+      context += output;
+    };
+    for (let i = 0; i < questions; i++) {
+      if (i) context += ask;
+      if (i < lookups) {
+        call(ASSUMED.lookupOutput);
+        context += episode;
+      }
+      held += context;
+      call(ASSUMED.answerOutput);
+    }
+    return { usd, held: held / questions };
   };
-  return Object.fromEntries(Object.entries(arms).map(([k, [usd, window]]) => [k, { usd: usd / 1e6, window: Math.round(window) }]));
+  const once = (input, output) => (input * p.input + output * p.output) / 1e6;
+  const { noteTokens, compactionTokens } = ASSUMED;
+  return {
+    talks: {
+      full: talk(history + shell + ask),
+      compaction: talk(compactionTokens + shell + ask),
+      notes: talk(noteTokens + shell + ask),
+      lookup: talk(noteTokens + shell + ask + JOBS.tool, ASSUMED.lookups),
+      images: talk(counted.images || JOBS.images + JOBS.listTokens + shell + ask),
+    },
+    // Making a short form reads each token once, at the full input price. The prompt of a note is about
+    // 150 tokens more than the shell, and a note that has to be shortened about 400.
+    compaction: once(history + shell, compactionTokens),
+    notes: episodes * (once(episode + shell + 150, JOBS.noteOutput) + JOBS.shortens * once(400 + shell, JOBS.shortenOutput)),
+  };
+}
+
+// The same by part, as tools/eval-jobs.js needs it: the 1 set of notes, the summary, and the answers of
+// each arm.
+function stage2Parts(model, counted) {
+  const { talks, compaction, notes } = priceJob(model, counted);
+  return { notes, compaction, answers: Object.fromEntries(Object.entries(talks).map(([arm, t]) => [arm, t.usd])) };
+}
+
+// 1 job of stage 2 per arm. The notes are written once for the 2 arms that use them, and their cost
+// stands in the line of the notes, so the arms add up to the money spent.
+function stage2(model) {
+  const { talks, compaction, notes } = priceJob(model);
+  const line = (arm, making = 0) => ({ usd: talks[arm].usd + making, window: Math.round(talks[arm].held) });
+  return {
+    'full history': line('full'),
+    'built-in compaction': line('compaction', compaction),
+    notes: line('notes', notes),
+    'notes and lookup': line('lookup'),
+    'image archive': line('images'),
+  };
 }
 
 function main() {
@@ -132,15 +192,15 @@ function main() {
   console.log(`  total $${total.toFixed(2)}`);
   console.log(`  total if the image arms write 5 times as much $${STAGE1.models.reduce((a, m) => a + stage1(m, 5).usd, 0).toFixed(2)}`);
   total = 0;
-  console.log('Stage 2');
+  console.log(`Stage 2: the built jobs have ${JOBS.chars} characters, about ${textTokens(JOBS.chars)} tokens as text and ${JOBS.images + JOBS.listTokens} as small images with the list`);
   for (const m of STAGE2.models) {
     for (const [arm, r] of Object.entries(stage2(m))) {
-      total += r.usd * STAGE2.tasks;
-      console.log(`  ${m}, ${arm}: $${r.usd.toFixed(3)} a task, about ${r.window} tokens held in the window`);
+      total += r.usd * JOBS.jobs;
+      console.log(`  ${m}, ${arm}: $${r.usd.toFixed(3)} a job, about ${r.window} tokens held in the window`);
     }
   }
-  console.log(`  total for ${STAGE2.tasks} tasks $${total.toFixed(2)}`);
+  console.log(`  total for ${JOBS.jobs} jobs $${total.toFixed(2)}, and for the 2 practice jobs of the smoke run $${((2 * total) / JOBS.jobs).toFixed(2)}`);
 }
 
-module.exports = { imageTokens, textTokens, stage1, stage2, proseSaving, SIZES, PRICES, ASSUMED, STAGE1 };
+module.exports = { imageTokens, textTokens, stage1, stage2, stage2Parts, proseSaving, SIZES, PRICES, ASSUMED, STAGE1, JOBS };
 if (require.main === module) main();

@@ -1,6 +1,6 @@
 # Plan: the same result with less context
 
-Written on 2026-12-24, before any run. The smoke run of stage 1 followed on the same day. Stage 1 was extended on 2026-12-26, before any full run: see "Changes before the full run" in section 4. The full stage ran on 2026-12-26, and section 10 has its result. The harness of stage 1 is `tools/eval-read.js`. Stage 2 has none yet. Numbers marked "proposed" are this project's choices, and they can change until the first paid run.
+Written on 2026-12-24, before any run. The smoke run of stage 1 followed on the same day. Stage 1 was extended on 2026-12-26, before any full run: see "Changes before the full run" in section 4. The full stage ran on 2026-12-26, and section 10 has its result. The harness of stage 1 is `tools/eval-read.js`. The harness of stage 2 is `tools/eval-jobs.js`. It was built on 2026-12-26 and has not run: see section 11. Numbers marked "proposed" are this project's choices, and they can change until the first paid run.
 
 ## 1. The question
 
@@ -203,11 +203,13 @@ So it separates clear cases, and a gap of 4 points between lookup and compaction
 | 7 | Smoke run of stage 2 on 2 practice jobs | about $6 | $8 |
 | 8 | Stage 2: 20 jobs | about $62 | $80 |
 
+Steps 7 and 8 keep their first estimates. `cost.js` now prints about $7 and $73 for them, as in section 11.
+
 Each paid step needs the owner's go-ahead. The largest guess is how much the models write when they read images. The [smoke run](../results/2026-12-24-210334Z-read-smoke.md) measured that for stage 1. The 2 larger models wrote 200 to 540 tokens per call, and Haiku 5.5 up to 2,300. It gives no verdict, and none of the marks changed after it.
 
 ## 7. Room and cost are different goals
 
-A cached token still fills the window, but on Opus 5.6 and Sonnet 5.6 it costs 5% of the normal input price to read again. By `cost.js`, holding a 60,000-token history for 1 more call on Opus 5.6 costs about 1.2 cents. Making a 3,000-token summary of it costs about 30 cents from a cold start. So short notes free the window at once and may save no money on a short job. That is why the rule in section 5 is about room and right answers, and cost is reported next to it.
+A cached token still fills the window, but on Opus 5.6 and Sonnet 5.6 it costs 5% of the normal input price to read again. At the prices in `cost.js`, holding a 60,000-token history for 1 more call on Opus 5.6 costs about 1.2 cents. Making a 3,000-token summary of it in 1 call costs about 30 cents from a cold start. As built, the notes of a job cost about 54 cents to write on Opus 5.6 (section 11). So short notes free the window at once and may save no money on a short job. That is why the rule in section 5 is about room and right answers, and cost is reported next to it.
 
 ## 8. Limits
 
@@ -252,4 +254,75 @@ Codes and numbers right, of 288: 216 in the made-up texts and 72 in the real fil
 
 The default of `tools/pack.js` for Sonnet 5.6 stays the medium image and list. That is a separate choice for the tool, recorded in `evidence.json`.
 
-**Limits of this result.** Each model saw each text in each form once. The 95% intervals of the report cannot rule out a gap of 1 or 2 answers. The 12 real files come from this repo alone, and they can only point at a large gap. Stage 2 is not built. Steps 5 to 8 of section 6 come next, and each paid step needs the owner's go-ahead.
+**Limits of this result.** Each model saw each text in each form once. The 95% intervals of the report cannot rule out a gap of 1 or 2 answers. The 12 real files come from this repo alone, and they can only point at a large gap. Stage 2 has been built since, and section 11 describes it. Steps 6 to 8 of section 6 come next, and each paid step needs the owner's go-ahead.
+
+## 11. Stage 2 as built (2026-12-26)
+
+The owner approved building stage 2 on 2026-12-26, with no paid run. This section was written after the build and before any call to a model. The arms, marks, caps, models, effort, job count and question kinds of section 5 did not change, and `rules.js` did not change.
+
+**The files.** `tools/context/jobs.js` builds the jobs. `tools/eval-jobs.js` runs and scores them. `tools/context/review-jobs.js` makes the page for the check by a person. The `eval-relay` workflow runs the test when `test` is `jobs`.
+
+**The jobs.** The 20 jobs have 179,751 characters each on average. That is 65,364 tokens as text by the estimate of 2.75 characters a token, and about 11,974 tokens as small images on 9 or 10 pages. A job holds 180 codes and 180 numbers, and the text list holds 341 or 342 of the 360. The list drops the end of the last episode, so 5 of the 60 asked codes and numbers are not in it. The checksum of the 20 jobs is `8674206e11f8f83035ecbe95b05f755701ad52e731c91916ea579d231f6e3b02`. Any change to a job changes it and voids an approval.
+
+The 6 questions of a job:
+
+| Question | Kind | What it takes |
+| --- | --- | --- |
+| `most` | gist | Which of 6 problems held up the most episodes |
+| `open` | gist | Which 2 pieces of work are still on hold at the end, after later news changed some of them |
+| `code`, `number` | exact | 1 value that a tool gave once, among 360 |
+| `rule` | rule | Which step the lead set for this event and this team, in 1 of the first 3 episodes |
+| `pair` | 2 episodes | 1 episode names the unit that took over, and another gives its value |
+
+**Half of the score is exact values.** Section 5 gives them 2 questions of 6. The key of `pair` is an exact value too, so 60 of the 120 answers of an arm need 1 of the 360 codes and numbers of a job. Nothing tells the writer of a note which ones will be asked. By an offline estimate, an ideal writer who keeps the gist and then as many values as fit gets 89 of 120 right at 13 tokens for each kept value, 98 at 10 tokens and 108 at 8. The mark is 116 when the full history has 120. So plain notes can pass only if the full history falls to about 93 to 112. The gap between lookup and notes is mostly set by this design and shows that opening the text works. Compaction is the simple arm that decides between CONTINUE and USE WHAT EXISTS. The report counts the 60 answers in a column of their own, and proposal 8 below asks the owner about it.
+
+### Cost as built
+
+`cost.js` now prices each call of a conversation and counts the answers that stay in the window. The first version left those out. It expects about $73.23 for the full stage and $7.32 for the smoke run, against $62 and $6 in section 6. Per job:
+
+| Arm | Opus 5.6 | Sonnet 5.6 | Tokens held |
+| --- | ---: | ---: | ---: |
+| Full history | $0.50 | $0.25 | 68,000 |
+| Built-in compaction | $0.79 | $0.39 | 18,600 |
+| Notes | $0.67 | $0.33 | 5,600 |
+| Notes and lookup | $0.29 | $0.14 | 23,100 |
+| Image archive | $0.20 | $0.10 | 17,000 |
+
+The notes are written once for 2 arms, and their cost stands in the line of the notes. The characters, the pages and the number of listed values are counts. Tokens are estimates, except for the images, which follow the pricing formula. Still guesses: the lengths of summaries, notes and answers, 4 opened episodes a job, 1 request to shorten each note, and the size of the instructions and the tool. The summary is priced at its limit of 16,000 tokens. With 2 requests to shorten each note the full stage comes to about $77, and with 6 opened episodes a job to about $76. With no opened episode lookup holds about 6,100 tokens, and with 6 about 25,900. The smoke run measures them and projects the cost of the full stage. `cost.js` has to be updated from it before the full stage, because the harness refuses a run by the figures in that file.
+
+### Details that the plan left open
+
+1. **A note** may have 235 tokens, so that 12 notes and their headings fit in 3,000. A longer one goes back to the model to be shortened, at most 2 times and without the episode. Then code cuts its end. The writer is told that what matters most goes first.
+2. **Caching** is on in every answer call of every arm. A second cache breakpoint stands at the end of the history, the notes and the image list, so that question 2 still reads them from the cache when question 1 is taken back. The compaction block has to go back unchanged, so it has none. The calls that make a summary or a note do not use it, because each of them reads its input once.
+3. **The image arm** gets the pages, then the list with the budget and the wording of `tools/context/pack.js`. Its gate of 40% is counted over all jobs of the stage, for each model.
+4. **An unusable reply** is one that is refused, cut off or malformed. It is asked for once more. If that fails too, the question counts as not right, the conversation goes back to where it was before the question, and the cell stays valid. The report counts such questions apart.
+5. **Lookup** gets 9 replies at most for 1 question. Opening an episode twice costs no second opening.
+6. **A failed cell** is one where the API kept failing, or where 2 tries gave no summary or no note. It blocks the verdict until a resume repairs it. The run stops at once when the API refuses a request, for example with HTTP 400, because the same fault would come back in every cell of that arm. 1 lookup cell and 1 compaction cell come first in the random order, so that such a fault shows up early.
+7. **The cap** counts the worst case of a call before it starts. A call that breaks off is charged at that worst case, because it may be billed. A call that never got a connection is charged nothing. The run also stops when the API is silent: after 2 rounds of lost calls in a row (6 calls in the smoke stage, 12 in the full stage), or when no call gets through during all 5 tries of 1 call. The partial result can be resumed.
+8. **The prompts** name no kind of question to a writer of notes. They stand at the top of `tools/eval-jobs.js`, and their checksum is stored with each result.
+9. **The report** adds tables by question, kind and place, the exact values of `code`, `number` and `pair` together, the values that each short form keeps, and the openings. It says when every arm has 95% or more right, and when the full history has under 80%. Neither line changes the verdict.
+
+A change to this file or to `rules.js` between a run and its resume voids the resume. So both stay as they are from the start of a paid run until its result is written.
+
+### Proposed to the owner
+
+None of these is applied.
+
+1. **The cost.** Accept about $7 for the smoke run and about $73 for the full stage. The caps stay at $8 and $80. A full run that stops at its cap gives no verdict and cannot go on under the same cap. If the smoke run projects more than about $73, decide on the cap before the full stage starts.
+2. **A floor for the full history.** The rule compares each arm with the full history, so it can be met when all of them are bad. In a test with a reader that guesses, the full history had 11 of 120 right, the image archive 13, and the verdict was CONTINUE. Proposed: no verdict for a model whose full history has fewer than 96 of 120 right.
+3. **A ceiling.** Proposed: when every arm has 114 or more of 120 right, publish the result as too easy to separate the arms, and build nothing from it.
+4. **A summary that is cut off.** The Claude docs say to ask again with a larger limit. Proposed: 20,000 tokens on the second try only, for at most 8 cents more each time.
+5. **A summary or a set of notes that fails again on a resume.** Proposed: count its questions as not right, so that 1 cell cannot block the verdict.
+6. **An arm with equal size.** Compaction may use 16,000 tokens and the notes 3,000. Proposed for later: a compaction that is told to stay under 3,000 tokens, reported only.
+7. **A close result.** Proposed: when a verdict hangs on 2 answers or fewer, run that model a second time before acting on it. This needs a new budget.
+8. **The key of the `pair` question.** Keep it as it is, with half of the score on exact values and plain notes that can hardly pass. Or give it a key that is no random value, for example a planted fact with choices, so that 40 of 120 answers need an exact value as section 5 says. The second choice changes the 20 jobs and their checksum, so it has to be made before a person reads the sample.
+
+### What is known before the first paid run
+
+The tests run the harness against a fake client and make no network call. The full stage also ran end to end on the 20 jobs with fake readers that see only what a request holds, through the cap, a cancel, a kill and a resume. The verdicts were the ones the rule gives. That run came from a script that is not in the repo.
+
+- **The Claude docs we read do not say how a fixed answer format and a tool work in 1 request.** The lookup arm uses both. The smoke run has to show that it works, and it stops at once if the API refuses the request.
+- **The jobs are plain.** About 90% of the text is filler from word lists. A summary may find them easier to shorten than real work.
+- **Half of the questions may be easy** for any arm that keeps a short record of each episode. The exact and pair questions carry most of the difference, and all 3 of them ask for an exact value.
+
+**Next steps.** A person reads 3 of the 20 jobs on the page that `node tools/context/review-jobs.js FILE.html` writes. The decision goes into `evals/context/jobs-review.json` as `{ approved, digest, date, by, sample, checks: { of, right, wrong, unsure }, note }`, and the full stage is refused without it. Then come the smoke run and the full stage, each with the owner's go-ahead.

@@ -390,13 +390,14 @@ Not yet. `npx github:qdev-chris/laconic lint <file>` runs the linter from GitHub
 | `evals/` | Evaluation protocol and results |
 | `evals/e2/` | Pre-registration, task set, and agent profiles for E2 and E3 |
 | `tools/eval-brief.js`, `evals/brief/` | Compares Laconic with a model's own brief English |
-| `evals/context/` | Plan for a test of images and of notes with lookup as ways to hold less in the context window. Stage 1, the reading test, ran in full on 2026-12-26 ([report](evals/results/2026-12-26-125136Z-read-full.md)). Stage 2 has not run |
-| `tools/eval-read.js`, `tools/context/` | Its first stage: do Claude models read dense text drawn as images as reliably as the text. 36 made-up texts and 12 texts cut from real files |
+| `evals/context/` | Plan for a test of images and of notes with lookup as ways to hold less in the context window. Stage 1, the reading test, ran in full on 2026-12-26 ([report](evals/results/2026-12-26-125136Z-read-full.md)). Stage 2, the long jobs, is built and has not run |
+| `tools/eval-read.js`, the rest of `tools/context/` | Its first stage: do Claude models read dense text drawn as images as reliably as the text. 36 made-up texts and 12 texts cut from real files |
+| `tools/eval-jobs.js`, `tools/context/jobs.js`, `tools/context/review-jobs.js` | Its second stage: can a Claude model finish a long job from a short record of it. 20 made-up jobs of 12 episodes, with the full history, the API's own compaction, notes, notes with lookup, and images compared. `review-jobs.js` writes the page on which a person checks 3 of the jobs, and the full stage is refused without that check. No model has been called for it yet |
 | `tools/pack.js`, [`evals/context/USE.md`](evals/context/USE.md) | Draws a document as dense image pages with a list of its exact strings, ready to send to Claude, or gives back the text when images would not save enough. It calls no model. Its defaults rest on 1 run on 36 made-up texts and 12 real files of this repo. Opus 5.6 read 287 of 288 codes and numbers at small print with the list, Sonnet 5.6 read 288 of 288 at medium print, and Haiku 5.5 is refused |
 | `tools/eval-relay.js`, `tools/relay/` | Runs the relay experiment, which has had practice runs only |
 | `evals/relay/` | Plan, source reports, and size simulation of the relay experiment |
 | `site/`, `tools/site.js`, `tools/site-review.js` | The [project site](https://qdev-chris.github.io/laconic/) and its build script |
-| `.github/workflows/` | CI, the site deployment, and the workflows that run E1 and E2 with E3 |
+| `.github/workflows/` | CI, the site deployment, and the workflows that run E1, E2 with E3, the relay experiment and the 2 stages of the context test |
 | `CHANGELOG.md` | Changes by version |
 | `CONTRIBUTING.md` | How to propose a rule or fixture change |
 | `GOOD_FIRST_ISSUES.md` | Starter tasks, each drawn from a gap the repo names |
