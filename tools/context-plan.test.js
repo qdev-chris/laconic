@@ -13,7 +13,7 @@ const { makeJobs, EPISODES } = require('./context/jobs.js');
 const page = require('./context/page.js');
 const { mulberry32 } = require('./e2/stats.js');
 const exact = require('./context/exact.js');
-const { stage1Verdict, stage1Overall, marksFor, stage2Verdict } = require('../evals/context/rules.js');
+const { stage1Verdict, stage1Overall, marksFor, stage2Verdict, stage2Outcome } = require('../evals/context/rules.js');
 
 test('image tokens follow the page limits and beat text at both sizes', () => {
   assert.equal(imageTokens(600, SIZES.small), 64); // 224 x 224 px
@@ -101,8 +101,15 @@ test('the simulation gives the pass rates that PLAN.md states', () => {
   assert.ok(near(usable('image as good as text', strict), 60, 3));
   assert.ok(plan.includes(`With a mark of 1 for each kind, the equally good reader passed both sets ${usable('image as good as text', strict)} of the time`));
   assert.ok(plan.includes(`the equally good reader passes ${good[3]} of the time and the reader that is 5 points worse passes ${worse[3]} of the time`));
-  // Stage 2 draws as it did, so its table in the plan still holds.
+  // Stage 2 draws as it did before the floor and the ceiling.
   assert.match(out, /95%, 95%, 75%, 95%: USE WHAT EXISTS 89%, CONTINUE 9%, STOP 2%/);
+  // Its table in the plan has a row for each case.
+  const cases = [...out.matchAll(/^ {2}((?:\d+%, ){3}\d+%): (.+)\n {4}hangs on 2 answers or fewer: (\d+%)$/gm)].map(([, rates, outcomes, close]) => {
+    const share = Object.fromEntries(outcomes.split(', ').map((x) => /^(.+) (\d+%)$/.exec(x).slice(1)));
+    return `| ${[rates, ...['NO VERDICT', 'TOO EASY', 'CONTINUE', 'USE WHAT EXISTS', 'STOP'].map((k) => share[k] || '0%'), close].join(' | ')} |`;
+  });
+  assert.equal(cases.length, 8);
+  assert.ok(plan.includes(`${cases.join('\n')}\n\n`), cases.join('\n'));
 });
 
 // The 12 real texts as built, in tokens: the text by the estimate of cost.js, the pages and the list as counted.
@@ -233,6 +240,11 @@ test('PLAN.md quotes the cost of stage 2 that the dry runs and cost.js print', a
   const out = execFileSync(process.execPath, [path.join(__dirname, '..', 'evals', 'context', 'cost.js')], { encoding: 'utf8' });
   assert.ok(out.includes(`total for 20 jobs $${dry.full}, and for the 2 practice jobs of the smoke run $${dry.smoke}`), out);
   quoted(`expects about $${dry.full} for the full stage and $${dry.smoke} for the smoke run`);
+  // A repeat runs 1 model alone.
+  const alone = [];
+  for (const model of harness.MODELS) await harness.main(['--stage', 'full', '--dry-run', '--model', model], { print: (x) => alone.push(x), printErr: (x) => alone.push(x) });
+  const [first, second] = [...alone.join('\n').matchAll(/Expected about \$(\d+\.\d\d) /g)].map((m) => Math.round(Number(m[1])));
+  quoted(`It would cost about $${first} for Opus 5.6 or $${second} for Sonnet 5.6, and it needs its own budget.`);
   const names = { 'full history': 'Full history', 'built-in compaction': 'Built-in compaction', notes: 'Notes', 'notes and lookup': 'Notes and lookup', 'image archive': 'Image archive' };
   const [opus, sonnet] = harness.MODELS.map((m) => stage2(m));
   for (const [arm, label] of Object.entries(names)) quoted(`| ${label} | $${opus[arm].usd.toFixed(2)} | $${sonnet[arm].usd.toFixed(2)} | ${(100 * Math.round(opus[arm].window / 100)).toLocaleString('en-US')} |`);
@@ -257,21 +269,37 @@ test('PLAN.md says how far the guesses of cost.js move the full stage', () => {
   quoted(`the notes of a job cost about ${(100 * stage2Parts(opus).notes).toFixed(0)} cents to write on Opus 5.6`);
 });
 
-test('PLAN.md and the report say how much of the score is exact values, and what the best notes can get', () => {
+test('PLAN.md and the report say how much of the score is exact values, and what good notes can get', () => {
   const jobs = makeJobs('full');
   const asked = jobs.flatMap((j) => j.questions.filter((q) => [].concat(q.answer).some((a) => j.exact.includes(a))));
-  assert.deepEqual([asked.length, new Set(asked.map((q) => q.key))], [60, new Set(['code', 'number', 'pair'])]);
-  // An ideal writer has 235 tokens a note. It keeps what the 3 other questions need, then as many of the
-  // 30 values as fit. The other questions are all right, and these 3 are right for the values it kept.
-  const best = (each) => {
+  assert.deepEqual([asked.length, new Set(asked.map((q) => q.key))], [40, new Set(['code', 'number'])]);
+  quoted(`So ${asked.length} of the 120 answers of an arm need an exact value.`);
+  // A writer with 235 tokens a note keeps what the 4 other questions need, then as many of the 30 values as
+  // fit. The other questions are all right, and these 2 are right for the values it kept. What it needs is
+  // taken in 3 wordings: the whole lines, the lines without the advice to tell somebody first, and a short
+  // form of the same facts.
+  const wordings = { whole: (l) => l, plain: (l) => l.replace(/, so tell them first .+$/, '') };
+  wordings.short = (l) => wordings.plain(l)
+    .replace(/^The (.+) depends on (.+)$/, '$1: $2')
+    .replace(/ is retired, and (\S+) does its work from now on\.$/, ' -> $1')
+    .replace(/^the (.+), which was .*(finished now|on hold now).*$/, '$1 $2')
+    .replace(/^when (.+) a unit of the (\w+) team, (.+)\.$/, '$2, $1: $3')
+    .replace('When a unit gives trouble and nothing else was agreed', 'else');
+  assert.deepEqual(['The railway depends on eager-ribbon, so tell them first if it ever has to go down.', 'bold-beacon is retired, and eager-ribbon does its work from now on.'].map(wordings.short), ['railway: eager-ribbon', 'bold-beacon -> eager-ribbon']);
+  const estimate = (wording, each) => {
     const kept = jobs.flatMap((j) => j.episodes.map((e) => {
-      const gist = [e.cause, ...e.special.filter((s) => s.kind !== 'incident').map((s) => s.line.replace(/^A (word on|standing rule for the rest of the job:) /, ''))].join('; ') + (e.end === 'hold' ? ' on hold' : ' finished');
-      return Math.min(30, Math.floor((235 - textTokens(gist.length)) / each)) / 30;
+      const gist = [e.cause, ...e.special.filter((s) => s.kind !== 'incident').map((s) => wordings[wording](s.line.replace(/^A (word on|standing rule for the rest of the job:) /, '')))].join('; ') + (e.end === 'hold' ? ' on hold' : ' finished');
+      return Math.max(0, Math.min(30, Math.floor((235 - textTokens(gist.length)) / each))) / 30;
     }));
-    return Math.round(60 + (60 * kept.reduce((a, b) => a + b, 0)) / kept.length);
+    return Math.round(80 + (40 * kept.reduce((a, b) => a + b, 0)) / kept.length);
   };
-  quoted(`gets ${best(13)} of 120 right at 13 tokens for each kept value, ${best(10)} at 10 tokens and ${best(8)} at 8. The mark is 116 when the full history has 120. So plain notes can pass only if the full history falls to about ${best(13) + 4} to ${best(8) + 4}.`);
-  assert.ok(harness.LIMITS.some((l) => l.includes(`the best possible notes get ${best(13)} to ${best(8)} of 120 right, and 116 are needed`)));
+  const [whole, plain, short] = Object.keys(wordings).map((w) => [13, 10, 8].map((each) => estimate(w, each)));
+  quoted(`it gets ${plain[0]} of 120 right at 13 tokens for each kept value, ${plain[1]} at 10 tokens and ${plain[2]} at 8. With the whole lines it gets ${whole[0]}, ${whole[1]} and ${whole[2]}. With the same facts in a short form, such as "railway: eager-ribbon", it gets ${short[0]}, ${short[1]} and ${short[2]}.`);
+  quoted(`when the full history falls to about ${plain[0] + 4} to ${plain[2] + 4}, or to about ${short[0] + 4} to ${short[2] + 4} with the short form.`);
+  assert.ok(harness.LIMITS.some((l) => l.includes(`in nearly the words of the job get about ${plain[0]} to ${plain[2]} of 120 right, and notes with the same facts in a shorter form about ${short[0]} to ${short[2]}.`)));
+  // The other 4 questions may be easy for such notes, and both texts say so.
+  quoted('**4 of the 6 questions may be easy**');
+  assert.ok(harness.LIMITS.some((l) => l.includes('The gist, rule and pair questions, 4 of the 6, may be near the top')));
 });
 
 test('the limits of the report quote how often 2 equal arms bring a CONTINUE', () => {
@@ -292,11 +320,11 @@ test('the limits of the report quote how often 2 equal arms bring a CONTINUE', (
   }
   // The table of the plan has 9% for lookup alone, from rules.js.
   assert.ok(Math.abs(alone / SIMS - 0.09) < 0.01, `${alone / SIMS}`);
-  quoted('| 95%, 95%, 75%, 95% | 9% | 89% | 2% |');
+  quoted('| 95%, 95%, 75%, 95% | 0% | 0% | 9% | 89% | 2% | 26% |');
   assert.ok(harness.LIMITS.some((l) => l.includes(`it comes up ${((100 * both) / SIMS).toFixed(0)}% of the time with both and 9% with lookup alone`)), `${both / SIMS}`);
 });
 
-test('a reader that guesses can meet the rule, as PLAN.md says', () => {
+test('a reader that guesses can meet the marks and falls under the floor, as PLAN.md says', () => {
   const [opus] = harness.MODELS;
   const right = Object.fromEntries(harness.ARMS.map((arm) => [arm, makeJobs('full').flatMap((job) => job.questions.map((q) => {
     // The guess is drawn from the model, the arm and the question.
@@ -308,7 +336,8 @@ test('a reader that guesses can meet the rule, as PLAN.md says', () => {
   const arms = stage2(opus);
   const names = { compaction: 'built-in compaction', notes: 'notes', lookup: 'notes and lookup', images: 'image archive' };
   const saved = Object.fromEntries(Object.entries(names).map(([arm, name]) => [arm, 1 - arms[name].window / arms['full history'].window]));
-  quoted(`In a test with a reader that guesses, the full history had ${right.full} of 120 right, the image archive ${right.images}, and the verdict was ${stage2Verdict(right, saved)}.`);
+  assert.notEqual(stage2Verdict(right, saved), 'STOP');
+  quoted(`In a test with a reader that guesses, the full history had ${right.full} of 120 right and the image archive ${right.images}. The marks alone say ${stage2Verdict(right, saved)} there, and the floor makes it ${stage2Outcome(right, saved)}.`);
 });
 
 test('PLAN.md quotes the checksum and the sizes of the built jobs', async () => {
@@ -317,6 +346,14 @@ test('PLAN.md quotes the checksum and the sizes of the built jobs', async () => 
   quoted(`\`${lines[0]}\``);
   quoted(`${JOBS.chars.toLocaleString('en-US')} characters`);
   quoted(`about ${JOBS.images.toLocaleString('en-US')} tokens as small images`);
+  quoted(`That is ${textTokens(JOBS.chars).toLocaleString('en-US')} tokens as text`);
+  // What the text list holds, and which asked values it lacks.
+  const jobs = makeJobs('full');
+  const lists = jobs.map((j) => harness.buildForms(j).list);
+  const sizes = lists.map((l) => l.length);
+  quoted(`the text list holds ${Math.min(...sizes)} or ${Math.max(...sizes)} of the 360`);
+  const asked = jobs.flatMap((j, i) => j.questions.filter((q) => ['code', 'number'].includes(q.key)).map((q) => lists[i].includes(q.answer)));
+  quoted(`so ${asked.filter((x) => !x).length} of the ${asked.length} asked codes and numbers are not in it`);
 });
 
 test('stage 2 verdicts, with a method that works never told to stop', () => {

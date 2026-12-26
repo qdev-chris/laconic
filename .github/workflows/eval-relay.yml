@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       test:
-        description: relay is the relay experiment. read is the reading test of images, which uses stage (smoke or full), max_usd, dry_run and resume_run, and ignores the other inputs. Set max_usd to 2 for smoke and 18 for full. jobs is stage 2 of the context test, uses the same inputs as read. Set max_usd to 8 for smoke and 80 for full
+        description: relay is the relay experiment. read is the reading test of images, which uses stage (smoke or full), max_usd, dry_run and resume_run, and ignores the other inputs. Set max_usd to 2 for smoke and 18 for full. jobs is stage 2 of the context test, uses the same inputs as read. Set max_usd to 8 for smoke and 80 for full. To repeat 1 model of a full jobs run, set models to that model
         required: true
         type: choice
         default: relay
@@ -20,7 +20,7 @@ on:
           - read
           - jobs
       models:
-        description: Models, comma-separated, from claude-haiku-5-5, claude-sonnet-5-5 and claude-opus-5-5
+        description: For relay, models, comma-separated, from claude-haiku-5-5, claude-sonnet-5-5 and claude-opus-5-5. For jobs, keep the default to run both of its models, or name claude-opus-5-6 or claude-sonnet-5-6 to run that one alone
         required: true
         default: claude-haiku-5-5
       stage:
@@ -138,7 +138,12 @@ jobs:
           args=(--stage "$STAGE" --max-usd "$MAX_USD" --out "$OUT")
           case "$TEST" in
             read) script=tools/eval-read.js ;;
-            jobs) script=tools/eval-jobs.js ;;
+            jobs)
+              script=tools/eval-jobs.js
+              # The default of the input stands for both models of this test. Any other name goes to the
+              # harness, which refuses one that it does not know, so a typing error never runs both.
+              if [ "$MODELS" != claude-haiku-5-5 ]; then args+=(--model "$MODELS"); fi
+              ;;
             *)
               script=tools/eval-relay.js
               args+=(--models "$MODELS")

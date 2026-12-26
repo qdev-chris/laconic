@@ -1,6 +1,6 @@
 # Plan: the same result with less context
 
-Written on 2026-12-24, before any run. The smoke run of stage 1 followed on the same day. Stage 1 was extended on 2026-12-26, before any full run: see "Changes before the full run" in section 4. The full stage ran on 2026-12-26, and section 10 has its result. The harness of stage 1 is `tools/eval-read.js`. The harness of stage 2 is `tools/eval-jobs.js`. It was built on 2026-12-26 and has not run: see section 11. Numbers marked "proposed" are this project's choices, and they can change until the first paid run.
+Written on 2026-12-24, before any run. The smoke run of stage 1 followed on the same day. Stage 1 was extended on 2026-12-26, before any full run: see "Changes before the full run" in section 4. The full stage ran on 2026-12-26, and section 10 has its result. The harness of stage 1 is `tools/eval-read.js`. The harness of stage 2 is `tools/eval-jobs.js`. It was built on 2026-12-26 and has not run. The owner approved 6 changes to it on the same day: see section 11. Numbers marked "proposed" are this project's choices, and they can change until the first paid run.
 
 ## 1. The question
 
@@ -146,7 +146,7 @@ In a simulation with independent answers, a setting that reads as well as text c
 
 ## 5. Stage 2: can the agent do the same work?
 
-**Tasks.** 20 long jobs. Each has a history of 12 episodes and about 180,000 characters, built by the same kind of script, and then 6 follow-up questions in 1 conversation. For each job, 2 questions need only the gist, 2 need an exact value, 1 depends on a rule set in an early episode, and 1 needs 2 episodes together. Code scores every answer. The order of the 6 questions rotates across the jobs, and a job has the same order in every arm.
+**Tasks.** 20 long jobs. Each has a history of 12 episodes and about 180,000 characters, built by the same kind of script, and then 6 follow-up questions in 1 conversation. For each job, 2 questions need only the gist, 2 need an exact value, 1 depends on a rule set in an early episode, and 1 needs 2 episodes together. So 40 of the 120 answers of an arm need an exact value. Code scores every answer. The order of the 6 questions rotates across the jobs, and a job has the same order in every arm.
 
 **Arms**
 
@@ -163,30 +163,40 @@ The 2 notes arms differ only in the tool, so a gap between them is due to lookup
 **Settings**
 
 - Claude Opus 5.6 and Sonnet 5.6, at effort medium, with prompt caching on in every arm.
-- Compaction uses the beta header `compact-2026-09-04` and `max_tokens` 16,000, because the [Claude docs](https://platform.claude.com/docs/en/build-with-claude/compaction-on-demand) say that Opus 5.6 needs at least that. Its usage is read from `usage.iterations`. If no summary comes back it is tried once more, and then the cell has failed.
+- Compaction uses the beta header `compact-2026-09-04` and `max_tokens` 16,000, because the [Claude docs](https://platform.claude.com/docs/en/build-with-claude/compaction-on-demand) say that Opus 5.6 needs at least that. Its usage is read from `usage.iterations`. If no summary comes back it is tried once more, with `max_tokens` 20,000 when the first one was cut off at 16,000. If that fails too, the cell has failed.
 - An opened episode stays in the conversation. At most 6 can be opened per job.
 - The image archive runs only on a model with a usable setting. Before it runs, the token-counting endpoint has to show that it can save 40%.
 
 **Measures.** The share of answers that are right. The tokens held, which is the mean input of the 6 calls that give a final answer, cached tokens included. The largest input of any call. The cost per right answer, where each arm carries the full cost of making its own short form.
 
-**The rule.** `rules.js` holds it as code. It gives a verdict for each model, on 120 answers per arm. An arm is **good enough** when it has at most 4 fewer right answers than the full history and at least 40% fewer tokens held. The first line that fits decides:
+**Failures.** An unusable answer is asked for once more, and then it counts as not right. A summary or a set of notes that fails blocks the verdict until a resume. If it fails again on the resume, its questions count as not right, and it blocks no more. This is for a model that gives no usable summary or note, because the reply is refused, cut off or malformed. An outage of the API is no such failure, and it is never scored as a wrong answer.
 
-1. **CONTINUE:** notes and lookup, or the image archive, is good enough. If compaction or plain notes is good enough too, it also has at least 6 more right answers than the better of those. Build it as a small open tool, and test it on real agent work next.
-2. **USE WHAT EXISTS:** compaction or plain notes is good enough. Publish that and build nothing.
-3. **STOP:** nothing is good enough. Publish the result.
+**The rule.** `rules.js` holds it as code. It gives a verdict for each model, on 120 answers per arm. A run that is cut short or has a failed or missing cell gives no verdict. An arm is **good enough** when it has at most 4 fewer right answers than the full history and at least 40% fewer tokens held. The first line that fits decides:
 
-A run that is cut short or has a failed cell gives no verdict. The report gives a 95% interval for each difference, from resampling whole jobs.
+1. **NO VERDICT:** the full history has fewer than 96 of 120 right. The rule compares each arm with it, so it would say little.
+2. **TOO EASY:** every arm that ran has at least 114 of 120 right, so this set does not separate them. Publish the result and build nothing from it.
+3. **CONTINUE:** notes and lookup, or the image archive, is good enough. If compaction or plain notes is good enough too, it also has at least 6 more right answers than the better of those. Build it as a small open tool, and test it on real agent work next.
+4. **USE WHAT EXISTS:** compaction or plain notes is good enough. Publish that and build nothing.
+5. **STOP:** nothing is good enough. Publish the result.
+
+**A close result.** When a verdict hangs on 2 answers or fewer, the report says so and says to run that model a second time before acting on it. The budget of that repeat is asked for separately, and nothing repeats on its own. An outcome is close when some change of at most 2 answers, in total over the arms of that model, gives another outcome. The tokens held are not varied. This looks at the outcome only, and not at which arm brings it. Act on a close result only if the first run and its repeat give the same verdict. Otherwise the result is unclear, and no third run is asked for. This rule is a choice that this project made while it built the test, before any run.
+
+The report gives a 95% interval for each difference, from resampling whole jobs.
 
 What the rule does in a simulation with independent answers:
 
-| True share right: full, compaction, notes, notes and lookup | CONTINUE | USE WHAT EXISTS | STOP |
-| --- | ---: | ---: | ---: |
-| 95%, 95%, 75%, 95% | 9% | 89% | 2% |
-| 95%, 91%, 75%, 95% | 55% | 38% | 7% |
-| 95%, 85%, 75%, 95% | 89% | 2% | 9% |
-| 95%, 75%, 70%, 85% | 5% | 0% | 95% |
+| True share right: full, compaction, notes, notes and lookup | NO VERDICT | TOO EASY | CONTINUE | USE WHAT EXISTS | STOP | Close |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 95%, 95%, 75%, 95% | 0% | 0% | 9% | 89% | 2% | 26% |
+| 95%, 91%, 75%, 95% | 0% | 0% | 55% | 38% | 7% | 51% |
+| 95%, 85%, 75%, 95% | 0% | 0% | 89% | 2% | 9% | 26% |
+| 95%, 75%, 70%, 85% | 0% | 0% | 5% | 0% | 95% | 10% |
+| 80%, 80%, 60%, 80% | 44% | 0% | 13% | 32% | 11% | 50% |
+| 70%, 70%, 50%, 70% | 99% | 0% | 0% | 0% | 1% | 2% |
+| 97%, 97%, 97%, 97% | 0% | 75% | 0% | 24% | 0% | 70% |
+| 99%, 99%, 99%, 99% | 0% | 100% | 0% | 0% | 0% | 3% |
 
-So it separates clear cases, and a gap of 4 points between lookup and compaction is close to a coin toss.
+So it separates clear cases, and a gap of 4 points between lookup and compaction is close to a coin toss. The last column is the share of results that hang on 2 answers or fewer. Such results will be common, so a repeat of at least 1 model may well be needed. The floor is a mark on the count and not on the true share: a full history that is truly at 80% falls under it more than 4 times in 10.
 
 ## 6. Order of work, size and cost
 
@@ -203,7 +213,7 @@ So it separates clear cases, and a gap of 4 points between lookup and compaction
 | 7 | Smoke run of stage 2 on 2 practice jobs | about $6 | $8 |
 | 8 | Stage 2: 20 jobs | about $62 | $80 |
 
-Steps 7 and 8 keep their first estimates. `cost.js` now prints about $7 and $73 for them, as in section 11.
+Steps 7 and 8 keep their first estimates. `cost.js` now prints about $7 and $73 for them, as in section 11. A repeat of 1 model after a close result is in neither figure and in neither cap. It would cost about $49 for Opus 5.6 or $24 for Sonnet 5.6, and it needs its own budget.
 
 Each paid step needs the owner's go-ahead. The largest guess is how much the models write when they read images. The [smoke run](../results/2026-12-24-210334Z-read-smoke.md) measured that for stage 1. The 2 larger models wrote 200 to 540 tokens per call, and Haiku 5.5 up to 2,300. It gives no verdict, and none of the marks changed after it.
 
@@ -221,7 +231,7 @@ A cached token still fills the window, but on Opus 5.6 and Sonnet 5.6 it costs 5
 ## 9. Decisions for the owner
 
 1. **The goal.** Proposed: tokens held in the window first, and cost second.
-2. **The marks.** Proposed: the numbers in `rules.js`.
+2. **The marks.** Proposed: the numbers in `rules.js`. For stage 2 the owner approved the floor of 96, the ceiling of 114 and the 2 answers of a close result on 2026-12-26 (section 11).
 3. **Who reads the samples** in steps 2 and 6. It takes no code. The person should not be the one who wrote the generator.
 4. **The marks of the real set in stage 1.** Applied as proposed on 2026-12-26: 3 for each kind (section 4, point 3). The owner can overturn it before the full run.
 
@@ -258,11 +268,40 @@ The default of `tools/pack.js` for Sonnet 5.6 stays the medium image and list. T
 
 ## 11. Stage 2 as built (2026-12-26)
 
-The owner approved building stage 2 on 2026-12-26, with no paid run. This section was written after the build and before any call to a model. The arms, marks, caps, models, effort, job count and question kinds of section 5 did not change, and `rules.js` did not change.
+The owner approved building stage 2 on 2026-12-26, with no paid run. This section was written after the build and before any call to a model. Later on the same day the owner approved 6 of the 8 changes that the first version of this section had proposed, again with no paid run. They are applied and listed below. The arms, the 3 marks of section 5 (4 fewer, 6 more, 40%), the caps, models, effort, job count and question kinds did not change.
+
+### Approved by the owner on 2026-12-26 and applied
+
+1. **The key of `pair`.** It was 1 of the random values, so 60 of 120 answers needed an exact value. Now it is a planted fact with 5 choices: who depends on the unit that took over. The question still needs both episodes. Exact values are back to 40 of 120, as section 5 says.
+2. **A floor.** No verdict for a model whose full history has fewer than 96 of 120 right.
+3. **A ceiling.** When every arm that ran has at least 114 of 120 right, the result is TOO EASY. It is published, and nothing is built from it.
+4. **A longer second try.** When a summary is cut off at 16,000 tokens, the second try gets 20,000. On Opus 5.6 that is at most 8 cents more to write it, and about 2 cents more to carry it through the answers. The first try stays at 16,000. The cap counts the worst case of the larger request before it starts.
+5. **A repeated failure.** A summary or a set of notes that failed and fails again on a resume counts its questions as not right. A first failure still blocks the verdict until a resume. An outage of the API never counts.
+6. **A close result.** When a verdict hangs on 2 answers or fewer, the report says so and says to run that model a second time before acting. The budget of the repeat is asked for separately. Nothing repeats on its own.
+
+The order is: a failed or missing cell gives no verdict, then the floor, then the ceiling, then the 3 lines that section 5 had before.
+
+### Choices made in the build that the owner did not decide
+
+The owner can overturn each of these before the first paid run.
+
+- **Close** means that some change of 1 or 2 answers, in total over the arms of a model, gives another outcome. The tokens held are not varied. If lookup brings a CONTINUE by 1 answer and the image archive brings it with room to spare, the result is not close.
+- **After a repeat**, the project acts only when both runs give the same verdict. Otherwise the result is unclear, and no third run is asked for.
+- **The ceiling** also counts an arm that saves less than 40%. An image archive that its gate left out has no part in it.
+- **The 20,000 tokens** are for a summary that was cut off at the limit. After a refusal or an empty summary the second try stays at 16,000, and a resume starts at 16,000 again.
+- **1 failure** is 1 run in which both tries of a summary, or of 1 note, came back unusable. The second such run counts. A failure of the notes belongs to the whole set, even when another episode fails the next time, and a counted set costs both arms with notes 6 answers each. That is more than the mark of 4, so 1 counted cell can decide a verdict.
+- **A good summary in between** starts the count again. If a summary fails, comes back on the resume, and an outage or a stop then cuts its questions short, the next failure is a first failure.
+- **A reply without a stop reason** counts as a lost call, for every kind of call. It is charged at its worst case and asked for again.
+- **The money and the tokens** of a counted cell: the arm carries what each run paid for the summary or the notes, also when that run ended in an outage. Lost calls, answers paid before an outage, and a summary or notes that a stopped run left unfinished are in the total spent only. Its tokens held are taken over the jobs that have answers, against the full history of those same jobs.
+- **A repeat** is a fresh full run with `--model` and the name of 1 model. In the workflow the input `models` names it, and its default runs both. A resume has to use the same models as the run it goes on from. The cap for a repeat is not lowered: up to $80 is allowed, so the approved budget has to be given as `--max-usd`.
+- **The planted fact** is said by the lead, in 3 episodes of a job. Each of these names all 5 choices once, for 5 different units.
+- **The order of the lines** for `pair` is set by the number of the job, so that the unit asked for is named before the other in half of the jobs, in each of the 2 episodes.
+
+### The build
 
 **The files.** `tools/context/jobs.js` builds the jobs. `tools/eval-jobs.js` runs and scores them. `tools/context/review-jobs.js` makes the page for the check by a person. The `eval-relay` workflow runs the test when `test` is `jobs`.
 
-**The jobs.** The 20 jobs have 179,751 characters each on average. That is 65,364 tokens as text by the estimate of 2.75 characters a token, and about 11,974 tokens as small images on 9 or 10 pages. A job holds 180 codes and 180 numbers, and the text list holds 341 or 342 of the 360. The list drops the end of the last episode, so 5 of the 60 asked codes and numbers are not in it. The checksum of the 20 jobs is `8674206e11f8f83035ecbe95b05f755701ad52e731c91916ea579d231f6e3b02`. Any change to a job changes it and voids an approval.
+**The jobs.** The 20 jobs have 179,749 characters each on average. That is 65,364 tokens as text by the estimate of 2.75 characters a token, and about 11,968 tokens as small images on 9 or 10 pages. A job holds 180 codes and 180 numbers, and the text list holds 341 or 342 of the 360. The list drops the end of the last episode, so 4 of the 40 asked codes and numbers are not in it. The checksum of the 20 jobs is `0eeaadf40b5b48dcdce77172badcaec1e32f32b03123155b51d3694f820d6d5e`. The new `pair` question and the order of its lines changed it. Any change to a job changes it and voids an approval.
 
 The 6 questions of a job:
 
@@ -272,9 +311,11 @@ The 6 questions of a job:
 | `open` | gist | Which 2 pieces of work are still on hold at the end, after later news changed some of them |
 | `code`, `number` | exact | 1 value that a tool gave once, among 360 |
 | `rule` | rule | Which step the lead set for this event and this team, in 1 of the first 3 episodes |
-| `pair` | 2 episodes | 1 episode names the unit that took over, and another gives its value |
+| `pair` | 2 episodes | 1 episode names the unit that took over, and in another the lead says who depends on that unit, with 5 choices |
 
-**Half of the score is exact values.** Section 5 gives them 2 questions of 6. The key of `pair` is an exact value too, so 60 of the 120 answers of an arm need 1 of the 360 codes and numbers of a job. Nothing tells the writer of a note which ones will be asked. By an offline estimate, an ideal writer who keeps the gist and then as many values as fit gets 89 of 120 right at 13 tokens for each kept value, 98 at 10 tokens and 108 at 8. The mark is 116 when the full history has 120. So plain notes can pass only if the full history falls to about 93 to 112. The gap between lookup and notes is mostly set by this design and shows that opening the text works. Compaction is the simple arm that decides between CONTINUE and USE WHAT EXISTS. The report counts the 60 answers in a column of their own, and proposal 8 below asks the owner about it.
+**The `pair` question.** Example, from J03: "During the parcel tracker upgrade, bold-beacon was retired and another unit took over its work. Who depends on that other unit, as the lead said during the recipe finder cleanup?" 1 episode says that eager-ribbon does the work of bold-beacon from now on. Another says: "The railway depends on eager-ribbon, so tell them first if it ever has to go down." Both units that took over in the first episode have such a line in the second, with different choices, so neither episode answers the question alone. Each choice is the key in 4 of the 20 jobs. A guess that uses 1 of the 2 episodes or none, by a constant choice, a place or a count, is right in at most 6 of 20 jobs, where chance gives 4. A reader who knows both units that took over, but not which unit each one replaced, has to guess between 2. Taking the one that comes first, or last, is right in 10 of 20 jobs, in either episode. Tests check this.
+
+**A third of the score is exact values.** 40 of the 120 answers of an arm need 1 of the 360 codes and numbers of a job. Nothing tells the writer of a note which ones will be asked. This is an offline estimate for a writer who keeps the lines that the 4 other questions need, and then as many values as fit. With those lines almost as they stand, without the advice to tell somebody first, it gets 98 of 120 right at 13 tokens for each kept value, 103 at 10 tokens and 109 at 8. With the whole lines it gets 96, 100 and 106. With the same facts in a short form, such as "railway: eager-ribbon", it gets 100, 106 and 113. None of these is an upper bound, because a still shorter wording keeps more. The mark is 116 when the full history has 120. So by this estimate plain notes pass when the full history falls to about 102 to 113, or to about 104 to 117 with the short form. The gap between lookup and notes on these 40 answers is mostly set by this design and shows that opening the text works. Compaction is the simple arm that decides most often between CONTINUE and USE WHAT EXISTS. The report counts the 40 answers in a column of their own.
 
 ### Cost as built
 
@@ -297,32 +338,26 @@ The notes are written once for 2 arms, and their cost stands in the line of the 
 3. **The image arm** gets the pages, then the list with the budget and the wording of `tools/context/pack.js`. Its gate of 40% is counted over all jobs of the stage, for each model.
 4. **An unusable reply** is one that is refused, cut off or malformed. It is asked for once more. If that fails too, the question counts as not right, the conversation goes back to where it was before the question, and the cell stays valid. The report counts such questions apart.
 5. **Lookup** gets 9 replies at most for 1 question. Opening an episode twice costs no second opening.
-6. **A failed cell** is one where the API kept failing, or where 2 tries gave no summary or no note. It blocks the verdict until a resume repairs it. The run stops at once when the API refuses a request, for example with HTTP 400, because the same fault would come back in every cell of that arm. 1 lookup cell and 1 compaction cell come first in the random order, so that such a fault shows up early.
+6. **A failed cell** is one where the API kept failing, or where 2 tries gave no summary or no note. It blocks the verdict until a resume. A summary or a set of notes that fails there again counts as not right, and a resume makes no more paid calls for it. A reply that breaks off without a stop reason is a lost call and no bad summary. An outage neither adds a failure nor clears one. A usable summary clears the failures before it, even when an outage then cuts its questions short. A good set of notes is kept, so a resume does not write it again. The run stops at once when the API refuses a request, for example with HTTP 400, because the same fault would come back in every cell of that arm. 1 lookup cell and 1 compaction cell come first in the random order, so that such a fault shows up early.
 7. **The cap** counts the worst case of a call before it starts. A call that breaks off is charged at that worst case, because it may be billed. A call that never got a connection is charged nothing. The run also stops when the API is silent: after 2 rounds of lost calls in a row (6 calls in the smoke stage, 12 in the full stage), or when no call gets through during all 5 tries of 1 call. The partial result can be resumed.
 8. **The prompts** name no kind of question to a writer of notes. They stand at the top of `tools/eval-jobs.js`, and their checksum is stored with each result.
-9. **The report** adds tables by question, kind and place, the exact values of `code`, `number` and `pair` together, the values that each short form keeps, and the openings. It says when every arm has 95% or more right, and when the full history has under 80%. Neither line changes the verdict.
+9. **The report** adds tables by question, kind and place, the exact values of `code` and `number` together, the values that each short form keeps, and the openings. It names each counted failure with its reasons and cost, and each close result with the fewest answers that change it and the outcomes that such a change can give. For a run of 1 model it says what to do in a first run and in a repeat, because the file does not tell them apart. The column "Good enough" uses the marks alone, so it can name arms next to NO VERDICT or TOO EASY.
 
 A change to this file or to `rules.js` between a run and its resume voids the resume. So both stay as they are from the start of a paid run until its result is written.
 
-### Proposed to the owner
+### Still proposed to the owner
 
-None of these is applied.
+These 2 of the 8 proposals are open, and neither is applied.
 
-1. **The cost.** Accept about $7 for the smoke run and about $73 for the full stage. The caps stay at $8 and $80. A full run that stops at its cap gives no verdict and cannot go on under the same cap. If the smoke run projects more than about $73, decide on the cap before the full stage starts.
-2. **A floor for the full history.** The rule compares each arm with the full history, so it can be met when all of them are bad. In a test with a reader that guesses, the full history had 11 of 120 right, the image archive 13, and the verdict was CONTINUE. Proposed: no verdict for a model whose full history has fewer than 96 of 120 right.
-3. **A ceiling.** Proposed: when every arm has 114 or more of 120 right, publish the result as too easy to separate the arms, and build nothing from it.
-4. **A summary that is cut off.** The Claude docs say to ask again with a larger limit. Proposed: 20,000 tokens on the second try only, for at most 8 cents more each time.
-5. **A summary or a set of notes that fails again on a resume.** Proposed: count its questions as not right, so that 1 cell cannot block the verdict.
-6. **An arm with equal size.** Compaction may use 16,000 tokens and the notes 3,000. Proposed for later: a compaction that is told to stay under 3,000 tokens, reported only.
-7. **A close result.** Proposed: when a verdict hangs on 2 answers or fewer, run that model a second time before acting on it. This needs a new budget.
-8. **The key of the `pair` question.** Keep it as it is, with half of the score on exact values and plain notes that can hardly pass. Or give it a key that is no random value, for example a planted fact with choices, so that 40 of 120 answers need an exact value as section 5 says. The second choice changes the 20 jobs and their checksum, so it has to be made before a person reads the sample.
+1. **The cost.** Accept about $7 for the smoke run and about $73 for the full stage. The caps stay at $8 and $80. A full run that stops at its cap gives no verdict and cannot go on under the same cap. If the smoke run projects more than about $73, decide on the cap before the full stage starts. A repeat after a close result comes on top (section 6).
+2. **An arm with equal size.** Compaction may use 16,000 tokens, or 20,000 on a second try, and the notes 3,000. Proposed for later: a compaction that is told to stay under 3,000 tokens, reported only.
 
 ### What is known before the first paid run
 
-The tests run the harness against a fake client and make no network call. The full stage also ran end to end on the 20 jobs with fake readers that see only what a request holds, through the cap, a cancel, a kill and a resume. The verdicts were the ones the rule gives. That run came from a script that is not in the repo.
+The tests run the harness against a fake client and make no network call. After the 6 changes the full stage also ran end to end on the 20 jobs with fake readers that see only what a request holds, through the cap, a cancel, a kill, a resume and a repeated failure. The verdicts were the ones the rule gives. That run came from a script that is not in the repo. In a test with a reader that guesses, the full history had 16 of 120 right and the image archive 17. The marks alone say USE WHAT EXISTS there, and the floor makes it NO VERDICT.
 
 - **The Claude docs we read do not say how a fixed answer format and a tool work in 1 request.** The lookup arm uses both. The smoke run has to show that it works, and it stops at once if the API refuses the request.
 - **The jobs are plain.** About 90% of the text is filler from word lists. A summary may find them easier to shorten than real work.
-- **Half of the questions may be easy** for any arm that keeps a short record of each episode. The exact and pair questions carry most of the difference, and all 3 of them ask for an exact value.
+- **4 of the 6 questions may be easy** for any arm that keeps a short record of each episode: the 2 gist questions, the rule and the pair. The 2 exact questions probably carry most of the difference.
 
 **Next steps.** A person reads 3 of the 20 jobs on the page that `node tools/context/review-jobs.js FILE.html` writes. The decision goes into `evals/context/jobs-review.json` as `{ approved, digest, date, by, sample, checks: { of, right, wrong, unsure }, note }`, and the full stage is refused without it. Then come the smoke run and the full stage, each with the owner's go-ahead.

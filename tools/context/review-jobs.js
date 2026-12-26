@@ -9,8 +9,8 @@
 
 const fs = require('node:fs');
 
-// Together these cover the asked rule in each of episodes 1 to 3, 3 different steps, both types of the
-// question over 2 episodes, and 3 orders of the questions.
+// Together these cover the asked rule in each of episodes 1 to 3, 3 different steps, 3 different answers
+// to the question over 2 episodes, and 3 orders of the questions.
 const SAMPLE = ['J03', 'J10', 'J14'];
 
 // What to look for in the lines, for each kind of question. The statements that the lines are complete
@@ -19,7 +19,7 @@ const HELP = {
   most: 'Each episode has 1 line about what held it up, and all 12 are here. Count the lines for each problem. The answer is the one with the most.',
   open: 'These are all 6 lines of the job that speak of work on hold. The other 8 pieces of work are finished in their own episode. Follow each piece of work to its last line. The answer is the 2 that end on hold.',
   rule: 'Only the line with the same event and the same team counts.',
-  pair: 'The first line names the unit that took over. The second gives its value.',
+  pair: 'The first line names the unit that took over. In the second, the lead says who depends on that unit. No other line of the job says who depends on it.',
   code: 'The line gives the value of this unit.',
   number: 'The line gives the value of this unit.',
 };
@@ -83,6 +83,7 @@ label{display:block;margin:12px 0 6px;font-weight:600}
 </style></head><body>
 <header><div><h1>Are the answers right?</h1>
 <p>You are checking whether the expected answers are right. Read each question, press “Show the lines”, and see if the lines prove the answer. You need no code. You can decide at any time.</p>
+<p>Each job is a made-up conversation between a lead, who gives the work, an agent, who does it, and a tool, which lists values. A unit is a part of a system with a made-up name, such as eager-ribbon.</p>
 <p id="saved" role="status">Loading your saved answers…</p></div></header>
 <main><nav id="tabs" aria-label="Jobs"></nav>
 <div class="two"><div class="pane"><h2 id="name"></h2><div class="row" id="eps" role="group" aria-label="Episodes"></div><p id="what" role="status"></p><div id="text" tabindex="0" role="region" aria-label="Text of the episode" hidden></div><button id="back" hidden>Back to the question</button></div>

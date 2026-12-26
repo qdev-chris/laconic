@@ -45,6 +45,8 @@ const LINES = {
   'cache size in kilobytes': /^The cache size of (\S+) is (\S+) kilobytes\.$/,
 };
 const chaptersOf = (text) => text.split('\n\n').map((t) => ({ topic: /^Episode \d+: (.+)\n/.exec(t)[1], lines: sentences(t) }));
+// Who depends on which unit, in the order of the lines.
+const needsIn = (lines) => lines.map((l) => /^(.+) depends on (\S+), so tell them first/.exec(l)).filter(Boolean).map((m) => ({ who: m[1].toLowerCase(), unit: m[2] }));
 
 function solve(text, ask) {
   const chapters = chaptersOf(text);
@@ -74,10 +76,10 @@ function solve(text, ask) {
     const rules = sentences(text).map((l) => /^A standing rule .+?: when (.+) a unit of the (\w+) team, (.+)\.$/.exec(l)).filter(Boolean);
     return only(rules.filter((r) => r[1] === m[1] && r[2] === m[3]), 'rule for the case')[3];
   }
-  m = /^During the (.+), (\S+) was retired and another unit took over its work\. What (.+) did the tool give for that other unit during the (.+)\?$/.exec(ask);
+  m = /^During the (.+), (\S+) was retired and another unit took over its work\. Who depends on that other unit, as the lead said during the (.+)\? Choices: /.exec(ask);
   if (m) {
     const swap = only(during(m[1]).map((l) => /^(\S+) is retired, and (\S+) does its work/.exec(l)).filter((x) => x && x[1] === m[2]), `swap of ${m[2]}`);
-    return valueOf(during(m[4]), m[3], swap[2]);
+    return only(needsIn(during(m[3])).filter((n) => n.unit === swap[2]), `need for ${swap[2]}`).who;
   }
   m = /^What (.+) did the tool give for (\S+) during the (.+)\?$/.exec(ask);
   assert.ok(m, `a question of no known form: ${ask}`);
@@ -145,14 +147,14 @@ test('each kind of line stands in the turns where its speaker can say it', () =>
 });
 
 test('the questions have the shape that the harness and the review page read', () => {
-  const kinds = { most: ['gist', 'choice'], open: ['gist', 'topics'], code: ['exact', 'code'], number: ['exact', 'number'], rule: ['rule', 'choice'], pair: ['pair', null] };
+  const kinds = { most: ['gist', 'choice'], open: ['gist', 'topics'], code: ['exact', 'code'], number: ['exact', 'number'], rule: ['rule', 'choice'], pair: ['pair', 'choice'] };
   for (const j of ALL) {
     assert.deepEqual(j.questions.map((q) => q.id), [1, 2, 3, 4, 5, 6]);
     assert.deepEqual(tally(j.questions.map((q) => q.kind)), { ...tally(['gist', 'gist', 'exact', 'exact', 'rule', 'pair']) });
     for (const q of j.questions) {
       assert.deepEqual(Object.keys(q).sort(), ['answer', 'ask', 'choices', 'episodes', 'id', 'key', 'kind', 'proof', 'type']);
       assert.equal(q.kind, kinds[q.key][0]);
-      assert.ok(kinds[q.key][1] ? q.type === kinds[q.key][1] : ['code', 'number'].includes(q.type));
+      assert.equal(q.type, kinds[q.key][1]);
       if (q.type === 'choice') {
         assert.ok(q.choices.includes(q.answer));
         assert.ok(q.ask.endsWith(`Choices: ${q.choices.join(', ')}.`));
@@ -216,7 +218,8 @@ test('each proof line stands once in its episode, and once in the job unless it 
         if (q.key !== 'most') assert.equal(count(j.text, line), 1, `${j.id} ${q.key}: ${line}`);
       }
       assert.equal(q.proof.length, { most: 12, open: 6, rule: 4, pair: 2, code: 1, number: 1 }[q.key]);
-      if (['code', 'number', 'pair'].includes(q.key)) assert.ok(q.proof.at(-1).line.includes(` ${q.answer}`));
+      if (['code', 'number'].includes(q.key)) assert.ok(q.proof.at(-1).line.includes(` ${q.answer}`));
+      if (q.key === 'pair') assert.ok(q.proof.at(-1).line.toLowerCase().startsWith(`${q.answer} depends on `));
     }
   }
 });
@@ -240,9 +243,11 @@ test('the words that the questions turn on are in the planted lines only', () =>
     assert.equal(count(j.text, 'on hold'), 6, j.id);
     assert.equal(count(j.text, 'standing rule'), 3, j.id);
     assert.equal(count(j.text, ' is retired, '), 5, j.id);
+    assert.equal(count(j.text, ' depends on '), 15, j.id);
+    for (const who of jobs.USERS) assert.equal(count(j.text.toLowerCase(), who.replace('the ', '')), 3, `${j.id} ${who}`);
     const planted = new Set(j.episodes.flatMap((e) => [e.causeLine, e.endLine, ...e.special.map((s) => s.line), ...e.facts.map((f) => f.line)]));
     const names = Object.values(jobs.ATTRIBUTES).map((a) => a.ask.split(' in ')[0]);
-    const words = new RegExp(`\\b(?:${[...names, ...jobs.AREAS, 'finished', 'on hold', 'retired', 'rule', 'agreed', 'team', 'restart\\w*', 'nightly', 'login', 'out of date', 'sent twice', 'approval', 'disk', 'certificate', 'network', 'time zone', 'test', 'session', 'stood still'].join('|')})\\b`);
+    const words = new RegExp(`\\b(?:${[...names, ...jobs.AREAS, 'finished', 'on hold', 'retired', 'rule', 'agreed', 'team', 'restart\\w*', 'nightly', 'login', 'out of date', 'sent twice', 'approval', 'disk', 'certificate', 'network', 'time zone', 'test', 'session', 'stood still', 'depend\\w*', 'tell them', 'go down', ...jobs.USERS.map((u) => u.replace('the ', ''))].join('|')})\\b`);
     const filler = j.episodes.flatMap((e) => e.turns.flatMap((t) => sentences(t.text.replace(/^Episode .+\n/, '').replace(/^(?:Lead|Agent|Tool): (?:Today we work on the [^.]+\. ?)?/, '')))).filter((s) => s && !planted.has(s));
     assert.deepEqual(filler.filter((s) => words.test(s)), [], j.id);
     const about = filler.filter((s) => /\b[a-z]+-[a-z]+\b/.test(s));
@@ -294,21 +299,37 @@ test('a retired unit never takes over work, is retired once, and is silent from 
       assert.equal(count(turns.slice(at).join('\n'), unit), 1, `${j.id} ${unit}`);
       assert.ok(count(turns.slice(0, at).join('\n'), unit) > 0, `${unit} was there before`);
     }
-    // The episode of the value gives the same attribute for other units, so it takes both episodes.
+  }
+});
+
+test('an episode that says who depends on a unit names all 5 choices, each for another unit', () => {
+  assert.equal(new Set(jobs.USERS).size, 5);
+  for (const j of ALL) {
     const q = question(j, 'pair');
-    const name = only(Object.keys(jobs.ATTRIBUTES).filter((a) => q.ask.includes(`What ${jobs.ATTRIBUTES[a].ask} did`)), q.ask);
+    assert.deepEqual(q.choices, jobs.USERS);
     const [a, b] = q.episodes.map((n) => j.episodes[n - 1]);
-    const values = b.facts.filter((f) => f.attribute === name);
-    assert.ok(values.length >= 2);
+    const speaking = j.episodes.map((e) => ({ n: e.n, needs: needsIn(sentences(e.text)) })).filter((e) => e.needs.length);
+    assert.equal(speaking.length, 3, j.id);
+    assert.ok(speaking.some((e) => e.n === b.n));
+    for (const e of speaking) assert.deepEqual(e.needs.map((n) => n.who).sort(), jobs.USERS.slice().sort());
+    const units = speaking.flatMap((e) => e.needs.map((n) => n.unit));
+    assert.equal(new Set(units).size, 15, 'a unit has 1 such line at most');
+    // Episode A alone leaves the choice open, and so does episode B: both swaps of A lead to a line of B.
     const here = a.special.filter((s) => s.kind === 'swap').map((s) => / and (\S+) does/.exec(s.line)[1]);
+    const inB = speaking.find((e) => e.n === b.n).needs;
     assert.equal(here.length, 2);
-    assert.ok(here.every((u) => values.some((f) => f.unit === u)), 'both swaps of the episode lead to a value');
+    assert.equal(new Set(here.map((u) => only(inB.filter((n) => n.unit === u), u).who)).size, 2);
+    // Nobody depends on a retired unit, and no such unit is restarted without a word to them.
+    for (const u of units) {
+      assert.ok(!j.text.includes(`${u} is retired`), `${j.id} ${u}`);
+      assert.doesNotMatch(j.text, new RegExp(` ${u}, a unit of the \\w+ team, so I restarted`));
+    }
   }
 });
 
 // ---- balance ----
 
-test('order, rule and pair type are balanced over the 20 jobs', () => {
+test('order, rule and the key of the pair question are balanced over the 20 jobs', () => {
   assert.deepEqual(jobs.ORDER, ['most', 'code', 'rule', 'pair', 'open', 'number']);
   FULL.forEach((j, n) => assert.deepEqual(j.questions.map((q) => q.key), jobs.ORDER.map((_, i) => jobs.ORDER[(i + n) % 6])));
   for (const key of jobs.ORDER) {
@@ -319,7 +340,55 @@ test('order, rule and pair type are balanced over the 20 jobs', () => {
   assert.deepEqual(Object.values(tally(FULL.map((j) => question(j, 'rule').answer))), [4, 4, 4, 4, 4]);
   assert.deepEqual(Object.values(tally(FULL.map((j) => question(j, 'rule').episodes[0]))).sort(), [6, 7, 7]);
   FULL.forEach((j, n) => assert.equal(j.rules[0].episode, ((n + Math.floor(n / 6)) % 3) + 1));
-  assert.deepEqual(tally(FULL.map((j) => question(j, 'pair').type)), { code: 10, number: 10 });
+  assert.deepEqual(tally(FULL.map((j) => question(j, 'pair').answer)), Object.fromEntries(jobs.USERS.map((u) => [u, 4])));
+  // The 2 keys do not go together: the same step never comes with 1 choice alone.
+  const both = FULL.map((j) => `${question(j, 'rule').answer} ${question(j, 'pair').answer}`);
+  assert.equal(new Set(both).size, 20);
+});
+
+test('a guess at the pair question from 1 episode, a count or a place is right about 1 time in 5', () => {
+  // Each guess reads the text and the question alone. 4 of 20 is chance, and 6 is the most allowed here.
+  const guesses = {
+    'the most frequent of the job, the first of equals': ({ all }) => top(all.map((n) => n.who)),
+    'the first of the job': ({ all }) => all[0].who,
+    'the last of the job': ({ all }) => all.at(-1).who,
+    'the unit that episode B names most': ({ b, inB }) => byNames(b, inB)[0].who,
+    'the unit that episode B names least': ({ b, inB }) => byNames(b, inB).at(-1).who,
+    'the last line of episode A': ({ inA }) => (inA.length ? inA.at(-1).who : null),
+    'the unit of the other swap of episode A': ({ inB, other }) => only(inB.filter((n) => n.unit === other), other).who,
+  };
+  jobs.USERS.forEach((u, i) => {
+    guesses[`always ${u}`] = () => u;
+    guesses[`line ${i + 1} of episode B`] = ({ inB }) => inB[i].who;
+  });
+  const top = (xs) => Object.entries(tally(xs)).sort((x, y) => y[1] - x[1])[0][0];
+  const byNames = (b, needs) => needs.slice().sort((x, y) => count(b, y.unit) - count(b, x.unit));
+  const seen = FULL.map((j) => {
+    const q = question(j, 'pair');
+    const [, topicA, gone, topicB] = /^During the (.+), (\S+) was retired .+ as the lead said during the (.+)\? Choices/.exec(q.ask);
+    const chapters = chaptersOf(j.text);
+    const [a, b] = [topicA, topicB].map((t) => only(chapters.filter((c) => c.topic === t), t).lines);
+    const other = only(a.map((l) => /^(\S+) is retired, and (\S+) does/.exec(l)).filter((m) => m && m[1] !== gone), 'other swap')[2];
+    return { answer: q.answer, all: needsIn(sentences(j.text)), inA: needsIn(a), inB: needsIn(b), b: b.join('\n'), other };
+  });
+  for (const [name, guess] of Object.entries(guesses)) {
+    const right = seen.filter((s) => guess(s) === s.answer).length;
+    assert.ok(right <= 6, `${name}: ${right} of 20`);
+  }
+});
+
+test('a reader who knows both units that took over, but not which replaced which, is right in 10 of 20 jobs', () => {
+  const seen = FULL.map((j) => {
+    const q = question(j, 'pair');
+    const [a, b] = q.episodes.map((n) => sentences(j.episodes[n - 1].text));
+    const took = a.map((l) => /^(?:Agent: )?\S+ is retired, and (\S+) does/.exec(l)).filter(Boolean).map((m) => m[1]);
+    const needs = needsIn(b).filter((n) => took.includes(n.unit));
+    assert.deepEqual([took.length, needs.length], [2, 2]);
+    return { answer: q.answer, inA: took.map((u) => only(needs.filter((n) => n.unit === u), u).who), inB: needs.map((n) => n.who) };
+  });
+  for (const where of ['inA', 'inB']) for (const i of [0, 1]) assert.equal(seen.filter((s) => s[where][i] === s.answer).length, 10, `${where}, unit ${i + 1}`);
+  // The 2 orders do not go together.
+  assert.equal(seen.filter((s) => s.inA[0] === s.inB[0]).length, 10);
 });
 
 test('no area name is part of another, so a named area can only mean 1 topic', () => {
@@ -341,8 +410,8 @@ test('another process builds the same jobs, whichever set it asks for first', ()
 test('the jobs are the ones recorded here', () => {
   // A person approves the jobs by this checksum. When it changes, the approval is void: read the jobs
   // again, and then write the new value here.
-  assert.equal(jobs.digestOf(FULL), '8674206e11f8f83035ecbe95b05f755701ad52e731c91916ea579d231f6e3b02');
-  assert.equal(jobs.digestOf(PRACTICE), '39997173fef29c8a2fb5190f42f0844250c6099c800cc167727ee468adf9657d');
+  assert.equal(jobs.digestOf(FULL), '0eeaadf40b5b48dcdce77172badcaec1e32f32b03123155b51d3694f820d6d5e');
+  assert.equal(jobs.digestOf(PRACTICE), '29b474d5ed1ff4b0f26c0798f117ca060f14f9d6d72562441ae643fdeb2932b4');
 });
 
 test('the checksum covers the text, the questions and the keys', () => {

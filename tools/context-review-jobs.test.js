@@ -57,7 +57,7 @@ test('the page shows the 18 questions of 3 real jobs, and every line stands once
   const asked = (key) => review.SAMPLE.map((id) => jobs.find((j) => j.id === id).questions.find((q) => q.key === key));
   assert.deepEqual(asked('rule').map((q) => q.episodes[0]).sort(), [1, 2, 3]);
   assert.equal(new Set(asked('rule').map((q) => q.answer)).size, 3);
-  assert.deepEqual([...new Set(asked('pair').map((q) => q.type))].sort(), ['code', 'number']);
+  assert.equal(new Set(asked('pair').map((q) => q.answer)).size, 3);
   assert.equal(new Set(review.SAMPLE.map((id) => jobs.find((j) => j.id === id).questions.map((q) => q.key).join())).size, 3);
 });
 
@@ -65,6 +65,8 @@ test('the help tells the truth when it says that all lines are shown', () => {
   const { makeJobs, CAUSES } = require('./context/jobs.js');
   assert.match(review.HELP.open, /^These are all 6 lines of the job that speak of work on hold\. The other 8 pieces of work are finished in their own episode\./);
   assert.match(review.HELP.most, /^Each episode has 1 line about what held it up, and all 12 are here\./);
+  assert.match(review.build(STUB, DIGEST), /a lead, who gives the work, an agent, who does it, and a tool, which lists values\. A unit is a part of a system/);
+  assert.match(review.HELP.pair, /the lead says who depends on that unit\. No other line of the job says who depends on it\.$/);
   for (const id of review.SAMPLE) {
     const job = makeJobs('full').find((j) => j.id === id);
     const proof = (key) => job.questions.find((q) => q.key === key).proof;
@@ -80,6 +82,11 @@ test('the help tells the truth when it says that all lines are shown', () => {
     assert.deepEqual(proof('most').map((p) => p.episode), job.episodes.map((e) => e.n));
     assert.equal(Object.values(CAUSES).flat().reduce((n, l) => n + count(job.text, l), 0), 12);
     assert.ok(proof('most').every((p) => Object.values(CAUSES).flat().includes(p.line)));
+    // The unit of the first line is the unit of the second, and no other line says who depends on it.
+    const [swap, need] = proof('pair').map((p) => p.line);
+    const unit = / and (\S+) does its work/.exec(swap)[1];
+    assert.ok(need.includes(` depends on ${unit}, `));
+    assert.equal(count(job.text, ` depends on ${unit}`), 1);
   }
 });
 
@@ -232,6 +239,7 @@ function stepScript(name) {
   return (end < 0 ? lines : lines.slice(0, end)).map((l) => l.slice(10)).join('\n');
 }
 
+const { parseArgs, MODELS } = require('./eval-jobs.js');
 const hasBash = spawnSync('bash', ['-c', 'exit 0']).status === 0;
 
 test('every harness that the workflow starts exists', () => {
@@ -243,6 +251,7 @@ test('every harness that the workflow starts exists', () => {
 test('the workflow starts the right harness with the right arguments for each test', { skip: !hasBash || process.platform === 'win32' }, () => {
   const options = /\n {6}test:\n[\s\S]*?options:\n((?: {10}- .*\n)+)/.exec(YML)[1].trim().split(/\s*- /).filter(Boolean).map((s) => s.trim());
   assert.deepEqual(options, ['relay', 'read', 'jobs']);
+  const DEFAULT_MODELS = /\n {6}models:\n[\s\S]*?default: (\S+)\n/.exec(YML)[1];
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'laconic-run-step-'));
   try {
     // A stand-in for timeout prints what it is asked to run, 1 argument a line, and runs nothing.
@@ -250,7 +259,7 @@ test('the workflow starts the right harness with the right arguments for each te
     const run = (env) => {
       const r = spawnSync('bash', ['-e', '-c', stepScript('Run the test')], {
         encoding: 'utf8',
-        env: { PATH: `${dir}:${process.env.PATH}`, ANTHROPIC_API_KEY: 'stub', MODELS: 'm1,m2', STAGE: 'smoke', SETTINGS: '', MAX_USD: '8', DRY_RUN: 'false', RESUME: '', OUT: 'out dir', ...env },
+        env: { PATH: `${dir}:${process.env.PATH}`, ANTHROPIC_API_KEY: 'stub', MODELS: 'm1,m2', STAGE: 'smoke', SETTINGS: '', MAX_USD: '8', DRY_RUN: 'false', RESUME: '', OUT: 'out dir', ...(env.TEST === 'jobs' ? { MODELS: DEFAULT_MODELS } : {}), ...env },
       });
       return { code: r.status, args: r.stdout.trim().split('\n') };
     };
@@ -260,6 +269,14 @@ test('the workflow starts the right harness with the right arguments for each te
       assert.deepEqual(run({ TEST: name, SETTINGS: 'ignored' }), { code: 0, args: [...start, script, ...base] });
       assert.deepEqual(run({ TEST: name, RESUME: '/tmp/a b.json', DRY_RUN: 'true', ANTHROPIC_API_KEY: '' }).args, [...start, script, ...base, '--resume', '/tmp/a b.json', '--dry-run']);
       assert.equal(run({ TEST: name, ANTHROPIC_API_KEY: '' }).code, 2);
+    }
+    // The long jobs run both models by default, and 1 alone when the input names it. The harness gets
+    // any other name too and refuses it. The reading test ignores the input.
+    for (const m of ['claude-opus-5-6', 'claude-sonnet-5-6', 'claude-opus-5.6']) {
+      assert.deepEqual(run({ TEST: 'jobs', MODELS: m }).args, [...start, 'tools/eval-jobs.js', ...base, '--model', m]);
+      const parse = () => parseArgs(['--stage', 'full', '--max-usd', '50', '--model', m]).models;
+      if (MODELS.includes(m)) assert.deepEqual(parse(), [m]);
+      else assert.throws(parse, /--model must be/);
     }
     const relay = [...start, 'tools/eval-relay.js', ...base, '--models', 'm1,m2'];
     assert.deepEqual(run({ TEST: 'relay' }).args, relay);

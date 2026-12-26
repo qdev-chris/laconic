@@ -37,7 +37,7 @@ function stage1Overall(verdicts) {
 }
 
 // Stage 2, for 1 model. right counts answers of 120, saved is the share of tokens saved against the
-// full history. The first line that fits decides.
+// full history. Both hold the arms that ran. The first line that fits decides.
 const FEWER = 4;
 const BETTER = 6;
 const ROOM = 0.4;
@@ -49,6 +49,40 @@ function stage2Verdict(right, saved) {
   const best = simple.length ? Math.max(...simple.map((a) => right[a])) + BETTER : -Infinity;
   if (CANDIDATES.some((a) => good(a) && right[a] >= best)) return 'CONTINUE';
   return simple.length ? 'USE WHAT EXISTS' : 'STOP';
+}
+
+// What comes before those 3 lines. The rule compares each arm with the full history, so it says nothing
+// when the full history itself is mostly wrong, or when every arm that ran is near the top. An arm that
+// saves too little still counts here, and an arm that its gate left out does not.
+const ANSWERS = 120;
+const FLOOR = 96;
+const CEILING = 114;
+function stage2Outcome(right, saved) {
+  if (right.full < FLOOR) return 'NO VERDICT';
+  if (Object.values(right).every((n) => n >= CEILING)) return 'TOO EASY';
+  return stage2Verdict(right, saved);
+}
+// An outcome is close when some change of at most CLOSE answers, in total over the arms, gives another
+// one. This tries every such change that leaves each arm between 0 and 120 right. The savings stay as
+// they are. It returns the fewest answers that do it and the outcomes that they can give, or null.
+const CLOSE = 2;
+function stage2Close(right, saved) {
+  const now = stage2Outcome(right, saved);
+  const arms = Object.keys(right);
+  for (let changes = 1; changes <= CLOSE; changes++) {
+    const others = new Set();
+    const change = (from, left, r) => {
+      if (!left) {
+        if (arms.every((a) => r[a] >= 0 && r[a] <= ANSWERS)) others.add(stage2Outcome(r, saved));
+        return;
+      }
+      for (let i = from; i < arms.length; i++) for (const step of [-1, 1]) change(i, left - 1, { ...r, [arms[i]]: r[arms[i]] + step });
+    };
+    change(0, changes, right);
+    others.delete(now);
+    if (others.size) return { changes, outcomes: [...others].sort() };
+  }
+  return null;
 }
 
 function main() {
@@ -72,7 +106,8 @@ function main() {
   const REAL = { exact: 72, facts: 36, invented: 36 };
   // rates: the true share of exact strings, facts and worked answers right, and of invented answers.
   // The first rule and stage 2 draw from the first stream, in the order they always had, so their
-  // figures in PLAN.md do not move. Everything added on 2026-12-26 draws from a second stream.
+  // figures in PLAN.md do not move. The cases of stage 1 that were added on 2026-12-26 draw from a second
+  // stream, and the floor and ceiling cases of stage 2 from a third.
   let stream = rng;
   const reads = (n, r) => Object.fromEntries(Object.keys(n).map((k) => [k, draw(n[k], r[k], stream)]));
   const text = { exact: 0.99, facts: 0.97, worked: 0.97, invented: 0.03 };
@@ -93,10 +128,22 @@ function main() {
   stream = rng;
   console.log('Stage 2: true rates of right answers for full history, compaction, notes, and notes with lookup');
   const saved = { compaction: 0.75, notes: 0.95, lookup: 0.78 };
-  for (const [f, c, n, l] of [[0.95, 0.95, 0.75, 0.95], [0.95, 0.91, 0.75, 0.95], [0.95, 0.85, 0.75, 0.95], [0.95, 0.75, 0.7, 0.85]]) {
-    show([f, c, n, l].map((x) => `${100 * x}%`).join(', '), () => stage2Verdict({ full: draw(120, f), compaction: draw(120, c), notes: draw(120, n), lookup: draw(120, l) }, saved));
-  }
+  const stage2 = (rates) => {
+    let close = 0;
+    show(rates.map((x) => `${Math.round(100 * x)}%`).join(', '), () => {
+      const [full, compaction, notes, lookup] = rates.map((p) => draw(ANSWERS, p, stream));
+      const right = { full, compaction, notes, lookup };
+      if (stage2Close(right, saved)) close += 1;
+      return stage2Outcome(right, saved);
+    });
+    console.log(`    hangs on ${CLOSE} answers or fewer: ${((100 * close) / SIMS).toFixed(0)}%`);
+  };
+  for (const rates of [[0.95, 0.95, 0.75, 0.95], [0.95, 0.91, 0.75, 0.95], [0.95, 0.85, 0.75, 0.95], [0.95, 0.75, 0.7, 0.85]]) stage2(rates);
+  // The floor and the ceiling came later, on 2026-12-26. Their cases draw from a stream of their own.
+  stream = mulberry32(3);
+  console.log(`Stage 2, near the floor of ${FLOOR} and the ceiling of ${CEILING} of ${ANSWERS}`);
+  for (const rates of [[0.8, 0.8, 0.6, 0.8], [0.7, 0.7, 0.5, 0.7], [0.97, 0.97, 0.97, 0.97], [0.99, 0.99, 0.99, 0.99]]) stage2(rates);
 }
 
-module.exports = { stage1Verdict, stage1Overall, marksFor, stage2Verdict };
+module.exports = { stage1Verdict, stage1Overall, marksFor, stage2Verdict, stage2Outcome, stage2Close, ANSWERS, FEWER, BETTER, ROOM, FLOOR, CEILING, CLOSE };
 if (require.main === module) main();

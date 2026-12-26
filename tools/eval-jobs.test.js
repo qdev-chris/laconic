@@ -14,6 +14,7 @@ const real = require('./context/jobs.js');
 const exact = require('./context/exact.js');
 const page = require('./context/page.js');
 const cost = require('../evals/context/cost.js');
+const rules = require('../evals/context/rules.js');
 
 const [OPUS, SONNET] = h.MODELS;
 const BETA = 'compact-2026-09-04';
@@ -25,6 +26,7 @@ const sum = (xs) => xs.reduce((a, b) => a + b, 0);
 
 const AREAS = ['search index', 'mail queue', 'photo upload', 'login page', 'price table', 'order archive', 'report builder', 'help center', 'address book', 'payment form', 'stock counter', 'label printer'];
 const CAUSES = ['a missing approval', 'a full disk', 'an expired certificate'];
+const USERS = ['the hospital', 'the airport', 'the court'];
 const STEPS = ['restart the unit', 'ask the lead', 'freeze the unit for a day'];
 function smallJob(id, at) {
   const code = (n) => `${(0xa1b2c3 + at * 1000 + n).toString(16)}f${String(n).padStart(5, '0')}`;
@@ -39,7 +41,7 @@ function smallJob(id, at) {
   });
   const ask = [
     ['most', 'gist', 'choice', CAUSES[at % 3], CAUSES], ['code', 'exact', 'code', code(3)], ['rule', 'rule', 'choice', STEPS[2], STEPS],
-    ['pair', 'pair', 'number', number(7)], ['open', 'gist', 'topics', ['mail queue audit', 'price table audit']], ['number', 'exact', 'number', number(5)],
+    ['pair', 'pair', 'choice', USERS[at % 3], USERS], ['open', 'gist', 'topics', ['mail queue audit', 'price table audit']], ['number', 'exact', 'number', number(5)],
   ];
   return {
     id, episodes, text: episodes.map((e) => e.text).join('\n\n'), exact: episodes.flatMap((e) => [code(e.n), number(e.n)]),
@@ -483,6 +485,308 @@ test('the cost of a compaction comes from usage.iterations', () => {
   assert.equal(h.usdOf(OPUS, { input_tokens: 10, cache_creation_input_tokens: 20, cache_read_input_tokens: 30, output_tokens: 40, iterations: null }), (10 * p.input + 20 * p.write + 30 * p.read + 40 * p.output) / 1e6);
 });
 
+test('the second try of a summary gets 20,000 tokens after a cut-off, and only then', async (t) => {
+  for (const [reply, second] of [[{ stop_reason: 'max_tokens', content: [] }, 20000], [{ stop_reason: 'refusal', content: [] }, 16000], [{ stop_reason: 'compaction', content: [{ type: 'compaction', content: ' ' }] }, 16000], [{ stop_reason: 'model_context_window_exceeded', content: [] }, 16000]]) {
+    const dir = tempDir(t);
+    const client = fakeClient({ on: (c) => {
+      if (c.kind !== 'compact') return undefined;
+      const lines = fs.readFileSync(path.join(dir, fs.readdirSync(dir).find((f) => f.endsWith('.jsonl'))), 'utf8').trim().split('\n');
+      c.reserved = JSON.parse(lines.at(-1)).open.usd;
+      return c.request.model === OPUS && c.job.id === 'K1' && ofCell(client, OPUS, 'K1', 'compact').length === 1 ? reply : undefined;
+    } });
+    const { code, result } = await run(t, client, { dir });
+    assert.equal(code, 0);
+    const [a, b] = ofCell(client, OPUS, 'K1', 'compact');
+    assert.deepEqual([a.request.max_tokens, b.request.max_tokens], [16000, second]);
+    assert.deepEqual({ ...a.request, max_tokens: 0 }, { ...b.request, max_tokens: 0 });
+    // Every other summary keeps the first limit.
+    assert.ok(client.calls.filter((c) => c.kind === 'compact' && c !== b).every((c) => c.request.max_tokens === 16000));
+    // The room that the cap sets aside holds the whole input and all the output that the try may have.
+    const p = cost.PRICES[OPUS];
+    for (const c of [a, b]) assert.ok(c.reserved >= (sizeOf(c.request) * p.write + c.request.max_tokens * p.output) / 1e6);
+    assert.ok(Math.abs(b.reserved - a.reserved - ((second - 16000) * p.output) / 1e6) < 1e-12);
+    assert.deepEqual(result.meta.maxTokens, { answer: 8000, compaction: 16000, compactionAgain: 20000, note: 4000 });
+  }
+});
+
+// ---------------------------------------------------------------- a summary or a note that fails again
+
+const REFUSED = { stop_reason: 'refusal', content: [] };
+const noSummary = (c) => c.kind === 'compact' && c.request.model === OPUS && c.job.id === 'K1';
+const noNote = (c) => c.kind === 'note' && c.request.model === OPUS && c.job.id === 'K1';
+const refuse = (which) => fakeClient({ on: (c) => (which(c) ? REFUSED : undefined) });
+const resume = (t, client, from, env = {}) => run(t, client, { args: ['--resume', path.join(from.dir, from.name)], ...env });
+const billOf = (...clients) => sum(clients.flatMap((c) => c.calls.map((x) => x.billed || 0)));
+
+test('a summary that fails again on a resume counts its questions as not right', async (t) => {
+  const first = refuse(noSummary);
+  const a = await run(t, first);
+  assert.equal(a.code, 1, 'the 2 tries of 1 run are 1 failure, and it blocks');
+  const failed = cellOf(a.result, OPUS, 'K1', 'compaction');
+  assert.deepEqual([failed.unusable, failed.counted, failed.questions], [true, undefined, []]);
+  assert.match(a.report, /A resume tries these again\./);
+
+  const second = refuse(noSummary);
+  const b = await resume(t, second, a);
+  assert.equal(b.code, 0);
+  assert.equal(second.calls.length, 2, 'only the summary is asked for');
+  const cell = cellOf(b.result, OPUS, 'K1', 'compaction');
+  assert.equal(cell.counted, true);
+  assert.deepEqual(cell.questions.map((q) => [q.id, q.key, q.outcome]), SMOKE[0].questions.map((q) => [q.id, q.key, 'not asked']));
+  const { compaction, full } = b.result.analysis[OPUS].arms;
+  assert.deepEqual([compaction.right, compaction.of, compaction.notAsked, compaction.none], [6, 12, 6, 0]);
+  // What it holds is taken over the job with answers, against the full history of that job.
+  const [mine, whole] = ['compaction', 'full'].map((arm) => cellOf(b.result, OPUS, 'K2', arm).held);
+  assert.deepEqual([compaction.held, compaction.saved], [mine, 1 - mine / whole]);
+  assert.notEqual(full.held, whole);
+  // All 4 failed calls are paid by the arm, and every call by the run.
+  const other = cellOf(b.result, OPUS, 'K2', 'compaction').usd;
+  assert.ok(Math.abs(compaction.usd - other - billOf(second) - sum(ofCell(first, OPUS, 'K1', 'compact').map((c) => c.billed))) < 1e-9);
+  assert.ok(Math.abs(b.result.meta.spent - billOf(first, second)) < 1e-9);
+  assert.match(b.report, /## Counted as not right[^]*- claude-opus-5-6\|K1\|compaction, the summary: no summary came back in 2 tries \(refusal, refusal\)\. Again: no summary came back in 2 tries \(refusal, refusal\)\. Its 6 questions count as not right\. Paid: \$\d/);
+  assert.match(b.report, /are taken over the jobs that have answers/);
+  assert.ok(!/undefined|NaN|\[object/.test(b.report));
+
+  // It is settled: a further resume makes no paid call and changes nothing.
+  const third = fakeClient();
+  const c = await resume(t, third, b);
+  assert.deepEqual([c.code, third.calls.length, analysisOf(c)], [0, 0, analysisOf(b)]);
+  // The stored answers give the same report again.
+  const said = [];
+  assert.equal(await h.main(['--reanalyze', path.join(b.dir, b.name)], { jobs: load, print: (s) => said.push(s) }), 0);
+  assert.match(said.join('\n'), /## Counted as not right/);
+});
+
+test('a set of notes that fails again counts in both arms with notes', async (t) => {
+  const first = refuse(noNote);
+  const a = await run(t, first);
+  assert.equal(a.code, 1);
+  const second = refuse(noNote);
+  const b = await resume(t, second, a);
+  assert.equal(b.code, 0);
+  assert.equal(second.calls.length, 2);
+  const [set] = b.result.notes.filter((s) => s.error);
+  assert.deepEqual([set.counted, set.earlier.length], [true, 1]);
+  const { arms } = b.result.analysis[OPUS];
+  for (const arm of ['notes', 'lookup']) {
+    assert.deepEqual([arms[arm].right, arms[arm].of, arms[arm].notAsked], [6, 12, 6]);
+    assert.equal(arms[arm].held, cellOf(b.result, OPUS, 'K2', arm).held);
+    const paid = sum(b.result.notes.filter((s) => s.model === OPUS).map((s) => s.usd)) + set.earlier[0].usd + cellOf(b.result, OPUS, 'K2', arm).usd;
+    assert.ok(Math.abs(arms[arm].usd - paid) < 1e-9);
+  }
+  assert.equal(arms.compaction.notAsked, 0);
+  assert.equal(b.report.match(/, the notes: /g).length, 1);
+  assert.match(b.report, /The 6 questions of notes and the 6 of notes and lookup count as not right/);
+
+  // A run that stopped between the 2 arms: the set is settled, so the missing cell costs nothing.
+  const part = copy(b.result);
+  part.cells = part.cells.filter((c) => !(c.counted && c.arm === 'lookup'));
+  part.meta.spent = 7.999;
+  const file = path.join(tempDir(t), 'x-jobs-smoke.json');
+  fs.writeFileSync(file, json(part));
+  const third = fakeClient();
+  const c = await run(t, third, { args: ['--resume', file] });
+  assert.deepEqual([c.code, third.calls.length, analysisOf(c)], [0, 0, analysisOf(b)]);
+});
+
+test('an outage is never counted, and it does not wipe out a failure', async (t) => {
+  const down = (which) => fakeClient({ on: (c) => { if (which(c)) throw httpError(503, 'down'); } });
+  for (const which of [noSummary, noNote]) {
+    // 2 runs with an outage: the cell still blocks, and no failure is noted.
+    const x = await run(t, down(which));
+    const y = await resume(t, down(which), x);
+    assert.equal(y.code, 1);
+    for (const u of [...y.result.cells, ...y.result.notes]) assert.deepEqual([u.unusable, u.counted, u.earlier], [undefined, undefined, undefined]);
+    // The first refusal after them is the first failure.
+    const z = await resume(t, refuse(which), y);
+    assert.equal(z.code, 1);
+    // Then an outage, and then the second failure.
+    const again = await resume(t, down(which), z);
+    assert.equal(again.code, 1);
+    assert.ok(![...again.result.cells, ...again.result.notes].some((u) => u.counted));
+    const last = await resume(t, refuse(which), again);
+    assert.equal(last.code, 0);
+    assert.ok(last.result.cells.some((c) => c.counted));
+  }
+  // An outage after 1 bad try is an outage. So is a stream that ends without a stop reason.
+  let n = 0;
+  const mixed = await run(t, fakeClient({ on: (c) => {
+    if (!noSummary(c)) return undefined;
+    n += 1;
+    if (n === 1) return REFUSED;
+    throw httpError(503, 'down');
+  } }));
+  assert.equal(cellOf(mixed.result, OPUS, 'K1', 'compaction').unusable, undefined);
+  const cutOff = fakeClient();
+  const { stream } = cutOff.beta.messages;
+  let broken = 0;
+  cutOff.beta.messages.stream = (r, o) => ({ finalMessage: async () => {
+    const msg = await stream(r, o).finalMessage();
+    return broken++ < 2 ? { ...msg, content: [], stop_reason: null } : msg;
+  } });
+  const e = await run(t, cutOff);
+  assert.equal(e.code, 0);
+  assert.ok(e.result.meta.lost > 0);
+  assert.ok(e.result.cells.every((c) => !c.error));
+});
+
+// Runs an outage in some calls: the first ones of a kind can still answer.
+const downAfter = (which, answered = 0, reply) => {
+  let n = 0;
+  return fakeClient({ on: (c) => {
+    if (!which(c)) return undefined;
+    n += 1;
+    if (n > answered) throw httpError(503, 'down');
+    return reply;
+  } });
+};
+const asksOf = (c) => c.kind === 'compaction' && c.request.model === OPUS && c.job.id === 'K1';
+
+test('a usable summary clears the failure before it, even when its questions are cut short', async (t) => {
+  // An outage in the questions, a stop of the run, and a kill that leaves only the journal.
+  const dir = tempDir(t);
+  const saved = path.join(tempDir(t), 'jobs-smoke-1.jsonl');
+  const stopped = () => fakeClient({ on: (c) => {
+    if (!asksOf(c)) return undefined;
+    fs.copyFileSync(path.join(dir, fs.readdirSync(dir).find((f) => f.endsWith('.jsonl'))), saved);
+    process.emit('SIGTERM');
+    throw httpError(503, 'down');
+  } });
+  const a = await run(t, refuse(noSummary));
+  const outage = await resume(t, downAfter(asksOf), a);
+  const stop = await resume(t, stopped(), a, { dir });
+  for (const b of [outage, stop]) {
+    assert.equal(b.code, 1);
+    const cell = cellOf(b.result, OPUS, 'K1', 'compaction');
+    assert.deepEqual([cell.usable, cell.unusable, cell.earlier.length], [true, undefined, 1]);
+    assert.ok(!b.report.includes('A resume tries these again.'), 'no failure counts any more');
+  }
+  for (const from of [path.join(outage.dir, outage.name), path.join(stop.dir, stop.name), saved]) {
+    // The next failure is a first one again, and the one after it counts.
+    const c = await run(t, refuse(noSummary), { args: ['--resume', from] });
+    assert.equal(c.code, 1, from);
+    assert.equal(cellOf(c.result, OPUS, 'K1', 'compaction').counted, undefined);
+    const d = await resume(t, refuse(noSummary), c);
+    assert.equal(d.code, 0);
+    assert.equal(cellOf(d.result, OPUS, 'K1', 'compaction').counted, true);
+    assert.equal(d.report.match(/no summary came back/g).length, 2, 'the 2 failures that count are named');
+  }
+});
+
+test('the arm carries what a run paid for a summary or notes before an outage', async (t) => {
+  for (const [which, arm, unit] of [[noSummary, 'compaction', 'the summary'], [noNote, 'notes', 'the notes']]) {
+    // A failure, then 1 refusal that is paid and an outage, then a failure. And an outage with a cost alone.
+    const clients = [refuse(which), downAfter(which, 1, REFUSED), refuse(which)];
+    const a = await run(t, clients[0]);
+    const b = await resume(t, clients[1], a);
+    const c = await resume(t, clients[2], b);
+    assert.deepEqual([b.code, c.code], [1, 0]);
+    const paid = sum(clients.flatMap((x) => x.calls.filter(which).map((y) => y.billed || 0)));
+    const kinds = arm === 'notes' ? ['note', 'notes'] : ['compact', 'compaction'];
+    const all = sum(clients.flatMap((x) => x.calls.filter((y) => kinds.includes(y.kind) && y.request.model === OPUS).map((y) => y.billed || 0)));
+    assert.ok(Math.abs(c.result.analysis[OPUS].arms[arm].usd - all) < 1e-9);
+    assert.ok(c.report.includes(`Paid: $${paid.toFixed(3)}.`), unit);
+
+    const first = downAfter(which, 1, REFUSED);
+    const x = await run(t, first);
+    const y = await resume(t, fakeClient(), x);
+    assert.equal(y.code, 0);
+    const whole = (await run(t, fakeClient())).result.analysis[OPUS].arms[arm].usd;
+    assert.ok(Math.abs(y.result.analysis[OPUS].arms[arm].usd - whole - sum(first.calls.filter(which).map((z) => z.billed || 0))) < 1e-9);
+  }
+});
+
+test('the report of a partial run names an earlier failure that an outage hides', async (t) => {
+  for (const which of [noSummary, noNote]) {
+    const a = await run(t, refuse(which));
+    const b = await resume(t, downAfter(which), a);
+    assert.match(b.report, /: HTTP 503: down\. Failed in an earlier run: (no summary came back|episode 1 got no usable note) in 2 tries \(refusal, refusal\)\n/);
+    assert.match(b.report, /A resume tries these again\./);
+  }
+  // An outage alone is no failure, so there is nothing to warn of.
+  const c = await run(t, downAfter(noSummary));
+  assert.ok(!/earlier run|A resume tries these again/.test(c.report));
+});
+
+test('a failure that a resume repairs is no failure any more, and its cost stays with the arm', async (t) => {
+  for (const [which, arm] of [[noSummary, 'compaction'], [noNote, 'notes']]) {
+    const first = refuse(which);
+    const a = await run(t, first);
+    const second = fakeClient();
+    const b = await resume(t, second, a);
+    assert.equal(b.code, 0);
+    assert.ok(![...b.result.cells, ...b.result.notes].some((u) => u.counted || u.error));
+    const whole = (await run(t, fakeClient())).result.analysis[OPUS].arms[arm];
+    const now = b.result.analysis[OPUS].arms[arm];
+    assert.deepEqual([now.right, now.held], [whole.right, whole.held]);
+    assert.ok(Math.abs(now.usd - whole.usd - sum(first.calls.filter(which).map((c) => c.billed))) < 1e-9);
+    assert.match(b.report, /These ended in an error in an earlier run and came back in a later one/);
+  }
+});
+
+test('a run that stops or is killed before its new try keeps the failure', async (t) => {
+  for (const which of [noSummary, noNote]) {
+    const a = await run(t, refuse(which));
+    // Another cell has to be paid too, so that something comes before the new try.
+    const part = copy(a.result);
+    part.cells = part.cells.filter((c) => c.model !== SONNET);
+    part.notes = part.notes.filter((s) => s.model !== SONNET);
+    const file = path.join(tempDir(t), 'x-jobs-smoke.json');
+    fs.writeFileSync(file, json(part));
+    const dir = tempDir(t);
+    const saved = path.join(tempDir(t), 'jobs-smoke-1.jsonl');
+    const cut = fakeClient({ on: (c) => {
+      if (c.n !== 1) return undefined;
+      fs.copyFileSync(path.join(dir, fs.readdirSync(dir).find((f) => f.endsWith('.jsonl'))), saved);
+      process.emit('SIGTERM');
+      return undefined;
+    } });
+    const b = await run(t, cut, { args: ['--resume', file], dir });
+    assert.equal(b.code, 1);
+    assert.ok([...b.result.cells, ...b.result.notes].some((u) => u.unusable) && ![...b.result.cells, ...b.result.notes].some((u) => u.counted));
+    // From the result of the run that stopped, and from the journal as a kill would have left it.
+    for (const from of [path.join(b.dir, b.name), saved]) {
+      const c = await run(t, refuse(which), { args: ['--resume', from] });
+      assert.equal(c.code, 0, from);
+      assert.ok(c.result.cells.some((u) => u.counted));
+      assert.equal(c.result.cells.length, 20);
+    }
+  }
+});
+
+test('a failure that only the journal holds counts on the resume', async (t) => {
+  for (const which of [noSummary, noNote]) {
+    const dir = tempDir(t);
+    const saved = path.join(tempDir(t), 'jobs-smoke-1.jsonl');
+    const client = fakeClient({ on: (c) => {
+      if (which(c)) return REFUSED;
+      const file = path.join(dir, fs.readdirSync(dir).find((f) => f.endsWith('.jsonl')));
+      if (!fs.existsSync(saved) && fs.readFileSync(file, 'utf8').includes('"unusable":true')) fs.copyFileSync(file, saved);
+      return undefined;
+    } });
+    await run(t, client, { dir });
+    const b = await run(t, refuse(which), { args: ['--resume', saved] });
+    assert.equal(b.code, 0);
+    assert.ok(b.result.cells.some((u) => u.counted));
+  }
+});
+
+test('an arm without any answer has no tokens held, and the report says none', async (t) => {
+  const never = (c) => c.request.model === OPUS && ['compact', 'note'].includes(c.kind);
+  const a = await run(t, refuse(never));
+  const b = await resume(t, refuse(never), a);
+  assert.equal(b.code, 0);
+  const { arms } = b.result.analysis[OPUS];
+  for (const arm of ['compaction', 'notes', 'lookup']) assert.deepEqual([arms[arm].right, arms[arm].notAsked, arms[arm].held, arms[arm].saved], [0, 12, null, null]);
+  assert.ok(!/undefined|NaN|Infinity|\[object/.test(b.report));
+  // In the full stage such an arm is never good enough, and the intervals are left out.
+  const full = copy(b.result);
+  full.meta.stage = 'full';
+  full.analysis = h.analyze(full, { verdicts: true });
+  assert.equal(full.analysis[OPUS].arms.notes.savedInterval, null);
+  assert.ok(!/undefined|NaN|Infinity|\[object/.test(h.render(full)));
+});
+
 // ---------------------------------------------------------------- notes
 
 test('a long note gets 2 requests to shorten it, without the episode, and is then cut by code', async (t) => {
@@ -551,11 +855,14 @@ test('answers of each type are scored', () => {
   assert.equal(outcome('most', 'a missing approval or a full disk'), 'wrong');
   assert.equal(outcome('rule', 'Freeze unit for a day'), 'wrong');
   assert.equal(outcome('rule', 'freeze the unit for a day'), 'right');
+  assert.equal(outcome('pair', 'The hospital'), 'right');
+  assert.equal(outcome('pair', 'hospital'), 'right');
+  assert.equal(outcome('pair', 'the court'), 'wrong');
   assert.equal(outcome('open', 'price table, Mail Queue'), 'right');
   assert.equal(outcome('open', 'The price table audit and the mail queue audit are on hold'), 'right');
   assert.equal(outcome('open', 'price table audit'), 'wrong');
   assert.equal(outcome('open', 'price table, mail queue, login page'), 'wrong');
-  for (const key of ['code', 'number', 'most', 'rule', 'open']) for (const none of [null, 'null', 'not stated', '']) assert.deepEqual(h.scoreAnswer(job, q(key), none), { outcome: 'blank', value: null });
+  for (const key of ['code', 'number', 'most', 'rule', 'pair', 'open']) for (const none of [null, 'null', 'not stated', '']) assert.deepEqual(h.scoreAnswer(job, q(key), none), { outcome: 'blank', value: null });
   assert.deepEqual(h.scoreAnswer(job, q('open'), 'price table').value, ['price table']);
 });
 
@@ -826,14 +1133,12 @@ test('the full stage gives a verdict, intervals and every table', async (t) => {
   assert.deepEqual([arms.notes.blank, arms.compaction.wrong, arms.compaction.keys.code, arms.notes.kinds.exact], [60, 20, { right: 0, of: 20 }, { right: 0, of: 40 }]);
   assert.deepEqual(arms.notes.diff, { value: -60, low: -60, high: -60 });
   assert.equal(lookupMinusNotes.value, 60);
-  // The exact values of code, number and pair together are half of the score.
-  assert.deepEqual([arms.notes.values, arms.compaction.values], [{ right: 0, of: 60 }, { right: 40, of: 60 }]);
-  assert.match(report, /\| All that need an exact value \|/);
+  assert.deepEqual([arms.notes.kinds.pair, arms.compaction.kinds.pair], [{ right: 0, of: 20 }, { right: 20, of: 20 }]);
   assert.equal(sum(arms.compaction.places.map((p) => p.of)), 120);
   assert.equal(verdict, 'CONTINUE');
   assert.ok(arms.lookup.saved > 0.4 && arms.lookup.savedInterval.low <= arms.lookup.saved && arms.lookup.savedInterval.high >= arms.lookup.saved);
   assert.match(report, /\| claude-opus-5-6 \| \*\*CONTINUE\*\* \| Notes and lookup, Image archive \|/);
-  assert.ok(!report.includes('does not separate them') && !report.includes('The full history has only'));
+  assert.ok(!report.includes('Close result.') && !report.includes('The full history has only') && !report.includes('--model'));
   for (const label of ['Right answers by question', 'Right answers by place', 'Codes and numbers of the job that it holds', 'Image gate and cache', '## Limits']) assert.ok(report.includes(label), label);
   assert.ok(!/undefined|NaN|\u2014|\[object/.test(report));
 
@@ -846,25 +1151,26 @@ test('the full stage gives a verdict, intervals and every table', async (t) => {
   assert.match(said.join('\n'), /No model was called for it/);
 });
 
-test('every arm near the top is said to be a set that does not separate them', async (t) => {
+test('a set on which every arm that ran is near the top is too easy', async (t) => {
   const { code, result, report } = await run(t, fakeClient({ jobs: FULL }), fullGate(t));
   assert.equal(code, 0);
-  assert.equal(result.analysis[OPUS].verdict, 'USE WHAT EXISTS');
-  assert.match(report, /Every arm is at 95% or more, so this set does not separate them\./);
+  assert.deepEqual([result.analysis[OPUS].verdict, result.analysis[OPUS].close], ['TOO EASY', null]);
+  assert.match(report, /\| claude-opus-5-6 \| \*\*TOO EASY\*\* \| Built-in compaction, Notes, Notes and lookup, Image archive \|/);
+  assert.ok(report.includes('at least 114 of 120 right, so this set does not separate them. Publish the result and build nothing from it.'));
 });
 
-test('a full history that is mostly wrong is said to make the verdict weak', async (t) => {
+test('a full history that is mostly wrong gives no verdict', async (t) => {
   // The rule compares the arms with the full history, so it can be met by arms that are all bad.
   const { code, result, report } = await run(t, fakeClient({ jobs: FULL, on: (c) => (c.question && c.question.key !== 'most' ? { answer: null } : undefined) }), fullGate(t));
   assert.equal(code, 0);
-  assert.equal(result.analysis[OPUS].verdict, 'USE WHAT EXISTS');
+  assert.equal(result.analysis[OPUS].verdict, 'NO VERDICT');
   assert.match(report, /claude-opus-5-6: The full history has only 20 of 120 right\./);
 });
 
 test('an image archive that saves under 40% is left out, and the verdict stands', async (t) => {
-  // The pages are counted as large for 1 model.
+  // The pages are counted as large for 1 model. The notes miss each code, so the set is not too easy.
   const onCount = (r) => (r.model === OPUS && r.messages.some((m) => blocksOf(m).some((b) => b.type === 'image')) ? sizeOf(r) + 1e6 : undefined);
-  const client = fakeClient({ jobs: FULL, onCount });
+  const client = fakeClient({ jobs: FULL, onCount, on: (c) => (c.kind === 'notes' && c.question.key === 'code' ? { answer: null } : undefined) });
   const { code, result, report, out } = await run(t, client, fullGate(t));
   assert.equal(code, 0);
   assert.deepEqual([result.gate[OPUS].runs, result.gate[SONNET].runs], [false, true]);
@@ -874,6 +1180,123 @@ test('an image archive that saves under 40% is left out, and the verdict stands'
   assert.equal(result.analysis[OPUS].verdict, 'USE WHAT EXISTS');
   assert.match(out, /under 40%, so the image archive is left out/);
   assert.match(report, /did not run/);
+});
+
+// ---------------------------------------------------------------- floor, ceiling and close results
+
+const SAVED = { full: 0, compaction: 0.7, notes: 0.9, lookup: 0.7, images: 0.7 };
+const right = (full, compaction, notes, lookup, images) => ({ full, compaction, notes, lookup, ...(images === undefined ? {} : { images }) });
+
+test('the floor comes first, then the ceiling, then the 3 lines', () => {
+  const v = (...n) => rules.stage2Outcome(right(...n), SAVED);
+  assert.deepEqual([rules.FLOOR, rules.CEILING, rules.CLOSE, rules.ANSWERS], [96, 114, 2, 120]);
+  assert.deepEqual([v(95, 95, 50, 95), v(96, 96, 50, 96)], ['NO VERDICT', 'USE WHAT EXISTS']);
+  // A full history under the floor gives no verdict when all other arms are near the top.
+  assert.equal(v(95, 120, 120, 120, 120), 'NO VERDICT');
+  assert.deepEqual([v(114, 114, 114, 114, 114), v(114, 114, 114, 114, 113), v(114, 114, 113, 114, 114), v(113, 120, 120, 120, 120)], ['TOO EASY', 'USE WHAT EXISTS', 'USE WHAT EXISTS', 'USE WHAT EXISTS']);
+  // An image archive that did not run has no part in it. One that saves too little has.
+  assert.equal(v(114, 114, 114, 114), 'TOO EASY');
+  assert.equal(rules.stage2Outcome(right(120, 120, 120, 120, 50), { ...SAVED, images: 0.1 }), 'USE WHAT EXISTS');
+  // The 3 lines alone do not know the floor and the ceiling.
+  assert.equal(rules.stage2Verdict(right(20, 20, 20, 20), SAVED), 'USE WHAT EXISTS');
+});
+
+test('an outcome is close when at most 2 answers in total change it', () => {
+  const c = (...n) => rules.stage2Close(right(...n), SAVED);
+  const is = (changes, ...outcomes) => ({ changes, outcomes });
+  // The floor, from both sides, with nothing else near.
+  assert.deepEqual([c(93, 50, 50, 50), c(94, 50, 50, 50), c(95, 50, 50, 50)], [null, is(2, 'STOP'), is(1, 'STOP')]);
+  assert.deepEqual([c(96, 50, 50, 50), c(97, 50, 50, 50), c(98, 50, 50, 50)], [is(1, 'NO VERDICT'), is(2, 'NO VERDICT'), null]);
+  // The ceiling: 1 arm that is 1, 2 and 3 short of it, and the last arm that is over it by as much.
+  assert.deepEqual([c(120, 120, 120, 113), c(120, 120, 120, 112), c(120, 120, 120, 111)], [is(1, 'TOO EASY'), is(2, 'TOO EASY'), null]);
+  assert.deepEqual([c(120, 120, 120, 114), c(120, 120, 120, 115), c(120, 120, 120, 116)], [is(1, 'USE WHAT EXISTS'), is(2, 'USE WHAT EXISTS'), null]);
+  // 2 arms that are 1 short each need 2 answers together, and 3 arms need 3.
+  assert.deepEqual([c(120, 120, 113, 113), c(120, 120, 113, 113, 113)], [is(2, 'TOO EASY'), null]);
+  // The mark of 4 fewer.
+  assert.deepEqual([c(110, 106, 50, 50), c(110, 107, 50, 50), c(110, 108, 50, 50)], [is(1, 'STOP'), is(2, 'STOP'), null]);
+  assert.deepEqual([c(110, 105, 50, 50), c(110, 104, 50, 50), c(110, 103, 50, 50)], [is(1, 'USE WHAT EXISTS'), is(2, 'USE WHAT EXISTS'), null]);
+  // The mark of 6 more.
+  assert.deepEqual([c(110, 108, 50, 114), c(110, 108, 50, 115), c(110, 108, 50, 116)], [is(1, 'USE WHAT EXISTS'), is(2, 'USE WHAT EXISTS'), null]);
+  assert.deepEqual([c(110, 108, 50, 113), c(110, 108, 50, 112), c(110, 108, 50, 111)], [is(1, 'CONTINUE'), is(2, 'CONTINUE'), null]);
+  // With a full history of 120, compaction decides alone: at 117 it is 2 answers from not good enough.
+  assert.deepEqual([c(120, 117, 50, 120), c(120, 118, 50, 120)], [is(2, 'CONTINUE'), null]);
+  // Savings are not varied: an arm that saves too little is never brought in by more answers.
+  assert.equal(rules.stage2Close(right(110, 105, 50, 50), { ...SAVED, compaction: 0.39 }), null);
+});
+
+test('a close result is found for every count, by another way of counting', () => {
+  // Every shift of each arm by -2 to 2, kept when the shifts add up to at most 2.
+  const shifts = (k) => (k ? shifts(k - 1).flatMap((s) => [-2, -1, 0, 1, 2].map((d) => [...s, d])) : [[]]).filter((s) => sum(s.map(Math.abs)) <= 2);
+  const seen = { null: 0, 1: 0, 2: 0 };
+  let x = 7;
+  const next = (low, high) => low + ((x = (x * 48271) % 2147483647) % (high - low + 1));
+  for (let i = 0; i < 3000; i++) {
+    const r = i % 2 ? right(next(92, 120), next(92, 120), next(92, 120), next(92, 120)) : right(next(110, 120), next(108, 120), next(108, 120), next(108, 120), next(108, 120));
+    const now = rules.stage2Outcome(r, SAVED);
+    const arms = Object.keys(r);
+    let least = null;
+    for (const s of shifts(arms.length)) {
+      const moved = Object.fromEntries(arms.map((a, k) => [a, r[a] + s[k]]));
+      const size = sum(s.map(Math.abs));
+      if (Object.values(moved).every((n) => n >= 0 && n <= 120) && rules.stage2Outcome(moved, SAVED) !== now && (least === null || size < least)) least = size;
+    }
+    const got = rules.stage2Close(r, SAVED);
+    assert.equal(got && got.changes, least, json(r));
+    seen[least] += 1;
+  }
+  assert.ok(Object.values(seen).every((n) => n > 100), json(seen));
+});
+
+test('the report says that a result is close, and what to do', async (t) => {
+  // Opus: compaction has 116 of 120, 4 fewer than the full history, so 1 answer decides. The notes miss a lot.
+  const missed = (c) => c.question && c.request.model === OPUS && ((c.kind === 'compaction' && c.question.key === 'code' && FULL.indexOf(c.job) < 4) || c.kind === 'notes');
+  const { code, result, report, dir, name } = await run(t, fakeClient({ jobs: FULL, on: (c) => (missed(c) ? { answer: null } : undefined) }), fullGate(t));
+  assert.equal(code, 0);
+  assert.equal(result.analysis[OPUS].arms.compaction.right, 116);
+  assert.deepEqual([result.analysis[OPUS].verdict, result.analysis[OPUS].close], ['USE WHAT EXISTS', { changes: 1, outcomes: ['CONTINUE'] }]);
+  assert.equal(result.analysis[SONNET].close, null);
+  assert.match(report, /\*\*Close result\.\*\* claude-opus-5-6: USE WHAT EXISTS hangs on 1 answer\. A change of that size can give CONTINUE\. Run this model a second time before acting on it, as a fresh run with `--stage full --model claude-opus-5-6`\. The budget for that is asked for separately/);
+  assert.equal(report.match(/Close result/g).length, 1);
+  assert.ok(report.includes(h.CLOSENESS) && report.includes(h.REPEAT));
+  // A resume of the 2 models cannot turn into a run of 1.
+  const other = fakeClient({ jobs: FULL });
+  const r = await run(t, other, { ...fullGate(t), args: ['--resume', path.join(dir, name), '--model', OPUS] });
+  assert.deepEqual([r.code, other.counts.length], [2, 0]);
+  assert.match(r.err, /was run with claude-opus-5-6 and claude-sonnet-5-6, and a resume has to run the same models/);
+});
+
+test('the report of 1 model alone does not ask for a third run', async (t) => {
+  const missed = (c) => c.question && ((c.kind === 'compaction' && c.question.key === 'code' && FULL.indexOf(c.job) < 4) || c.kind === 'notes');
+  const { result, report } = await run(t, fakeClient({ jobs: FULL, on: (c) => (missed(c) ? { answer: null } : undefined) }), { ...fullGate(t), args: ['--model', OPUS] });
+  assert.equal(result.analysis[OPUS].close.changes, 1);
+  assert.match(report, /can give CONTINUE\. If this is the repeat of an earlier run, compare the 2 verdicts and run nothing more\. If it is the first run, run this model a second time before acting on it, as a fresh run with `--stage full --model claude-opus-5-6`\./);
+  assert.ok(!report.includes('. Run this model a second time') && report.includes(h.REPEAT));
+});
+
+test('1 model can run alone, with its own price, and the report names it', async (t) => {
+  const client = fakeClient({ jobs: FULL, on: (c) => { if (c.n === 300) process.emit('SIGTERM'); } });
+  const a = await run(t, client, { ...fullGate(t), args: ['--model', SONNET] });
+  assert.equal(a.code, 1);
+  assert.match(a.out, /1 model \(claude-sonnet-5-6\), 100 cells to run/);
+  const priced = 20 * sum(Object.values(cost.stage2(SONNET)).map((r) => r.usd));
+  assert.ok(a.out.includes(`Expected about $${priced.toFixed(2)} by`));
+  assert.match(a.report, /\*\*Only claude-sonnet-5-6 ran\.\*\*/);
+  // A resume without --model would add the other model, so it is refused.
+  const both = await run(t, fakeClient({ jobs: FULL }), { ...fullGate(t), args: ['--resume', path.join(a.dir, a.name)] });
+  assert.equal(both.code, 2);
+  const rest = fakeClient({ jobs: FULL });
+  const b = await run(t, rest, { ...fullGate(t), args: ['--resume', path.join(a.dir, a.name), '--model', SONNET] });
+  assert.equal(b.code, 0);
+  assert.ok([...client.calls, ...client.counts, ...rest.calls, ...rest.counts].every((c) => (c.request || c).model === SONNET));
+  assert.deepEqual([b.result.meta.models, Object.keys(b.result.analysis), Object.keys(b.result.gate), b.result.cells.length], [[SONNET], [SONNET], [SONNET], 100]);
+  assert.match(b.report, /\*\*Only claude-sonnet-5-6 ran\.\*\* The run was started with `--model`, so this result says nothing about claude-opus-5-6\./);
+  assert.ok(b.report.includes(h.REPEAT));
+  const said = [];
+  assert.equal(await h.main(['--reanalyze', path.join(b.dir, b.name)], { jobs: load, print: (s) => said.push(s) }), 0);
+  assert.match(said.join('\n'), /Only claude-sonnet-5-6 ran/);
+  // The cap of a run with 1 model is checked against the price of that model.
+  const poor = await run(t, fakeClient({ jobs: FULL }), { ...fullGate(t), cap: Math.floor(priced), args: ['--model', SONNET] });
+  assert.equal(poor.code, 3);
 });
 
 test('the full stage is refused without a review by a person', async (t) => {
@@ -911,8 +1334,10 @@ test('a dry run spends nothing and never touches the client', async (t) => {
 });
 
 test('the arguments are checked', async () => {
-  for (const bad of [[], ['--stage', 'x'], ['--stage', 'smoke'], ['--stage', 'smoke', '--max-usd', '9'], ['--stage', 'full', '--max-usd', '81'], ['--stage', 'smoke', '--max-usd', '0'], ['--stage', 'smoke', '--max-usd', 'x'], ['--what'], ['--out'], ['--reanalyze', 'x', '--dry-run']]) assert.throws(() => h.parseArgs(bad), undefined, bad.join(' '));
+  for (const bad of [[], ['--stage', 'x'], ['--stage', 'smoke'], ['--stage', 'smoke', '--max-usd', '9'], ['--stage', 'full', '--max-usd', '81'], ['--stage', 'smoke', '--max-usd', '0'], ['--stage', 'smoke', '--max-usd', 'x'], ['--what'], ['--out'], ['--reanalyze', 'x', '--dry-run'], ['--reanalyze', 'x', '--model', OPUS], ['--stage', 'smoke', '--max-usd', '8', '--model', OPUS], ['--stage', 'full', '--max-usd', '80', '--model', 'claude-haiku-5-5'], ['--stage', 'full', '--model', SONNET], ['--stage', 'full', '--max-usd', '81', '--model', SONNET]]) assert.throws(() => h.parseArgs(bad), undefined, bad.join(' '));
   assert.equal(h.parseArgs(['--stage', 'full', '--dry-run']).maxUsd, 80);
+  assert.deepEqual(h.parseArgs(['--stage', 'full', '--dry-run']).models, h.MODELS);
+  assert.deepEqual(h.parseArgs(['--stage', 'full', '--dry-run', '--model', SONNET]).models, [SONNET]);
   assert.match(h.parseArgs(['--stage', 'smoke', '--max-usd', '8']).out, /evals.results$/);
   const said = [];
   assert.equal(await h.main(['--stage', 'smoke'], { jobs: load, printErr: (s) => said.push(s) }), 2);
@@ -1012,7 +1437,7 @@ test('the interval of the saving draws whole jobs in the same way each time', ()
 
 test('the rule in the report is the rule of the plan', () => {
   const plan = fs.readFileSync(h.FILES.plan, 'utf8');
-  for (const line of [...h.RULE, h.GOOD]) assert.ok(plan.includes(line), line);
+  for (const line of [...h.BEFORE, ...h.RULE, h.GOOD, h.CLOSENESS, h.REPEAT]) assert.ok(plan.includes(line), line);
 });
 
 test('the checksums change with the jobs, the plan and the prompts', () => {
@@ -1038,7 +1463,7 @@ test('the practice jobs of tools/context/jobs.js run through every arm', async (
   assert.ok(pages.length <= 10);
   // The pages that are sent hold every character of the job.
   assert.ok(jobs.some((j) => j.text === page.decode(pages, { layout: 'flow' })));
-  assert.ok(result.cells.filter((c) => c.arm === 'images').every((c) => c.questions.filter((q) => 'inList' in q).length === 3));
-  assert.match(report, /The image list lacked the value of \d+ of the 6 questions/);
+  assert.ok(result.cells.filter((c) => c.arm === 'images').every((c) => c.questions.filter((q) => 'inList' in q).length === 2));
+  assert.match(report, /The image list lacked the value of \d+ of the 4 questions/);
   assert.equal(result.meta.checksums.materials, real.digestOf(jobs));
 });

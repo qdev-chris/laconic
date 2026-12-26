@@ -26,7 +26,7 @@ const ASSUMED = {
   realList: 17, // tokens of the budgeted list of exact strings of a real file, per 1,000 characters
   answerOutput: 700, // output tokens for 1 follow-up answer, with thinking
   noteTokens: 3000, // the notes of a job, at their limit
-  compactionTokens: 16000, // the docs say Opus 5.6 needs a limit of at least this, so it is the high case
+  compactionTokens: 16000, // the docs say Opus 5.6 needs a limit of at least this, so it is the high case of a first try. A second try after a cut-off may use 20,000, and no second try is priced here
   lookups: 4, // episodes opened per job, 1 in each of the first questions
   lookupOutput: 200, // output tokens to ask for 1 episode
 };
@@ -42,10 +42,10 @@ const JOBS = {
   questions: 6,
   episodes: 12,
   // Counted on the 20 jobs that tools/context/jobs.js builds, as the mean of a job.
-  chars: 179751,
-  images: 11974, // tokens of the small images, 9 or 10 pages
+  chars: 179749,
+  images: 11968, // tokens of the small images, 9 or 10 pages
   listed: 342, // codes and numbers in the list, of 360
-  listTokens: 2393, // by the estimate of tools/context/exact.js
+  listTokens: 2392, // by the estimate of tools/context/exact.js
   // Guesses, until the smoke run of stage 2 measures them.
   shell: 650, // system text, answer format and the words around a short form
   ask: 70, // 1 question with its instructions

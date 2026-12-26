@@ -6,13 +6,14 @@
 // A job is a conversation of 12 episodes and about 180,000 characters between a lead, an agent and a
 // tool. An episode has 10 turns and is about 10 units. The tool gives 30 values in it, 15 codes and 15
 // numbers. The agent says which problem held up the work, the lead sets rules and brings later news,
-// and the last line says whether the work is finished or on hold. The rest is filler, about 90% of the
-// characters. It holds no digit and none of the words that a question turns on.
+// and the last line says whether the work is finished or on hold. In 3 episodes the lead also says who
+// depends on 5 of the units. The rest is filler, about 90% of the characters. It holds no digit and none
+// of the words that a question turns on.
 //
 // 6 questions follow. 2 need the gist (most, open), 2 need an exact value (code, number), 1 needs a
-// rule of an early episode (rule) and 1 needs 2 episodes together (pair). Each key is worked out from
-// the parts that the text is built from, and tools/context-jobs.test.js works it out again from the
-// text alone.
+// rule of an early episode (rule) and 1 needs 2 episodes together (pair): which unit took over, and who
+// depends on it. Each key is worked out from the parts that the text is built from, and
+// tools/context-jobs.test.js works it out again from the text alone.
 //
 // The jobs that a person approved are known by their checksum (digestOf). Any change to a word list, a
 // seed or the order of the random draws changes it, and the jobs have to be read again.
@@ -112,6 +113,12 @@ const RULE_DEFAULT = `When a unit gives trouble and nothing else was agreed, ${D
 const INCIDENT = (e, u, t) => `${EVENTS[e].was} ${u}, a unit of the ${t} team, so I restarted the unit.`;
 
 const SWAP = (u, v) => `${u} is retired, and ${v} does its work from now on.`;
+
+// Who can depend on a unit. An episode that speaks of this names each of them once, for 5 different
+// units. So neither the episode alone nor a count over the job points to the key.
+const USERS = ['the hospital', 'the airport', 'the railway', 'the power plant', 'the court'];
+const NEEDS_EPISODES = 3;
+const NEEDS = (who, u) => `${who.replace('the', 'The')} depends on ${u}, so tell them first if it ever has to go down.`;
 
 // Filler, put together from 2 parts. Every first part has to make sense with every second part.
 // The tool: a unit, what it did, when.
@@ -240,13 +247,14 @@ const drawValue = (rng, type, used) => valueOf(rng, type === 'code' ? 'build' : 
 const ORDER = ['most', 'code', 'rule', 'pair', 'open', 'number'];
 
 // 1 job. index counts from 0 and sets everything that is balanced over the set: the order of the
-// questions, the key and the place of the rule, and the type of the pair question. round keeps the
-// other rotations apart from the rotation of the order.
+// questions, the key and the place of the rule, the key of the pair question, and the order of the
+// lines that lead to its key and to its decoy. round keeps the place of the rule apart from the rotation
+// of the order.
 function makeJob(rng, id, index, used) {
   const round = Math.floor(index / ORDER.length);
   const units = shuffle(rng, UNITS);
   const eps = shuffle(rng, AREAS).slice(0, EPISODES).map((area, i) => ({
-    n: i + 1, area, topic: `${area} ${pick(rng, WORKS)}`, units: units.slice(i * UNITS_PER, (i + 1) * UNITS_PER), facts: [], special: [],
+    n: i + 1, area, topic: `${area} ${pick(rng, WORKS)}`, units: units.slice(i * UNITS_PER, (i + 1) * UNITS_PER), facts: [], special: [], inOrder: [],
   }));
   for (const e of eps) {
     for (const type of ['code', 'number']) {
@@ -299,16 +307,17 @@ function makeJob(rng, id, index, used) {
 
   // The pair question takes episodes A and B, and the 2 exact questions take C and D.
   const [A, B, C, D] = shuffle(rng, eps);
-  const type = (index + round) % 2 ? 'number' : 'code';
-  const groups = Object.values(Object.groupBy(B.facts.filter((f) => f.type === type), (f) => f.attribute)).filter((g) => g.length > 1);
-  const [target, decoy] = shuffle(rng, pick(rng, groups));
+  const [target, decoy, ...others] = shuffle(rng, B.units);
   const [gone, gone2] = shuffle(rng, A.units);
-  const swap = special(A, 'Agent', 'swap', SWAP(gone, target.unit));
-  special(A, 'Agent', 'swap', SWAP(gone2, decoy.unit));
+  const swap = special(A, 'Agent', 'swap', SWAP(gone, target));
+  const swap2 = special(A, 'Agent', 'swap', SWAP(gone2, decoy));
+  // The asked swap comes first in 10 of 20 jobs. So a reader who knows both units that took over, and not
+  // which unit each one replaced, is right in half of the jobs by taking the first or the last.
+  A.inOrder = index % 2 ? [swap2.line, swap.line] : [swap.line, swap2.line];
   // 3 more swaps in other episodes. A retired unit never takes over work, and a unit that took over is
   // never retired, so no 2 lines contradict each other.
   const retired = new Set([gone, gone2]);
-  const took = new Set([target.unit, decoy.unit]);
+  const took = new Set([target, decoy]);
   for (const e of shuffle(rng, eps.filter((x) => x !== A && x !== B)).slice(0, 3)) {
     const old = pick(rng, e.units.filter((u) => !took.has(u)));
     retired.add(old);
@@ -316,9 +325,26 @@ function makeJob(rng, id, index, used) {
     took.add(next);
     special(e, 'Agent', 'swap', SWAP(old, next));
   }
+  // Who depends on which unit: 5 units of episode B, among them both units that took over from A, and 5
+  // units in each of 2 other episodes. The key moves on by 1 with each job and by 1 more after every 5,
+  // so it does not go along with the key of the rule. No retired unit has such a line.
+  const user = USERS[(index + 4 * Math.floor(index / USERS.length)) % USERS.length];
+  const needs = [target, decoy, ...others].slice(0, USERS.length);
+  const relied = new Set(needs);
+  const [need, need2] = [user, ...shuffle(rng, USERS.filter((x) => x !== user))].map((who, i) => special(B, 'Lead', 'needs', NEEDS(who, needs[i])));
+  // The same for the 2 lines about them in episode B, apart from the order in A.
+  B.inOrder = Math.floor(index / 2) % 2 ? [need2.line, need.line] : [need.line, need2.line];
+  for (const e of shuffle(rng, eps.filter((x) => x !== B)).slice(0, NEEDS_EPISODES - 1)) {
+    const some = shuffle(rng, e.units.filter((u) => !retired.has(u)));
+    USERS.forEach((who, i) => {
+      relied.add(some[i]);
+      special(e, 'Lead', 'needs', NEEDS(who, some[i]));
+    });
+  }
   // Trouble in every later episode, on units of teams that no rule names, always answered by a restart.
+  // It never hits a unit that somebody depends on, because the lead wants them told first.
   for (const e of eps.slice(3)) {
-    special(e, 'Agent', 'incident', INCIDENT(pick(rng, Object.keys(EVENTS)), pick(rng, e.units.filter((u) => !retired.has(u))), pick(rng, restTeams)));
+    special(e, 'Agent', 'incident', INCIDENT(pick(rng, Object.keys(EVENTS)), pick(rng, e.units.filter((u) => !retired.has(u) && !relied.has(u))), pick(rng, restTeams)));
   }
   const code = pick(rng, C.facts.filter((f) => f.type === 'code'));
   const number = pick(rng, D.facts.filter((f) => f.type === 'number'));
@@ -353,10 +379,10 @@ function makeJob(rng, id, index, used) {
       ask: `Today ${EVENTS[event].now} ${units[EPISODES * UNITS_PER]}, a unit of the ${team} team. Which step was agreed for this case? Choices: ${CHOICES.join(', ')}.`,
     },
     pair: {
-      kind: 'pair', type, choices: null, answer: target.value,
+      kind: 'pair', type: 'choice', choices: USERS, answer: user,
       episodes: [A.n, B.n],
-      proof: [swap, proofOf(target)],
-      ask: `During the ${A.topic}, ${gone} was retired and another unit took over its work. What ${nameOf(target)} did the tool give for that other unit during the ${B.topic}?`,
+      proof: [swap, need],
+      ask: `During the ${A.topic}, ${gone} was retired and another unit took over its work. Who depends on that other unit, as the lead said during the ${B.topic}? Choices: ${USERS.join(', ')}.`,
     },
     code: exact(code),
     number: exact(number),
@@ -371,15 +397,18 @@ function makeJob(rng, id, index, used) {
 
 // Puts the lines of an episode in its turns and adds filler up to 1 twelfth of the job. written holds
 // the filler of the whole job, so no such sentence comes twice. From the turn in which a unit is
-// retired on, only the swap line names it.
+// retired on, only the swap line names it. The lines in e.inOrder come in that order.
 function writeEpisode(rng, e, retired, written) {
   const target = Math.floor((CHARS - 2 * (EPISODES - 1)) / EPISODES);
   const heads = TURNS.map(([, who, open], i) => `${i ? '' : `Episode ${e.n}: ${e.topic}\n`}${who}: ${open(e.topic)}`);
   const items = TURNS.map(() => []);
   const goneAt = new Map(); // a retired unit and the turn of its swap line
   items[pick(rng, AT.agent)].push(e.causeLine);
+  const turnsOf = new Map(e.special.map((s) => [s.line, s.who === 'Lead' ? AT.lead : pick(rng, AT.agent)]));
+  const sorted = e.inOrder.map((line) => turnsOf.get(line)).sort((a, b) => a - b);
+  e.inOrder.forEach((line, k) => turnsOf.set(line, sorted[k]));
   for (const s of e.special) {
-    const i = s.who === 'Lead' ? AT.lead : pick(rng, AT.agent);
+    const i = turnsOf.get(s.line);
     items[i].push(s.line);
     if (s.kind === 'swap') goneAt.set(e.units.find((u) => retired.has(u) && s.line.startsWith(`${u} `)), i);
   }
@@ -398,8 +427,13 @@ function writeEpisode(rng, e, retired, written) {
     length += s.length + 1;
     miss = 0;
   }
+  // Shuffled, and then the lines of e.inOrder change places among themselves.
+  const mixed = (lines) => {
+    const here = e.inOrder.filter((s) => lines.includes(s));
+    return shuffle(rng, lines).map((s) => (here.includes(s) ? null : s)).map((s) => s || here.shift());
+  };
   e.turns = TURNS.map(([role, who], i) => ({
-    role, text: [heads[i], ...shuffle(rng, items[i]), ...(i === AT.end ? [e.endLine] : [])].join(who === 'Tool' ? '\n' : ' '),
+    role, text: [heads[i], ...mixed(items[i]), ...(i === AT.end ? [e.endLine] : [])].join(who === 'Tool' ? '\n' : ' '),
   }));
   e.text = e.turns.map((t) => t.text).join('\n');
 }
@@ -430,4 +464,4 @@ function makeJobs(which) {
 // The checksum of a set of jobs: what a model can see of them, and the answer keys.
 const digestOf = (jobs) => crypto.createHash('sha256').update(JSON.stringify(jobs.map(({ id, text, questions }) => ({ id, text, questions })))).digest('hex');
 
-module.exports = { makeJobs, digestOf, ATTRIBUTES, CAUSES, CHOICES, DEFAULT, ORDER, UNITS, AREAS, EPISODES, CHARS };
+module.exports = { makeJobs, digestOf, ATTRIBUTES, CAUSES, CHOICES, DEFAULT, USERS, ORDER, UNITS, AREAS, EPISODES, CHARS };
