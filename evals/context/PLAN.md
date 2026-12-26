@@ -1,6 +1,6 @@
 # Plan: the same result with less context
 
-Written on 2026-12-24, before any run. The smoke run of stage 1 followed on the same day. Stage 1 was extended on 2026-12-26, before any full run: see "Changes before the full run" in section 4. The harness of stage 1 is `tools/eval-read.js`. Stage 2 has none yet. Numbers marked "proposed" are this project's choices, and they can change until the first paid run.
+Written on 2026-12-24, before any run. The smoke run of stage 1 followed on the same day. Stage 1 was extended on 2026-12-26, before any full run: see "Changes before the full run" in section 4. The full stage ran on 2026-12-26, and section 10 has its result. The harness of stage 1 is `tools/eval-read.js`. Stage 2 has none yet. Numbers marked "proposed" are this project's choices, and they can change until the first paid run.
 
 ## 1. The question
 
@@ -222,3 +222,34 @@ A cached token still fills the window, but on Opus 5.6 and Sonnet 5.6 it costs 5
 2. **The marks.** Proposed: the numbers in `rules.js`.
 3. **Who reads the samples** in steps 2 and 6. It takes no code. The person should not be the one who wrote the generator.
 4. **The marks of the real set in stage 1.** Applied as proposed on 2026-12-26: 3 for each kind (section 4, point 3). The owner can overturn it before the full run.
+
+## 10. Stage 1 result, 2026-12-26
+
+The full stage ran on 2026-12-26 at commit 9da7203, as GitHub Actions run 51949126941. It made 864 calls and spent $7.66 of the $18 cap. The report is [2026-12-26-125136Z-read-full.md](../results/2026-12-26-125136Z-read-full.md). `node tools/eval-read.js --reanalyze` on its JSON file rebuilds the same counts, and `rules.js` gives the same verdicts for them.
+
+The verdict of each setting over both sets of texts:
+
+| Model | Small image | Medium image | Small image and list | Medium image and list |
+| --- | --- | --- | --- | --- |
+| Claude Opus 5.6 | NOT USABLE | USABLE | USABLE | USABLE |
+| Claude Sonnet 5.6 | NOT USABLE | USABLE | USABLE | USABLE |
+| Claude Haiku 5.5 | NOT USABLE | NOT USABLE | NOT USABLE | UNCLEAR |
+
+Codes and numbers right, of 288: 216 in the made-up texts and 72 in the real files.
+
+| Model | Text | Small image | Medium image | Small image and list | Medium image and list |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Claude Opus 5.6 | 288 | 272 | 287 | 287 | 288 |
+| Claude Sonnet 5.6 | 288 | 235 | 288 | 287 | 288 |
+| Claude Haiku 5.5 | 288 | 84 | 238 | 198 | 281 |
+
+- **Small image without a list.** Opus 5.6 read 201 of 216 in the made-up texts, 15 fewer than from text against a mark of 4, and 71 of 72 in the real files. Sonnet 5.6 read 174 of 216 and 61 of 72.
+- **The other 3 settings** passed every mark on both sets for Opus 5.6 and Sonnet 5.6. With the small image and list, each of the 2 models missed 1 of the 72 codes and numbers of the real files. Both misses were in the long commit log, a text of about 21,000 characters, on a value that the cut list did not hold.
+- **The list check.** Opus 5.6 and Sonnet 5.6 gave 71 wrong codes and numbers from images, and a check against the exact strings of the text flagged all 71.
+- **Haiku 5.5.** With the medium image and list it read 211 of 216 in the made-up texts, got 101 of 108 facts and 103 of 108 worked answers right, and invented 3 of 108. Text gave 216, 108, 108 and 0. The first 3 are 5, 7 and 5 under text, which is past the mark of 4 and within double of it, so the set is UNCLEAR. The real files alone were USABLE, with 70 of 72.
+
+**What this means for stage 2.** The rule of section 4 sends the usable setting with the fewest input tokens to stage 2. Over the 48 texts the small image and list held 46,568 tokens, the medium image 63,781, and the medium image and list 71,517. So the small image and list goes to stage 2 for Opus 5.6 and for Sonnet 5.6. It held 78% fewer tokens than text on the made-up texts and 75% fewer on the real files. The image idea does not stop, because the stop needs every setting to be NOT USABLE for both models. The image archive arm of section 5 can run on both models, with its text list, once the token-counting endpoint shows a saving of 40% there. Haiku 5.5 has no usable setting and was never part of stage 2. The owner decides whether to repeat its unclear setting with 36 new texts.
+
+The default of `tools/pack.js` for Sonnet 5.6 stays the medium image and list. That is a separate choice for the tool, recorded in `evidence.json`.
+
+**Limits of this result.** Each model saw each text in each form once. The 95% intervals of the report cannot rule out a gap of 1 or 2 answers. The 12 real files come from this repo alone, and they can only point at a large gap. Stage 2 is not built. Steps 5 to 8 of section 6 come next, and each paid step needs the owner's go-ahead.

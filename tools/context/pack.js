@@ -8,7 +8,7 @@
 //   const { pack } = require('./tools/context/pack.js');
 //   const { content, report } = pack(text, { model: 'claude-opus-5-6' });
 //
-// Limits: the token count of text is an estimate, the evidence is 1 small trial, and the saving
+// Limits: the token count of text is an estimate, the evidence is 1 run of the reading test, and the saving
 // holds only while an image costs ceil(width / 28) * ceil(height / 28) tokens.
 
 const fs = require('node:fs');
@@ -51,6 +51,7 @@ function checkEvidence(evidence) {
     if (typeof entry.list !== 'boolean') throw bad(`${name}.list is not true or false`);
     if (typeof entry.why !== 'string') throw bad(`${name}.why is not a string`);
     if (entry.forms !== undefined && !isObject(entry.forms)) throw bad(`${name}.forms is not an object`);
+    for (const [form, f] of Object.entries(entry.forms || {})) if (isObject(f) && f.sets !== undefined && !isObject(f.sets)) throw bad(`${name}.forms.${form}.sets is not an object`);
   }
 }
 
@@ -66,6 +67,12 @@ function evidenceFor(model, evidence) {
 
 // The figures of 1 form of a model, or null when the table has none.
 const formOf = (ev, form) => (Object.hasOwn(ev.forms, form) && isObject(ev.forms[form]) ? ev.forms[form] : null);
+
+// The counts of a row as words. A row of a run with more than 1 set of texts names each set after the sum.
+function readOf(f) {
+  const sets = isObject(f.sets) ? Object.entries(f.sets).filter(([, s]) => isObject(s) && typeof s.right === 'number' && typeof s.of === 'number') : [];
+  return `${f.right} of ${f.of} codes and numbers${sets.length > 1 ? ` (${sets.map(([name, s]) => `${s.right} of ${s.of} in ${name}`).join(', ')})` : ''}`;
+}
 
 const round = (x, places) => Number(x.toFixed(places));
 const both = (f) => ({ low: f('low'), high: f('high') });
@@ -85,7 +92,7 @@ function overCalls(sent, text, p, calls, cached) {
 
 // The money side of the choice. breakEvenExtraOutputTokens is how many more output tokens a call may
 // write before the input saving of that call is spent. measuredExtraOutputTokens is what the model
-// wrote more than from text in the trial, per call of 12 short answers.
+// wrote more than from text in the trial, per call of 12 or 15 short answers.
 function moneyOf(model, sent, text, { calls, cached }, measured) {
   const p = PRICES[keyFor(PRICES, model)];
   if (!p) return null;
@@ -222,7 +229,13 @@ function pack(text, options = {}) {
       else warnings.push(`Images may cost more money here: ${said}. They still save room in the window.`);
     }
   }
-  if (tested && tested.right < tested.of) warnings.push(`In the trial ${model} read ${tested.right} of ${tested.of} codes and numbers in this form.`);
+  // A form that the rule of the trial rated NOT USABLE is refused when the text has exact strings, which
+  // are what that form misread. A text without them is still sent, and a warning names the rating.
+  // A form that missed an answer in the trial says so, and so does one that the rule left unclear.
+  const failed = tested && typeof tested.verdict === 'string' && tested.verdict !== 'USABLE' ? tested.verdict : null;
+  const rated = failed === 'NOT USABLE' && exact.items.length > 0;
+  if (rated) refusals.push(`in the trial ${model} read ${readOf(tested)} at ${size} print ${withList ? 'with the list' : 'without a list'}, and the rule of the trial rated that form NOT USABLE${noted}`);
+  else if (tested && (tested.right < tested.of || failed)) warnings.push(`In the trial ${model} read ${readOf(tested)} in this form${failed ? `, and the rule of the trial rated the form ${failed}` : ''}.${failed === 'NOT USABLE' ? ' It is still sent, because no exact string was found in this text.' : ''}`);
   if (wantList === false && exact.items.length) warnings.push(`The list is off, and the text has ${exact.items.length} exact strings that the model must then read from pixels.`);
   const overBudget = cut - sent.tagged;
   if (wantList && sent.cut[1]) warnings.push(`${sent.cut[1]} of the ${found[1]} strings in which 1 wrong character cannot be noticed (hashes, ids, keys, long numbers) are not in the list, so the model has to read them from the images. To send them, raise the list budget above ${listBudget} tokens or set it to "all": --list-budget on the command, listBudget in code.`);
@@ -237,9 +250,10 @@ function pack(text, options = {}) {
   // The reason to use images quotes the trial for the form that goes out. The why of the table speaks
   // of the model's default form, so it serves only when the table has no figures for this form.
   const extra = measured === null ? '' : measured > 0 ? `, and wrote ${measured} more output tokens a call than from text` : ', and wrote no more output than from text';
-  const partial = withList && cut ? ` There the list held every code and number, and here it holds ${sent.items.length} of the ${exact.items.length} exact strings found.` : '';
+  // Only a trial whose lists were whole differs here from a list that is cut.
+  const partial = withList && cut && ev.source && ev.source.listWhole === true ? ` There the list held every code and number, and here it holds ${sent.items.length} of the ${exact.items.length} exact strings found.` : '';
   const trial = tested && typeof tested.right === 'number' && typeof tested.of === 'number'
-    ? `read ${tested.right} of ${tested.of} codes and numbers at ${size} print ${withList ? 'with the list' : 'without a list'}${extra}`
+    ? `read ${readOf(tested)} at ${size} print ${withList ? 'with the list' : 'without a list'}${extra}`
     : ev.why;
   const reason = drawn.problem || refusals[0]
     || `in the trial ${model} ${trial}${noted}.${partial} The images hold the text in ${savedPercent.low}% to ${savedPercent.high}% fewer input tokens`;

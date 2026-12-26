@@ -15,7 +15,11 @@ const command = require('./pack.js');
 
 const ROOT = path.join(__dirname, '..');
 const PACK = path.join(__dirname, 'pack.js');
-const CAVEAT = '1 trial on 3 made-up texts, not proof';
+const CAVEAT = '1 run on 36 made-up texts and 12 real files of 1 repo';
+const SMOKE_CAVEAT = '1 trial on 3 made-up texts, not proof';
+const FULL_FILE = /2026-12-26-125136Z-read-full\.md, 2026-12-26/;
+// The counts of a row as pack() words them: the sum, then each set of texts.
+const readOf = (f) => `${f.right} of ${f.of} codes and numbers (${Object.entries(f.sets).map(([name, s]) => `${s.right} of ${s.of} in ${name}`).join(', ')})`;
 const SIGNATURE = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 const long = makeTexts('practice').find((t) => t.chars === 24000);
@@ -62,7 +66,7 @@ test('pack: an empty text comes back as text and is never forced into images', (
 });
 
 test('pack: Haiku and an unknown model are refused, and force sends the images anyway', () => {
-  for (const [model, why] of [['claude-haiku-5-5', /refused: in the trial it read at most 16 of 18/], ['some-other-model', /refused: this project has not measured/]]) {
+  for (const [model, why] of [['claude-haiku-5-5', /refused: in the trial it read at most 281 of 288/], ['some-other-model', /refused: this project has not measured/]]) {
     const refused = pack(long.text, { model });
     assert.equal(refused.report.form, 'text', model);
     assert.equal(refused.report.verdict, 'DO NOT USE', model);
@@ -93,8 +97,10 @@ test('pack: Opus 5.6 gets a 24,000-character text as small print with the list, 
   assert.deepEqual(report.textTokens, { low: Math.ceil(long.text.length / 3.4), high: Math.ceil(long.text.length / 2.75) });
   assert.match(report.reason, new RegExp(CAVEAT));
   assert.match(report.evidence.line, new RegExp(CAVEAT));
-  assert.match(report.evidence.line, /2026-12-24-210334Z-read-smoke\.md, 2026-12-24/);
-  assert.equal(report.money.measuredExtraOutputTokens, 0);
+  assert.match(report.evidence.line, FULL_FILE);
+  assert.equal(report.money.measuredExtraOutputTokens, 382 - 283);
+  // The 1 answer that this form missed in the trial is in the report.
+  assert.ok(report.warnings.some((w) => /read 287 of 288 codes and numbers \(216 of 216 in made-up texts, 71 of 72 in real files\) in this form\.$/.test(w)));
   assert.equal(content[0].type, 'text');
   assert.equal(content.at(-1).type, 'text');
   // The list holds planted codes and numbers only, as many as its budget of a fifth of the image tokens allows.
@@ -117,15 +123,50 @@ test('pack: the defaults differ by model, and an option overrides them', () => {
   assert.equal(sonnet.size, 'medium');
   assert.equal(sonnet.list, true);
   assert.equal(sonnet.form, 'image');
-  assert.equal(sonnet.money.measuredExtraOutputTokens, 383 - 282);
+  assert.equal(sonnet.money.measuredExtraOutputTokens, 553 - 404);
+  assert.ok(!sonnet.warnings.some((w) => /in this form/.test(w)), 'the default form of Sonnet missed nothing in the trial');
+  const medium = pack(long.text, { model: 'claude-opus-5-6', size: 'medium', list: false });
+  assert.equal(medium.report.size, 'medium');
+  assert.equal(medium.report.list, false);
+  assert.equal(medium.report.verdict, 'USE');
+  assert.equal(medium.content.at(-1).type, 'image', 'no list block is sent');
+  assert.ok(medium.report.listItems.length > 0, 'the strings are still reported, for checking answers');
+  assert.ok(medium.report.warnings.some((w) => /The list is off/.test(w)));
+  assert.equal(pack(long.text).report.model, loadEvidence().defaultModel);
+});
+
+test('pack: a form that the rule of the trial rated NOT USABLE is refused when the text has exact strings', () => {
+  const rated = /^in the trial claude-sonnet-5-6 read 235 of 288 codes and numbers \(174 of 216 in made-up texts, 61 of 72 in real files\) at small print without a list, and the rule of the trial rated that form NOT USABLE \(/;
   const small = pack(long.text, { model: 'claude-sonnet-5-6', size: 'small', list: false });
   assert.equal(small.report.size, 'small');
   assert.equal(small.report.list, false);
-  assert.equal(small.content.at(-1).type, 'image', 'no list block is sent');
-  assert.ok(small.report.listItems.length > 0, 'the strings are still reported, for checking answers');
-  assert.ok(small.report.warnings.some((w) => /read 15 of 18 codes and numbers in this form/.test(w)));
+  assert.equal(small.report.verdict, 'DO NOT USE');
+  assert.equal(small.report.form, 'text');
+  assert.deepEqual(small.content, [{ type: 'text', text: long.text }]);
+  assert.match(small.report.reason, rated);
+  assert.match(small.report.reason, new RegExp(CAVEAT));
+  assert.ok(!small.report.warnings.some((w) => /in this form/.test(w)), 'the refusal says it, so no warning repeats it');
   assert.ok(small.report.warnings.some((w) => /The list is off/.test(w)));
-  assert.equal(pack(long.text).report.model, loadEvidence().defaultModel);
+  // Small print without a list is refused for Opus too, with the list off or with a budget that holds nothing.
+  for (const options of [{ list: false }, { listBudget: 0 }]) {
+    const { report } = pack(long.text, { model: 'claude-opus-5-6', ...options });
+    assert.equal(report.verdict, 'DO NOT USE', JSON.stringify(options));
+    assert.match(report.reason, /read 272 of 288 codes and numbers \(201 of 216 in made-up texts, 71 of 72 in real files\) at small print without a list, and the rule of the trial rated that form NOT USABLE/);
+  }
+  // force sends the images, and the verdict stays.
+  const forced = pack(long.text, { model: 'claude-sonnet-5-6', size: 'small', list: false, force: true });
+  assert.equal(forced.report.verdict, 'DO NOT USE');
+  assert.equal(forced.report.forced, true);
+  assert.equal(forced.content.at(-1).type, 'image');
+  // The forms that the rule passed go out: small print with the list, and medium print with or without it.
+  for (const options of [{ size: 'small' }, { size: 'medium' }, { size: 'medium', list: false }]) {
+    for (const model of ['claude-opus-5-6', 'claude-sonnet-5-6']) assert.equal(pack(long.text, { model, ...options }).report.form, 'image', `${model} ${JSON.stringify(options)}`);
+  }
+  // A text in which no exact string is found is still sent at small print, and a warning names the rating.
+  const plain = pack('The harbor town woke slowly as the fishing boats returned with the morning catch. '.repeat(60), { model: 'claude-opus-5-6' }).report;
+  assert.deepEqual(plain.exactItems, []);
+  assert.equal(plain.verdict, 'USE');
+  assert.ok(plain.warnings.some((w) => /read 272 of 288 codes and numbers \(201 of 216 in made-up texts, 71 of 72 in real files\) in this form, and the rule of the trial rated the form NOT USABLE\. It is still sent, because no exact string was found in this text\.$/.test(w)), plain.warnings.join('\n'));
 });
 
 test('pack: with a cached prompt the cost rule refuses for goal cost and only warns for goal room', () => {
@@ -134,7 +175,7 @@ test('pack: with a cached prompt the cost rule refuses for goal cost and only wa
   assert.equal(cost.report.form, 'text');
   assert.equal(cost.report.verdict, 'DO NOT USE');
   assert.match(cost.report.reason, /cached prompt/);
-  assert.match(cost.report.reason, /wrote 101 more in the trial/);
+  assert.match(cost.report.reason, /wrote 149 more in the trial/);
   const m = cost.report.money;
   assert.ok(m.breakEvenExtraOutputTokens.high < m.measuredExtraOutputTokens);
   assert.ok(m.breakEvenExtraOutputTokens.low <= m.breakEvenExtraOutputTokens.high);
@@ -145,8 +186,12 @@ test('pack: with a cached prompt the cost rule refuses for goal cost and only wa
   // Without a cache the saving of 1 call is 20 times larger, so the rule does not fire.
   const cold = pack(long.text, { model: 'claude-sonnet-5-6', goal: 'cost' });
   assert.equal(cold.report.form, 'image');
-  // Opus wrote no more output in its default form, so nothing fires there.
-  assert.equal(pack(long.text, { model: 'claude-opus-5-6', cached: true, goal: 'cost' }).report.form, 'image');
+  // Opus wrote 99 more a call in its default form, over both sets of texts, so the rule fires there too.
+  const opus = pack(long.text, { model: 'claude-opus-5-6', cached: true, goal: 'cost' }).report;
+  assert.equal(opus.form, 'text');
+  assert.match(opus.reason, /wrote 99 more in the trial/);
+  assert.equal(pack(long.text, { model: 'claude-opus-5-6', cached: true, goal: 'room' }).report.form, 'image');
+  assert.equal(pack(long.text, { model: 'claude-opus-5-6', goal: 'cost' }).report.form, 'image');
 });
 
 test('pack: the money figures follow PRICES in evals/context/cost.js', () => {
@@ -202,17 +247,18 @@ const prose = 'The harbor town woke slowly as the fishing boats returned with th
 
 test('pack: the verdict is USE WITH LIST only when a list is sent', () => {
   // The list is off: images alone, and the settings line counts the strings found.
-  const off = pack(long.text, { list: false });
+  // At medium print, because the rule of the trial did not pass small print without a list.
+  const off = pack(long.text, { list: false, size: 'medium' });
   assert.equal(off.report.verdict, 'USE');
   assert.equal(off.report.list, false);
-  assert.ok(off.report.exactItems.length > off.report.listItems.length);
+  assert.ok(off.report.exactItems.length > 0);
   assert.deepEqual(off.content.map((b) => b.type).filter((t) => t === 'text'), ['text']);
   const offLines = command.lines(off.report);
   assert.match(offLines[0], /^USE: send this document as \d+ images\.$/);
   assert.ok(offLines.some((l) => l.endsWith(`no list (${off.report.exactItems.length} exact strings found).`)), offLines[2]);
   // The budget holds none of the strings: 1 run of hex that costs more than the whole budget.
   const run1 = `${prose.repeat(20)}\n${'4f2a91c07b3e'.repeat(400)}\n${prose.repeat(20)}`;
-  const none = pack(run1);
+  const none = pack(run1, { size: 'medium' });
   assert.equal(none.report.exactItems.length, 1);
   assert.deepEqual(none.report.listItems, []);
   assert.equal(none.report.list, false);
@@ -243,25 +289,32 @@ test('pack: the verdict is USE WITH LIST only when a list is sent', () => {
 test('pack: the Why line and the output figure describe the form that is sent', () => {
   const plain = prose.repeat(60);
   const forms = loadEvidence().models['claude-opus-5-6'].forms;
-  // Prose without exact strings goes without a list. In the trial Opus wrote 165 more from that form.
+  // Prose without exact strings goes without a list. In the trial Opus wrote 135 more from that form.
   const bare = pack(plain, { model: 'claude-opus-5-6' }).report;
   assert.equal(bare.list, false);
   assert.equal(bare.money.measuredExtraOutputTokens, forms.small.output - forms.text.output);
-  assert.equal(bare.money.measuredExtraOutputTokens, 165);
-  assert.match(bare.reason, /^in the trial claude-opus-5-6 read 18 of 18 codes and numbers at small print without a list, and wrote 165 more output tokens a call than from text \(1 trial on 3 made-up texts, not proof\)\. The images hold the text in \d+% to \d+% fewer input tokens$/);
+  assert.equal(bare.money.measuredExtraOutputTokens, 135);
+  assert.match(bare.reason, /^in the trial claude-opus-5-6 read 272 of 288 codes and numbers \(201 of 216 in made-up texts, 71 of 72 in real files\) at small print without a list, and wrote 135 more output tokens a call than from text \(1 run on 36 made-up texts and 12 real files of 1 repo\)\. The images hold the text in \d+% to \d+% fewer input tokens$/);
   assert.doesNotMatch(bare.reason, /with the list|no more output/);
   // The 2 lines of the printed report agree.
   const printed = command.lines(bare);
-  assert.match(printed[1], /wrote 165 more output tokens a call than from text/);
-  assert.ok(printed.some((l) => /^Output: .* In the trial the model wrote 165 more a call from this form than from text\.$/.test(l)));
+  assert.match(printed[1], /wrote 135 more output tokens a call than from text/);
+  assert.ok(printed.some((l) => /^Output: .* In the trial the model wrote 135 more a call from this form than from text\.$/.test(l)));
   // With a whole list the reason is the one of the form with the list.
   const whole = pack(long.text, { model: 'claude-opus-5-6', listBudget: 'all' }).report;
   assert.equal(whole.listCut, 0);
-  assert.match(whole.reason, /^in the trial claude-opus-5-6 read 18 of 18 codes and numbers at small print with the list, and wrote no more output than from text \(1 trial on 3 made-up texts, not proof\)\. The images hold/);
-  // With a cut list the reason says that the trial's list was whole.
+  assert.match(whole.reason, /^in the trial claude-opus-5-6 read 287 of 288 codes and numbers \(216 of 216 in made-up texts, 71 of 72 in real files\) at small print with the list, and wrote 99 more output tokens a call than from text \(1 run on 36 made-up texts and 12 real files of 1 repo\)\. The images hold/);
+  // The lists of the real files of the trial were cut too, so a cut list gets the same reason.
   const part = pack(long.text, { model: 'claude-opus-5-6' }).report;
   assert.ok(part.listCut > 0);
-  assert.ok(part.reason.includes(`with the list, and wrote no more output than from text (${CAVEAT}). There the list held every code and number, and here it holds ${part.listItems.length} of the ${part.exactItems.length} exact strings found. The images hold`), part.reason);
+  assert.ok(part.reason.includes(`with the list, and wrote 99 more output tokens a call than from text (${CAVEAT}). The images hold`), part.reason);
+  // With a cut list, a trial whose lists were whole says so. The smoke run was one, and the table still holds it.
+  const smoke = structuredClone(loadEvidence());
+  assert.equal(smoke.sources['smoke-2026-12-24'].caveat, SMOKE_CAVEAT);
+  Object.assign(smoke.models['claude-opus-5-6'], { source: 'smoke-2026-12-24', forms: { text: { right: 18, of: 18, output: 198 }, 'small+list': { right: 18, of: 18, output: 198 } } });
+  const then = pack(long.text, { model: 'claude-opus-5-6', evidence: smoke }).report;
+  assert.ok(then.reason.includes(`read 18 of 18 codes and numbers at small print with the list, and wrote no more output than from text (${SMOKE_CAVEAT}). There the list held every code and number, and here it holds ${then.listItems.length} of the ${then.exactItems.length} exact strings found. The images hold`), then.reason);
+  assert.match(then.evidence.line, /2026-12-24-210334Z-read-smoke\.md, 2026-12-24/);
   // Each model and each form that can go out quotes its own row of the table.
   for (const model of ['claude-opus-5-6', 'claude-sonnet-5-6']) {
     for (const size of ['small', 'medium']) {
@@ -270,7 +323,9 @@ test('pack: the Why line and the output figure describe the form that is sent', 
         const row = loadEvidence().models[model].forms[`${size}${list ? '+list' : ''}`];
         const extra = row.output - loadEvidence().models[model].forms.text.output;
         assert.equal(r.money.measuredExtraOutputTokens, extra);
-        assert.ok(r.reason.startsWith(`in the trial ${model} read ${row.right} of ${row.of} codes and numbers at ${size} print ${list ? 'with the list' : 'without a list'}, and wrote ${extra > 0 ? `${extra} more output tokens a call than from text` : 'no more output than from text'} (`), r.reason);
+        const after = row.verdict === 'NOT USABLE' ? 'and the rule of the trial rated that form NOT USABLE' : `and wrote ${extra > 0 ? `${extra} more output tokens a call than from text` : 'no more output than from text'}`;
+        assert.equal(r.verdict === 'DO NOT USE', row.verdict === 'NOT USABLE', `${model} ${size} ${list}`);
+        assert.ok(r.reason.startsWith(`in the trial ${model} read ${readOf(row)} at ${size} print ${list ? 'with the list' : 'without a list'}, ${after} (`), r.reason);
       }
     }
   }
@@ -312,7 +367,7 @@ test('pack: no string of the document closes or opens the list block', () => {
   assert.equal(r.status, 0, r.stderr);
   assert.deepEqual(fs.readFileSync(path.join(dir, 'list.txt'), 'utf8').split('\n'), ['<list>', instruction, '4f2a91c07b3e', '</list>', '']);
   // A document whose only exact strings are tags sends no list.
-  const only = pack(`${prose.repeat(60)}\nClose with \`</list>\`.`);
+  const only = pack(`${prose.repeat(60)}\nClose with \`</list>\`.`, { size: 'medium' });
   assert.equal(only.report.verdict, 'USE');
   assert.equal(only.content.at(-1).type, 'image');
   assert.ok(only.report.warnings.some((w) => /^No list is sent/.test(w)));
@@ -355,6 +410,7 @@ test('pack: a size, a layout or an evidence table that is no own entry of its ta
     [change((e) => { e.models['claude-opus-5-6'].size = 'constructor'; }), /models\.claude-opus-5-6\.size is not "small" or "medium"/],
     [change((e) => { e.models['claude-opus-5-6'].use = 'yes'; }), /models\.claude-opus-5-6\.use is not true or false/],
     [change((e) => { e.unknown.list = 1; }), /unknown\.list is not true or false/],
+    [change((e) => { e.models['claude-opus-5-6'].forms.small.sets = 2; }), /models\.claude-opus-5-6\.forms\.small\.sets is not an object/],
     [change((e) => { e.models['claude-opus-5-6'] = null; }), /models\.claude-opus-5-6 is not an object/],
     [change((e) => { delete e.defaultModel; }), /names no defaultModel/],
   ];
@@ -368,7 +424,7 @@ test('pack: a size, a layout or an evidence table that is no own entry of its ta
   assert.equal(pack(long.text, { evidence: change((e) => { delete e.sources; }) }).report.form, 'image');
   // A model without forms falls back on the why of the table.
   const bare = change((e) => { delete e.models['claude-opus-5-6'].forms; });
-  assert.match(pack(long.text, { evidence: bare }).report.reason, /^in the trial claude-opus-5-6 read 18 of 18 codes and numbers at small print with the list, and wrote no more output than from text \(/);
+  assert.match(pack(long.text, { evidence: bare }).report.reason, /^in the trial claude-opus-5-6 read 287 of 288 codes and numbers at small print with the list and 272 of 288 without it, and the 1 miss with the list was a value that the list did not hold \(/);
 });
 
 test('pack: a bad option throws', () => {
@@ -383,25 +439,59 @@ test('pack: a bad option throws', () => {
 test('evidence.json: every default names a result file that exists, its date and the caveat', () => {
   const evidence = JSON.parse(fs.readFileSync(EVIDENCE_FILE, 'utf8'));
   assert.ok(evidence.models[evidence.defaultModel].use);
-  for (const [model, entry] of Object.entries(evidence.models)) {
-    const source = evidence.sources[entry.source];
-    assert.ok(source, `${model} names no source`);
+  // Every source, also one that no model points at any more, names a file that exists.
+  for (const source of Object.values(evidence.sources)) {
     assert.ok(fs.existsSync(path.join(ROOT, source.file)), source.file);
     assert.match(source.date, /^\d{4}-\d{2}-\d{2}$/);
     assert.ok(source.file.includes(source.date));
+    assert.ok(source.caveat && source.gap);
+    assert.equal(typeof source.listWhole, 'boolean');
+  }
+  assert.deepEqual(Object.keys(evidence.sources), ['smoke-2026-12-24', 'full-2026-12-26']);
+  const names = { text: 'Text', small: 'Small image', medium: 'Medium image', 'small+list': 'Small image and list', 'medium+list': 'Medium image and list' };
+  for (const [model, entry] of Object.entries(evidence.models)) {
+    const source = evidence.sources[entry.source];
+    assert.ok(source, `${model} names no source`);
+    assert.equal(source.stage, 'full');
     assert.equal(source.caveat, CAVEAT);
     assert.ok(['small', 'medium'].includes(entry.size));
     assert.equal(typeof entry.list, 'boolean');
-    // The measured figures are those of the result file.
+    // The measured figures are those of the result file: 1 table for each set of texts, and the
+    // verdict over both sets.
     const report = fs.readFileSync(path.join(ROOT, source.file), 'utf8').split(`## ${model}\n`)[1].split('\n## ')[0];
-    const names = { text: 'Text', small: 'Small image', medium: 'Medium image', 'small+list': 'Small image and list', 'medium+list': 'Medium image and list' };
+    const [verdicts, rest] = report.split('### Made-up texts');
+    const [made, real] = rest.split('### Real files');
+    const rowOf = (part, form) => part.split('\n').find((l) => l.startsWith(`| ${names[form]} |`)).split('|').map((c) => c.trim());
+    assert.deepEqual(Object.keys(entry.forms), Object.keys(names));
     for (const [form, f] of Object.entries(entry.forms)) {
-      const row = report.split('\n').find((l) => l.startsWith(`| ${names[form]} |`)).split('|').map((c) => c.trim());
-      assert.equal(row[4], `${f.right} of ${f.of}`, `${model} ${form}`);
-      assert.equal(row[7], `${f.facts} of 9`, `${model} ${form}`);
-      assert.equal(row[8], `${f.invented} of 9`, `${model} ${form}`);
-      assert.equal(Number(row[9]), f.output, `${model} ${form}`);
+      const at = `${model} ${form}`;
+      assert.deepEqual(Object.keys(f.sets), Object.keys(source.sets), at);
+      const [m, r] = [f.sets['made-up texts'], f.sets['real files']];
+      const madeRow = rowOf(made, form);
+      assert.deepEqual([madeRow[4], madeRow[7], madeRow[8], madeRow[9], Number(madeRow[11])], [`${m.right} of ${m.of}`, `${m.facts} of 108`, `${m.worked} of 108`, `${m.invented} of 108`, m.output], at);
+      const realRow = rowOf(real, form);
+      assert.deepEqual([realRow[4], realRow[7], realRow[8], Number(realRow[10])], [`${r.right} of ${r.of}`, `${r.lookups} of 36`, `${r.invented} of 36`, r.output], at);
+      // The figures of the form are the sums of its sets, and its output is the mean over all calls.
+      assert.deepEqual([f.right, f.of, f.invented], [m.right + r.right, m.of + r.of, m.invented + r.invented], at);
+      assert.equal(f.of, source.itemsPerForm, at);
+      const texts = Object.values(source.sets).map((x) => x.texts);
+      assert.equal(f.output, Math.round((texts[0] * m.output + texts[1] * r.output) / (texts[0] + texts[1])), at);
+      if (form === 'text') assert.equal(f.verdict, undefined, at);
+      else assert.equal(f.verdict, rowOf(verdicts, form)[4], at);
     }
+    // The why of a model quotes counts that its rows hold.
+    for (const [, right, of] of entry.why.matchAll(/(\d+) of (\d+)/g)) assert.ok(Object.values(entry.forms).some((f) => f.right === Number(right) && f.of === Number(of)), `${model}: ${right} of ${of}`);
+  }
+  const full = evidence.sources['full-2026-12-26'];
+  assert.deepEqual([full.texts, full.sets['made-up texts'].texts, full.sets['real files'].texts, full.calls], [48, 36, 12, 864]);
+  const head = fs.readFileSync(path.join(ROOT, full.file), 'utf8').split('\n').slice(0, 4).join('\n');
+  assert.ok(head.includes('36 made-up texts with 15 questions each and 12 real files with 12 each'));
+  assert.ok(head.includes(`Spent: $${full.usd.toFixed(2)} of a $18.00 cap.`));
+  // A default form is one that the rule of the run passed, and a refused model has none.
+  for (const [model, e] of Object.entries(evidence.models)) {
+    const usable = Object.values(e.forms).some((f) => f.verdict === 'USABLE');
+    assert.equal(usable, e.use, model);
+    if (e.use) assert.equal(e.forms[`${e.size}${e.list ? '+list' : ''}`].verdict, 'USABLE', model);
   }
   assert.deepEqual(Object.entries(evidence.models).map(([m, e]) => [m, e.use, e.size, e.list]), [
     ['claude-opus-5-6', true, 'small', true], ['claude-sonnet-5-6', true, 'medium', true], ['claude-haiku-5-5', false, 'medium', true],
@@ -409,10 +499,37 @@ test('evidence.json: every default names a result file that exists, its date and
   assert.equal(evidence.unknown.use, false);
 });
 
+test('evidence.json: the gap of the full run says what its 12 real files showed a model and what they did not', () => {
+  const { gap } = loadEvidence().sources['full-2026-12-26'];
+  const real = require('./eval-read.js').loadTexts('full').filter((t) => t.set === 'real');
+  const drawn = real.flatMap((t) => ['small', 'medium'].map((size) => ({ t, size, r: page.render(t.text, { size, layout: 'auto' }) })));
+  const rows = (d) => JSON.stringify(d.r.pages.map((p) => p.rows));
+  // The layouts, as the gap counts them. A text has the same layout at both sizes.
+  const layouts = real.map((t) => t.layouts.small);
+  assert.deepEqual(real.map((t) => t.layouts.medium), layouts);
+  const of = (layout) => layouts.filter((l) => l === layout).length;
+  assert.ok(gap.includes(`${of('flow')} in the flow layout, ${of('mixed')} in the mixed layout and ${of('lines')} in the lines layout`), gap);
+  // No escape, and the solid corner only in the lines layout. The diamond is in every other page set.
+  assert.equal(drawn.reduce((a, d) => a + d.r.escapes.count, 0), 0);
+  for (const d of drawn) {
+    assert.equal(rows(d).includes(page.CONT), d.r.layout === 'lines', `${d.t.id} ${d.size}`);
+    assert.equal(rows(d).includes(page.BREAK), d.r.layout !== 'lines', `${d.t.id} ${d.size}`);
+  }
+  assert.ok(gap.includes('an escape, the solid corner mark in a flow or mixed page'));
+  // Every list was cut, to a fifth of the small-image tokens, and no text took more than 9 images.
+  for (const t of real) {
+    assert.ok(t.listCut > 0, t.id);
+    assert.equal(t.listBudget, defaultListBudget(t.pages.small.reduce((a, p) => a + p.tokens, 0)), t.id);
+  }
+  assert.ok(gap.includes('each with a list cut to a fifth of its small-image tokens'));
+  assert.equal(Math.max(...drawn.map((d) => d.r.pages.length)), 9);
+  assert.ok(gap.includes('more than 9 images in 1 request'));
+});
+
 test('pack: a later result changes the defaults through the table alone', () => {
   const evidence = structuredClone(loadEvidence());
   evidence.sources.full = { file: 'evals/results/later-full.md', date: '2027-01-15', caveat: '1 full run on 36 made-up texts' };
-  Object.assign(evidence.models['claude-haiku-5-5'], { source: 'full', use: true, size: 'small', list: false, why: 'read as well as from text' });
+  Object.assign(evidence.models['claude-haiku-5-5'], { source: 'full', use: true, size: 'small', list: false, why: 'read as well as from text', forms: { text: { right: 216, of: 216, output: 300 }, small: { right: 216, of: 216, output: 300, verdict: 'USABLE' } } });
   const { report } = pack(long.text, { model: 'claude-haiku-5-5', evidence });
   assert.equal(report.form, 'image');
   assert.equal(report.size, 'small');
@@ -605,7 +722,9 @@ test('command: --list-budget sets the most tokens of the list, and "all" sends e
   assert.deepEqual(small, JSON.parse(JSON.stringify(pack(long.text, { listBudget: 70 }).report)));
   const none = report(['--list-budget', '0']);
   assert.equal(none.list, false);
-  assert.equal(none.verdict, 'USE');
+  // Small print without a list is a form that the rule of the trial did not pass.
+  assert.equal(none.verdict, 'DO NOT USE');
+  assert.equal(report(['--list-budget', '0', '--size', 'medium']).verdict, 'USE');
   // The warning names the option of the command, and the usage text has it.
   const printed = run(['-'], long.text).stdout;
   assert.match(printed, /^Warning: .*--list-budget on the command, listBudget in code/m);
@@ -673,7 +792,8 @@ test('command: exit codes are 0 for images, 1 for text and 2 for a usage or inpu
 test('command: the report is plain lines that end with the evidence, and --json prints the report', () => {
   const r = run(['-', '--calls', '5'], long.text);
   const lines = r.stdout.trimEnd().split('\n');
-  assert.ok(lines.length >= 9 && lines.length <= 13, `${lines.length} lines`);
+  // 1 line more than before the full run: the default form missed 1 answer there, and a warning says so.
+  assert.ok(lines.length >= 9 && lines.length <= 14, `${lines.length} lines`);
   assert.match(lines[0], /^USE WITH LIST: send this document as \d+ images and a list\.$/);
   assert.match(lines[1], /^Why: /);
   assert.match(r.stdout, new RegExp(`^Tokens as text: about [\\d,]+ to [\\d,]+, an estimate from ${long.text.length.toLocaleString('en-US')} characters\\.$`, 'm'));
@@ -686,7 +806,8 @@ test('command: the report is plain lines that end with the evidence, and --json 
   const json = run(['-', '--json'], long.text);
   assert.equal(json.status, 0);
   assert.deepEqual(JSON.parse(json.stdout), JSON.parse(JSON.stringify(pack(long.text).report)));
-  assert.equal(run(['-', '--no-list'], long.text).status, 0);
+  assert.equal(run(['-', '--no-list', '--size', 'medium'], long.text).status, 0);
+  assert.equal(run(['-', '--no-list'], long.text).status, 1);
   assert.equal(JSON.parse(run(['-', '--no-list', '--json'], long.text).stdout).list, false);
 });
 
