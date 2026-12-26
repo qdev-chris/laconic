@@ -13,7 +13,7 @@ const LENGTHS = [600, 6000, 24000];
 const GENRES = ['report', 'log', 'steps'];
 const PER_CELL = 4;
 const PER_KIND = 3; // questions of each kind for 1 text
-const SEEDS = { full: 20261224, practice: 7 };
+const SEEDS = { full: 20261224, practice: 7, worked: 20261226 };
 
 const ADJECTIVES = 'amber brisk cobalt dusty early faint gentle hollow ivory jagged keen lunar mellow narrow olive plain quiet rapid silver tidal umber velvet woven young'.split(' ');
 const NOUNS = 'anchor basket canal drawer engine ferry garden harness island jacket kettle ladder magnet needle orchard pocket quarry relay signal tunnel update valley window yard'.split(' ');
@@ -70,6 +70,8 @@ const FILL = {
   steps: (u, i, w) => `${DO[i]} ${u} ${w.replace('had asked', 'asks').replace('waited', 'wait').replace('was', 'is')}.`,
 };
 
+const UNITS = ADJECTIVES.flatMap((a) => NOUNS.map((n) => `${a}-${n}`));
+
 const pick = (rng, xs) => xs[Math.floor(rng() * xs.length)];
 function shuffle(rng, xs) {
   const a = xs.slice();
@@ -108,8 +110,8 @@ function assemble(genre, parts) {
   return paragraphs.join('\n');
 }
 
-function makeText(rng, { id, genre, chars }) {
-  const units = shuffle(rng, ADJECTIVES.flatMap((a) => NOUNS.map((n) => `${a}-${n}`))).slice(0, Math.max(4, Math.round(chars / 600)));
+function makeText(rng, { id, genre, chars, worked }) {
+  const units = shuffle(rng, UNITS).slice(0, Math.max(4, Math.round(chars / 600)));
   const counts = { code: exactCount(chars), number: exactCount(chars), fact: exactCount(chars) };
   const used = new Set();
   const facts = [];
@@ -147,13 +149,69 @@ function makeText(rng, { id, genre, chars }) {
     const traps = facts.filter((x) => x.type === type).flatMap((x) => units.filter((u) => text.includes(u) && !stated.has(`${u} ${x.attribute}`)).map((unit) => ({ unit, attribute: x.attribute })));
     questions.push({ kind: 'never', unit: null, ...pick(rng, traps), answer: null });
   }
-  return {
+  const made = {
     id, genre, chars, text,
     // The codes and numbers of the text in random order, for the arms with a list.
     list: shuffle(rng, facts.filter((f) => f.type !== 'fact').map((f) => f.value)),
     questions: shuffle(rng, questions).map((q, i) => ({ id: i + 1, ...q, ask: askOf(q) })),
   };
+  // The worked questions come last and draw from their own seed, so the 12 questions before them, and
+  // every later text, are the same with and without them.
+  if (worked !== undefined) made.questions.push(...workedOf(mulberry32(worked), facts, new Set(made.questions.map((q) => q.answer))).map((q, i) => ({ id: made.questions.length + i + 1, ...q })));
+  return made;
 }
+
+// 3 questions that mostly need more than 1 line of the text: a count, a highest or lowest, and a value
+// found in 2 steps. In a short text only 1 unit may have the attribute asked, and then 1 line answers
+// the highest or lowest. workedShape in tools/eval-read.js counts those texts for the report. Each key
+// is worked out from the facts that the text was built from.
+function workedOf(rng, facts, asked) {
+  // A group of 1 makes a plain lookup, so it is taken only when the text has nothing larger.
+  const most = (groups) => pick(rng, groups.some((g) => g.length > 1) ? groups.filter((g) => g.length > 1) : groups);
+  const groupsBy = (xs, key) => Object.values(Object.groupBy(xs, key));
+  const same = most(groupsBy(facts.filter((f) => f.type === 'fact'), (f) => `${f.attribute} ${f.value}`));
+  const count = {
+    kind: 'worked', how: 'count', type: 'number', unit: null, attribute: same[0].attribute, find: same[0].value, answer: String(same.length),
+    ask: `For how many units does the material give the ${ATTRIBUTES[same[0].attribute].ask} ${same[0].value}? Answer with a number.`,
+  };
+  const numbers = most(groupsBy(facts.filter((f) => f.type === 'number'), (f) => f.attribute));
+  const high = rng() < 0.5;
+  const sorted = numbers.slice().sort((a, b) => Number(a.value) - Number(b.value));
+  const extreme = {
+    kind: 'worked', how: high ? 'highest' : 'lowest', type: 'unit', unit: null, attribute: numbers[0].attribute, find: FIND[numbers[0].attribute], answer: (high ? sorted.at(-1) : sorted[0]).unit,
+    ask: `Which unit has the ${high ? 'highest' : 'lowest'} ${ATTRIBUTES[numbers[0].attribute].ask}? Answer with the name of the unit.`,
+  };
+  // A code leads to its unit, and the unit to another of its attributes. The code is written in the
+  // question, so it is never one that another question asks for.
+  const choices = (a) => (a.choices ? ` Choices: ${a.choices.join(', ')}.` : '');
+  const pairs = facts.filter((c) => c.type === 'code' && !asked.has(c.value)).flatMap((c) => facts.filter((f) => f.unit === c.unit && f.type !== 'code').map((f) => [c, f]));
+  let steps;
+  if (pairs.length) {
+    const [c, f] = pick(rng, pairs);
+    const a = ATTRIBUTES[f.attribute];
+    steps = {
+      kind: 'worked', how: 'steps', type: f.type, unit: f.unit, attribute: f.attribute, find: f.unit, answer: f.value,
+      ask: `What is the ${a.ask} of the unit whose ${ATTRIBUTES[c.attribute].ask} is ${c.value}?${choices(a)}`,
+    };
+  } else {
+    // A short text has no code to spare. There the first step finds the unit with the highest or lowest
+    // number, which gives nothing away, and the second step is the same.
+    const ends = groupsBy(facts.filter((f) => f.type === 'number'), (f) => f.attribute).flatMap((g) => {
+      const byValue = g.slice().sort((a, b) => Number(a.value) - Number(b.value));
+      return [['lowest', byValue[0]], ['highest', byValue.at(-1)]].map(([end, n]) => ({ end, n, size: g.length }));
+    }).filter((x) => x.end !== extreme.how || x.n.attribute !== extreme.attribute);
+    const combos = ends.flatMap((x) => facts.filter((f) => f.unit === x.n.unit && f !== x.n).map((f) => ({ ...x, f })));
+    const { end, n, f } = pick(rng, combos.some((x) => x.size > 1) ? combos.filter((x) => x.size > 1) : combos);
+    const a = ATTRIBUTES[f.attribute];
+    steps = {
+      kind: 'worked', how: `steps from ${end}`, type: f.type, unit: f.unit, attribute: f.attribute, find: f.unit, answer: f.value,
+      ask: `What is the ${a.ask} of the unit with the ${end} ${ATTRIBUTES[n.attribute].ask}?${choices(a)}`,
+    };
+  }
+  return [count, extreme, steps];
+}
+// A word that is in every line about a number attribute, in all 3 genres, and in no filler.
+const FIND = { rows: 'row', timeout: 'timeout', size: 'size' };
 
 function askOf({ unit, attribute }) {
   const a = ATTRIBUTES[attribute];
@@ -161,12 +219,13 @@ function askOf({ unit, attribute }) {
 }
 
 // The 36 texts of the full stage, or the 3 practice texts of the smoke stage (1 of each length and genre).
+// Only the texts of the full stage have worked questions: the practice texts stay as the smoke run saw them.
 function makeTexts(stage) {
   const rng = mulberry32(SEEDS[stage]);
   const cells = stage === 'practice'
     ? LENGTHS.map((chars, i) => ({ id: `P${i + 1}`, chars, genre: GENRES[i] }))
-    : LENGTHS.flatMap((chars) => GENRES.flatMap((genre) => Array.from({ length: PER_CELL }, () => ({ chars, genre })))).map((c, i) => ({ id: `T${String(i + 1).padStart(2, '0')}`, ...c }));
+    : LENGTHS.flatMap((chars) => GENRES.flatMap((genre) => Array.from({ length: PER_CELL }, () => ({ chars, genre })))).map((c, i) => ({ id: `T${String(i + 1).padStart(2, '0')}`, ...c, worked: SEEDS.worked + i }));
   return cells.map((c) => makeText(rng, c));
 }
 
-module.exports = { makeTexts, askOf, ATTRIBUTES, LENGTHS, GENRES };
+module.exports = { makeTexts, askOf, ATTRIBUTES, LENGTHS, GENRES, SAY, UNITS, FIND, pick, shuffle, valueOf };

@@ -391,7 +391,8 @@ Not yet. `npx github:qdev-chris/laconic lint <file>` runs the linter from GitHub
 | `evals/e2/` | Pre-registration, task set, and agent profiles for E2 and E3 |
 | `tools/eval-brief.js`, `evals/brief/` | Compares Laconic with a model's own brief English |
 | `evals/context/` | Plan for a test of images and of notes with lookup as ways to hold less in the context window. Only a smoke run so far |
-| `tools/eval-read.js`, `tools/context/` | Its first stage: do Claude models read dense text drawn as images as reliably as the text |
+| `tools/eval-read.js`, `tools/context/` | Its first stage: do Claude models read dense text drawn as images as reliably as the text. 36 made-up texts and 12 texts cut from real files |
+| `tools/pack.js`, [`evals/context/USE.md`](evals/context/USE.md) | Draws a document as dense image pages with a list of its exact strings, ready to send to Claude, or gives back the text when images would not save enough. It calls no model. Its defaults rest on 1 trial on 3 made-up texts, not proof |
 | `tools/eval-relay.js`, `tools/relay/` | Runs the relay experiment, which has had practice runs only |
 | `evals/relay/` | Plan, source reports, and size simulation of the relay experiment |
 | `site/`, `tools/site.js`, `tools/site-review.js` | The [project site](https://qdev-chris.github.io/laconic/) and its build script |

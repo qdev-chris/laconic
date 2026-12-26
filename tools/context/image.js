@@ -140,4 +140,4 @@ function render(text, size) {
   });
 }
 
-module.exports = { render, layout, wrap, loadFont, tokensOf, SIZES, PAGE, MIN_SIDE, BREAK };
+module.exports = { render, layout, wrap, loadFont, tokensOf, draw, png, SIZES, PAGE, MIN_SIDE, PATCH, MARGIN, BREAK };

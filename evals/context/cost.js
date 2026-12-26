@@ -4,7 +4,10 @@
 // Run: node evals/context/cost.js
 //
 // Prices are from the Claude pricing page, read on 2026-12-24, in dollars per million tokens. The
-// first 2 numbers in ASSUMED were measured by the smoke run of 2026-12-24. The others are guesses.
+// numbers charsPerToken, fixedInput and readOutput in ASSUMED were measured by the smoke run of
+// 2026-12-24. realImage and realList were counted on the built pages and lists of the 12 real files
+// on 2026-12-26, after the mixed layout and the list budget, with no model call.
+// tools/context-plan.test.js fails when the built texts move away from them. The others are guesses.
 
 const PRICES = {
   'claude-opus-5-6': { input: 4, write: 5, read: 0.2, output: 20 },
@@ -13,9 +16,13 @@ const PRICES = {
 };
 const ASSUMED = {
   charsPerToken: 2.75, // Claude text tokens, for text with codes. The 10 English fixtures have 3.4.
+  fixedInput: 900, // input tokens of the instructions, the answer format and the questions of 1 call: the smoke run counted 738 to 773 for 12 questions
   readOutput: { 'claude-opus-5-6': 230, 'claude-sonnet-5-6': 430, 'claude-haiku-5-5': 1590 }, // output tokens for 12 answers, with thinking, over the 5 forms with content
   lineFill: 0.9, // share of each image line that wrapped text fills
   stringTokens: 7, // 1 code or number in the list of exact strings
+  proseCharsPerToken: 3.4, // ordinary English prose: the 10 English fixtures of this repo
+  realImage: { small: 1.13, medium: 1.19 }, // image tokens of the 12 real files against the formula below: the source files keep 1 line a row, which fills less of a page
+  realList: 17, // tokens of the budgeted list of exact strings of a real file, per 1,000 characters
   answerOutput: 700, // output tokens for 1 follow-up answer, with thinking
   noteTokens: 3000, // the notes
   compactionTokens: 16000, // the docs say Opus 5.6 needs a limit of at least this, so it is the high case
@@ -23,7 +30,11 @@ const ASSUMED = {
   lookupOutput: 200, // output tokens to ask for 1 episode
 };
 
-const STAGE1 = { models: Object.keys(PRICES), lengths: [600, 6000, 24000], textsPerLength: 12 };
+// The made-up texts have 15 questions, and the output lengths were measured with 12. The real files
+// have 12 questions: 8 files of 6,000 characters and 4 of 24,000.
+const STAGE1 = { models: Object.keys(PRICES), lengths: [600, 6000, 24000], textsPerLength: 12, questions: 15, real: { 6000: 8, 24000: 4 } };
+// The smoke run of 2026-12-24: 3 practice texts of 30,530 characters in all, as tokens held.
+const SMOKE = { chars: 30530, text: 11439, small: 2130, medium: 3524 };
 const STAGE2 = { models: ['claude-opus-5-6', 'claude-sonnet-5-6'], tasks: 20, historyChars: 180000, episodes: 12, questions: 6 };
 const SIZES = { small: [5, 10], medium: [6, 14] }; // px per character: width, and height with 2 px of row spacing
 
@@ -52,17 +63,26 @@ function stage1(model, more = 1) {
   const p = PRICES[model];
   let usd = 0;
   let calls = 0;
-  for (const chars of STAGE1.lengths) {
-    const arms = [textTokens(chars), imageTokens(chars, SIZES.small), imageTokens(chars, SIZES.medium)];
-    const list = listTokens(chars);
+  // The 6 forms of `texts` texts: text, 2 image sizes, the same 2 with the list, and the list alone.
+  const add = (texts, chars, image, list, wrote) => {
+    const arms = [textTokens(chars), image('small'), image('medium')];
     arms.push(arms[1] + list, arms[2] + list, list);
     for (const [i, input] of arms.entries()) {
-      const output = ASSUMED.readOutput[model] * (i >= 1 && i <= 4 ? more : 1);
-      calls += STAGE1.textsPerLength;
-      usd += (STAGE1.textsPerLength * ((input + 500) * p.input + output * p.output)) / 1e6;
+      const output = ASSUMED.readOutput[model] * wrote * (i >= 1 && i <= 4 ? more : 1);
+      calls += texts;
+      usd += (texts * ((input + ASSUMED.fixedInput) * p.input + output * p.output)) / 1e6;
     }
-  }
+  };
+  for (const chars of STAGE1.lengths) add(STAGE1.textsPerLength, chars, (size) => imageTokens(chars, SIZES[size]), listTokens(chars), STAGE1.questions / 12);
+  for (const [chars, texts] of Object.entries(STAGE1.real)) add(texts, Number(chars), (size) => ASSUMED.realImage[size] * imageTokens(Number(chars), SIZES[size]), (ASSUMED.realList * chars) / 1000, 1);
   return { calls, usd };
+}
+
+// The saving of an image against ordinary English prose. The made-up texts are full of codes, which
+// take more tokens than prose does, so the saving measured on them is larger than prose would show.
+function proseSaving(size) {
+  const prose = SMOKE.chars / ASSUMED.proseCharsPerToken;
+  return { measured: 1 - SMOKE[size] / SMOKE.text, prose: 1 - SMOKE[size] / prose, proseTokens: Math.round(prose) };
 }
 
 // 1 task of stage 2 per arm: make the short form, then answer the questions in 1 cached conversation.
@@ -97,8 +117,13 @@ function main() {
     const t = textTokens(c);
     console.log(`  ${c} characters: text ${t}, ` + Object.entries(SIZES).map(([k, s]) => `${k} image ${imageTokens(c, s)} (${Math.round(100 * (1 - imageTokens(c, s) / t))}% fewer)`).join(', '));
   }
+  console.log('Saving in the smoke run, and the same images against ordinary English prose');
+  for (const size of Object.keys(SIZES)) {
+    const r = proseSaving(size);
+    console.log(`  ${size} image: ${SMOKE[size]} tokens against ${SMOKE.text} as text is ${Math.round(100 * r.measured)}% fewer. ${SMOKE.chars} characters of prose at ${ASSUMED.proseCharsPerToken} a token are ${r.proseTokens} tokens, so ${Math.round(100 * r.prose)}% fewer`);
+  }
   let total = 0;
-  console.log('Stage 1');
+  console.log('Stage 1, with the 12 real files and 15 questions for a made-up text');
   for (const m of STAGE1.models) {
     const r = stage1(m);
     total += r.usd;
@@ -117,5 +142,5 @@ function main() {
   console.log(`  total for ${STAGE2.tasks} tasks $${total.toFixed(2)}`);
 }
 
-module.exports = { imageTokens, textTokens, stage1, stage2, SIZES, PRICES, ASSUMED };
+module.exports = { imageTokens, textTokens, stage1, stage2, proseSaving, SIZES, PRICES, ASSUMED, STAGE1 };
 if (require.main === module) main();
