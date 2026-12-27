@@ -1,0 +1,518 @@
+bc284ff 2026-12-24 Record the smoke run of the reading test
+
+1	1	CHANGELOG.md
+1	1	README.md
+1	1	evals/README.md
+7	7	evals/context/PLAN.md
+5	5	evals/context/cost.js
+6682	0	evals/results/2026-12-24-210334Z-read-smoke.json
+77	0	evals/results/2026-12-24-210334Z-read-smoke.md
+1	1	fixtures/SHA256SUMS
+7	5	tools/eval-read.js
+be62a3c 2026-12-24 Build the reading test of text drawn as images
+
+25	7	.github/workflows/eval-relay.yml
+1	0	CHANGELOG.md
+1	0	README.md
+1	1	evals/README.md
+10	8	evals/context/PLAN.md
+1	1	evals/context/cost.js
+24	0	evals/context/fonts/LICENSE
+7121	0	evals/context/fonts/spleen-5x8.bdf
+10453	0	evals/context/fonts/spleen-6x12.bdf
+1	1	fixtures/SHA256SUMS
+2	1	package.json
+143	0	tools/context/image.js
+126	0	tools/context/review-page.js
+172	0	tools/context/texts.js
+533	0	tools/eval-read.js
+262	0	tools/eval-read.test.js
+222749f 2026-12-24 Plan a test of holding less in the context window
+
+1	0	CHANGELOG.md
+1	0	README.md
+4	0	evals/README.md
+152	0	evals/context/PLAN.md
+121	0	evals/context/cost.js
+65	0	evals/context/rules.js
+1	0	fixtures/SHA256SUMS
+1	1	package.json
+40	0	tools/context-plan.test.js
+1	1	tools/sums.js
+ead2177 2026-12-24 Merge pull request #31 from qdev-chris/claude/tender-ride-unyrr8
+b02d175 2026-12-24 Record the brief English result
+
+1	1	CHANGELOG.md
+1	1	README.md
+14	0	evals/README.md
+31318	0	evals/results/2026-12-24-125606Z-brief-english.json
+77	0	evals/results/2026-12-24-125606Z-brief-english.md
+1	1	tools/eval-brief.js
+a8dfa35 2026-12-24 Add a comparison of Laconic with brief English
+
+16	0	.github/workflows/eval-e1.yml
+1	0	CHANGELOG.md
+1	0	README.md
+4	0	evals/README.md
+54	0	evals/brief/PLAN.md
+1	0	fixtures/SHA256SUMS
+2	1	package.json
+363	0	tools/eval-brief.js
+149	0	tools/eval-brief.test.js
+15	10	tools/eval-e1.js
+1	1	tools/sums.js
+1907d79 2026-12-24 Merge pull request #30 from qdev-chris/claude/tender-ride-unyrr8
+1781013 2026-12-24 Record the comparison of plain hedges with tags
+
+1	0	CHANGELOG.md
+3	2	evals/README.md
+12	1	evals/relay/PLAN.md
+44	0	evals/results/2026-12-24-005336Z-relay-3-models-hedges.md
+1	1	fixtures/SHA256SUMS
+1	1	site/brain-inspired.html
+a1c6fe9 2026-12-24 Add a stage that compares plain hedges with tags
+
+3	2	.github/workflows/eval-relay.yml
+9	0	evals/relay/PLAN.md
+1	1	fixtures/SHA256SUMS
+56	9	tools/eval-relay.js
+23	1	tools/eval-relay.test.js
+dbe178d 2026-12-23 Merge pull request #29 from qdev-chris/claude/tender-ride-unyrr8
+5cb64e3 2026-12-24 Record the tuning runs of the relay experiment
+
+1	0	CHANGELOG.md
+1	1	evals/README.md
+15	2	evals/relay/PLAN.md
+57	0	evals/results/2026-12-23-235814Z-relay-3-models-tune.md
+44	0	evals/results/2026-12-24-000732Z-relay-3-models-tune.md
+1	1	fixtures/SHA256SUMS
+1	1	site/brain-inspired.html
+db1d45d 2026-12-23 Make the relay experiment harder and add a tune stage
+
+10	3	.github/workflows/eval-relay.yml
+1	0	CHANGELOG.md
+1	1	README.md
+4	3	evals/README.md
+38	41	evals/relay/PLAN.md
+7	7	evals/relay/authoring.md
+7	8	evals/relay/power.js
+4277	29	evals/relay/reports.json
+3	3	fixtures/SHA256SUMS
+1	1	site/brain-inspired.html
+161	78	tools/eval-relay.js
+91	44	tools/eval-relay.test.js
+6	2	tools/relay/render.js
+c714699 2026-12-23 Merge pull request #28 from qdev-chris/claude/relay-experiment
+8de8f1f 2026-12-23 Merge pull request #27 from qdev-chris/claude/tender-ride-unyrr8
+c836526 2026-12-23 Add the plan and harness of the relay experiment
+
+182	0	.github/workflows/eval-relay.yml
+5	0	CHANGELOG.md
+2	0	README.md
+14	0	evals/README.md
+130	0	evals/relay/PLAN.md
+39	0	evals/relay/authoring.md
+125	0	evals/relay/power.js
+2532	0	evals/relay/reports.json
+3	0	fixtures/SHA256SUMS
+2	1	package.json
+1	1	site/brain-inspired.html
+5	0	tools/eval-e2.js
+604	0	tools/eval-relay.js
+333	0	tools/eval-relay.test.js
+84	0	tools/relay/render.js
+3	3	tools/sums.js
+2	2	tools/tools.test.js
+9938289 2026-12-23 Correct the time the review page asks for
+
+1	0	CHANGELOG.md
+1	1	site/review.html
+2fe7b1e 2026-12-23 Merge pull request #26 from qdev-chris/claude/tender-ride-unyrr8
+eb388b5 2026-12-23 Link the starter tasks to their issues
+
+1	0	CHANGELOG.md
+14	4	GOOD_FIRST_ISSUES.md
+1	1	site/contribute.html
+3	2	tools/site.js
+8	0	tools/site.test.js
+db8e8ff 2026-12-23 Merge pull request #15 from qdev-chris/claude/tender-ride-unyrr8
+b1f17b3 2026-12-22 Lay out the counter-evidence cards 2 by 2
+
+1	1	site/brain-inspired.html
+1	0	site/style.css
+06771ea 2026-12-22 Make the review page describe the checks exactly
+
+1	1	GOOD_FIRST_ISSUES.md
+1	1	evals/README.md
+2	2	site/review.html
+1	1	site/review.js
+2	2	site/style.css
+7	7	tools/site-review.js
+15	0	tools/site.test.js
+138238c 2026-12-22 Add a no-code review page for the agent tasks and fix the site review findings
+
+34	0	.github/ISSUE_TEMPLATE/task-review.yml
+1	1	.github/workflows/pages.yml
+4	4	CHANGELOG.md
+3	3	GOOD_FIRST_ISSUES.md
+2	2	README.md
+1	1	docs/background.md
+1	1	evals/README.md
+6	6	site/brain-inspired.html
+3	3	site/contribute.html
+8	8	site/index.html
+8	3	site/play.js
+16	0	site/review.html
+58	0	site/review.js
+9	3	site/style.css
+79	0	tools/site-review.js
+17	8	tools/site.js
+16	2	tools/site.test.js
+ff3f67e 2026-12-22 Add the project site and correct the docs after an audit
+
+17	0	.github/ISSUE_TEMPLATE/research.yml
+45	0	.github/workflows/pages.yml
+1	0	.gitignore
+12	3	CHANGELOG.md
+2	1	CITATION.cff
+11	5	GOOD_FIRST_ISSUES.md
+45	55	README.md
+6	6	SPEC.md
+8	8	docs/background.md
+5	5	evals/README.md
+2	2	evals/e2/PLAN.md
+2	0	evals/results/2026-12-21-e1-m3-retest.md
+3073	0	evals/results/2026-12-22-010659Z-e2e3-claude-haiku-5-5+claude-sonnet-5-5-smoke.json
+54	0	evals/results/2026-12-22-010659Z-e2e3-claude-haiku-5-5+claude-sonnet-5-5-smoke.md
+2	2	fixtures/SHA256SUMS
+3	3	fixtures/counts-claude.json
+2	1	package.json
+93	0	site/assets/commissioner-OFL.txt
+-	-	site/assets/commissioner-latin-wght-normal.woff2
+93	0	site/assets/jetbrains-mono-OFL.txt
+-	-	site/assets/jetbrains-mono-latin-wght-normal.woff2
+-	-	site/assets/social.png
+40	0	site/brain-inspired.html
+17	0	site/contribute.html
+65	0	site/index.html
+57	0	site/play.js
+76	0	site/style.css
+1	1	tools/count-claude.js
+161	0	tools/site.js
+93	0	tools/site.test.js
+e015f84 2026-12-22 Merge pull request #14 from qdev-chris/claude/tender-ride-unyrr8
+27544cc 2026-12-22 Add the English-only run of the 54 changed E2 tasks
+
+1	0	CHANGELOG.md
+2	1	evals/e2/tasks.json
+15616	0	evals/results/2026-12-22-012700Z-e2e3-claude-haiku-5-5+claude-sonnet-5-5-calibrate.json
+68	0	evals/results/2026-12-22-012700Z-e2e3-claude-haiku-5-5+claude-sonnet-5-5-calibrate.md
+9	1	evals/results/2026-12-22-e2-second-calibration.md
+1	1	fixtures/SHA256SUMS
+4a6aed7 2026-12-22 Fix 54 E2 tasks that a blind pre-review questioned
+
+1	0	CHANGELOG.md
+1	0	evals/e2/PLAN.md
+391	130	evals/e2/tasks.json
+1	1	evals/results/2026-12-22-e2-second-calibration.md
+2	2	fixtures/SHA256SUMS
+5	2	tools/eval-e2.test.js
+2e1de1d 2026-12-21 Merge pull request #13 from qdev-chris/claude/tender-ride-unyrr8
+408691b 2026-12-22 Add the second E2 calibration and fix the tasks it showed to be faulty
+
+5	0	CHANGELOG.md
+2	1	evals/e2/PLAN.md
+11	10	evals/e2/tasks.json
+33590	0	evals/results/2026-12-22-002130Z-e2e3-claude-haiku-5-5+claude-sonnet-5-5-calibrate.json
+73	0	evals/results/2026-12-22-002130Z-e2e3-claude-haiku-5-5+claude-sonnet-5-5-calibrate.md
+29	0	evals/results/2026-12-22-e2-second-calibration.md
+2	2	fixtures/SHA256SUMS
+3	2	tools/eval-e2.test.js
+759653e 2026-12-22 Adopt the M3 line that names the actor, with spec rule A7
+
+8	1	CHANGELOG.md
+5	5	GOOD_FIRST_ISSUES.md
+16	16	README.md
+4	3	SPEC.md
+5	5	docs/background.md
+5	5	evals/README.md
+4	3	evals/e2/PLAN.md
+4	3	evals/e2/tasks.json
+6	6	fixtures/SHA256SUMS
+4	4	fixtures/atoms.json
+6	6	fixtures/counts.json
+1	1	fixtures/pairs.json
+3	3	fixtures/variants.json
+6	6	tools/eval-e1.test.js
+2936e60 2026-12-21 Merge pull request #12 from qdev-chris/claude/tender-ride-unyrr8
+274c304 2026-12-21 Fix E2 spend tracking and tasks after the first calibration; add M3 retest
+
+8	0	CHANGELOG.md
+3	3	GOOD_FIRST_ISSUES.md
+6	5	README.md
+1	1	SPEC.md
+1	1	docs/background.md
+2	2	evals/README.md
+20	11	evals/e2/PLAN.md
+95	182	evals/e2/tasks.json
+6112	0	evals/results/2026-12-21-232928Z-e1-claude-opus-5-5+claude-sonnet-5-5+claude-haiku-5-5-candidates.json
+149	0	evals/results/2026-12-21-232928Z-e1-claude-opus-5-5+claude-sonnet-5-5+claude-haiku-5-5-candidates.md
+24317	0	evals/results/2026-12-21-233925Z-e2e3-claude-haiku-5-5+claude-sonnet-5-5-calibrate.json
+74	0	evals/results/2026-12-21-233925Z-e2e3-claude-haiku-5-5+claude-sonnet-5-5-calibrate.md
+17	0	evals/results/2026-12-21-e1-m3-retest.md
+32	0	evals/results/2026-12-21-e2-calibration.md
+3	2	fixtures/SHA256SUMS
+110	0	fixtures/counts-claude.json
+4	2	tools/e2/checks.js
+9	0	tools/e2/e2.test.js
+9	8	tools/eval-e2.js
+7	4	tools/eval-e2.test.js
+24fff20 2026-12-21 Merge pull request #11 from qdev-chris/claude/tender-ride-unyrr8
+b83acda 2026-12-21 Apply the second E2/E3 review: resume pricing, lost trials, task checks
+
+5	4	.github/workflows/eval-e2.yml
+2	1	CHANGELOG.md
+4	4	evals/README.md
+4	2	evals/e2/PLAN.md
+9	9	evals/e2/profiles.json
+29	15	evals/e2/tasks.json
+3	3	fixtures/SHA256SUMS
+105	34	tools/eval-e2.js
+153	0	tools/eval-e2.test.js
+ccc78e0 2026-12-21 Build the E2 and E3 harness, and add the E1 run on the fixed fixtures
+
+222	0	.github/workflows/eval-e2.yml
+16	0	CHANGELOG.md
+12	2	GOOD_FIRST_ISSUES.md
+5	5	README.md
+1	1	docs/background.md
+75	2	evals/README.md
+156	0	evals/e2/PLAN.md
+152	0	evals/e2/author-prompt.md
+810	0	evals/e2/profiles.json
+16731	0	evals/e2/tasks.json
+33147	0	evals/results/2026-12-21-135636Z-e1-claude-opus-5-5+claude-sonnet-5-5+claude-haiku-5-5.json
+547	0	evals/results/2026-12-21-135636Z-e1-claude-opus-5-5+claude-sonnet-5-5+claude-haiku-5-5.md
+25	0	evals/results/2026-12-21-e1-fixed-fixtures.md
+4	0	fixtures/SHA256SUMS
+3	1	package.json
+174	0	tools/count-claude.js
+108	0	tools/count-claude.test.js
+610	0	tools/e2/checks.js
+1014	0	tools/e2/e2.test.js
+138	0	tools/e2/price.js
+294	0	tools/e2/sim.js
+520	0	tools/e2/stats.js
+4	2	tools/eval-e1.js
+1757	0	tools/eval-e2.js
+973	0	tools/eval-e2.test.js
+42	17	tools/sums.js
+33	1	tools/tools.test.js
+22e06c0 2026-12-21 Merge pull request #10 from qdev-chris/claude/tender-ride-unyrr8
+9b5088b 2026-12-21 Add the reporting contact and SECURITY.md
+
+2	1	CHANGELOG.md
+1	1	CODE_OF_CONDUCT.md
+1	1	CONTRIBUTING.md
+1	0	README.md
+26	0	SECURITY.md
+0f951ea 2026-12-21 Add contributor setup, citation, good first issues and an npx CLI
+
+54	0	.github/ISSUE_TEMPLATE/bug.yml
+1	0	.github/ISSUE_TEMPLATE/config.yml
+103	0	.github/ISSUE_TEMPLATE/eval-result.yml
+64	0	.github/ISSUE_TEMPLATE/fixture.yml
+77	0	.github/ISSUE_TEMPLATE/rule-proposal.yml
+25	0	.github/PULL_REQUEST_TEMPLATE.md
+12	0	CHANGELOG.md
+28	0	CITATION.cff
+83	0	CODE_OF_CONDUCT.md
+10	2	CONTRIBUTING.md
+95	0	GOOD_FIRST_ISSUES.md
+33	4	README.md
+15	0	package-lock.json
+47	2	package.json
+68	0	tools/cli.js
+170	0	tools/cli.test.js
+73	9	tools/count.js
+10	10	tools/lint.js
+b5b018d 2026-12-21 Merge pull request #9 from qdev-chris/claude/tender-ride-unyrr8
+7ccd28c 2026-12-21 Let E1 test models hosted on Amazon Bedrock
+
+73	3	.github/workflows/eval-e1.yml
+9	0	CHANGELOG.md
+2	2	README.md
+71	2	evals/README.md
+446	0	package-lock.json
+1	0	package.json
+202	23	tools/eval-e1.js
+543	3	tools/eval-e1.test.js
+3571410 2026-12-21 Merge pull request #8 from qdev-chris/claude/tender-ride-unyrr8
+f532b94 2026-12-21 Write emphasis phrases as ordinary instructions in the modal ladder
+
+1	0	CHANGELOG.md
+1	1	SPEC.md
+c065f9e 2026-12-21 Fix the M3 and P2 fixtures, drop the M4 and M5 candidates, save E1 results to a branch
+
+59	0	.github/workflows/eval-e1.yml
+9	1	CHANGELOG.md
+16	16	README.md
+1	1	SPEC.md
+6	6	docs/background.md
+16	10	evals/README.md
+16	9	evals/results/2026-12-21-e1-five-expansions.md
+4	4	fixtures/SHA256SUMS
+5	5	fixtures/atoms.json
+9	9	fixtures/counts.json
+2	2	fixtures/pairs.json
+3	48	fixtures/variants.json
+238	86	tools/eval-e1.test.js
+e76fa43 2026-12-21 Merge pull request #7 from qdev-chris/claude/tender-ride-unyrr8
+9e5d9cd 2026-12-21 Add the 5-expansion E1 run, the candidate run and a note on both
+
+586	0	evals/results/2026-12-21-112027Z-e1-claude-opus-5-5+claude-sonnet-5-5+claude-haiku-5-5.md
+448	0	evals/results/2026-12-21-113435Z-e1-claude-opus-5-5+claude-sonnet-5-5+claude-haiku-5-5-candidates.md
+53	0	evals/results/2026-12-21-e1-five-expansions.md
+0696a3e 2026-12-21 Fix the E1 final-review findings and add reviewed atom lists
+
+11	4	.github/workflows/eval-e1.yml
+15	1	CHANGELOG.md
+2	1	README.md
+81	19	evals/README.md
+2	1	fixtures/SHA256SUMS
+704	0	fixtures/atoms.json
+10	1	fixtures/variants.json
+213	82	tools/eval-e1.js
+592	82	tools/eval-e1.test.js
+8f751d8 2026-12-21 Test the word rules, shared atom lists and the atoms option in E1
+
+241	0	tools/eval-e1.test.js
+8a72073 2026-12-21 Let E1 repeat expansions, judge strength by code, and add candidate fixtures
+
+17	3	.github/workflows/eval-e1.yml
+2	1	CHANGELOG.md
+1	0	README.md
+38	10	evals/README.md
+1	0	fixtures/SHA256SUMS
+56	0	fixtures/variants.json
+1	1	package.json
+541	170	tools/eval-e1.js
+1971	92	tools/eval-e1.test.js
+52a8c5c 2026-12-20 Merge pull request #6 from qdev-chris/claude/tender-ride-unyrr8
+1c160bc 2026-12-21 Put the changelog entries for the E1 runs in order
+
+1	1	CHANGELOG.md
+72a8624 2026-12-21 Record the third E1 run and a note that reads the three runs together
+
+1	0	CHANGELOG.md
+4	4	README.md
+1	1	docs/background.md
+1	1	evals/README.md
+5190	0	evals/results/2026-12-21-031153Z-e1-claude-opus-5-5+claude-sonnet-5-5+claude-haiku-5-5.json
+202	0	evals/results/2026-12-21-031153Z-e1-claude-opus-5-5+claude-sonnet-5-5+claude-haiku-5-5.md
+59	0	evals/results/2026-12-21-e1-three-runs.md
+d64d237 2026-12-21 Record the second E1 run and the review of its flagged rows
+
+3595	0	evals/results/2026-12-21-030104Z-e1-claude-sonnet-5-5+claude-haiku-5-5.json
+157	0	evals/results/2026-12-21-030104Z-e1-claude-sonnet-5-5+claude-haiku-5-5.md
+574	0	evals/results/2026-12-21-030104Z-e1-second-read.json
+3e623fa 2026-12-20 Merge pull request #5 from qdev-chris/claude/tender-ride-unyrr8
+26df65c 2026-12-21 Make the E1 judge test modal strength, check its atoms, and list additions
+
+3	1	CHANGELOG.md
+5	5	README.md
+1	1	docs/background.md
+13	5	evals/README.md
+243	35	tools/eval-e1.js
+205	16	tools/eval-e1.test.js
+467a180 2026-12-20 Merge pull request #4 from qdev-chris/claude/tender-ride-unyrr8
+c0cfe20 2026-12-21 Record the first E1 run and a second read of its judgments
+
+2519	0	evals/results/2026-12-21-020436Z-e1-claude-sonnet-5-5+claude-haiku-5-5.json
+112	0	evals/results/2026-12-21-020436Z-e1-claude-sonnet-5-5+claude-haiku-5-5.md
+438	0	evals/results/2026-12-21-020436Z-e1-second-read.json
+43	0	evals/results/2026-12-21-020436Z-e1-second-read.md
+3991491 2026-12-20 Merge pull request #3 from qdev-chris/claude/tender-ride-unyrr8
+2ca42df 2026-12-21 Add the E1 round-trip evaluation harness and its workflow
+
+70	0	.github/workflows/eval-e1.yml
+7	1	CHANGELOG.md
+3	2	README.md
+38	1	evals/README.md
+90	0	package-lock.json
+3	1	package.json
+758	0	tools/eval-e1.js
+584	0	tools/eval-e1.test.js
+85e9b3f 2026-12-20 Merge pull request #2 from qdev-chris/claude/tender-ride-unyrr8
+5607ea6 2026-12-21 Expand the README and fix the primary-sources row in SPEC.md
+
+317	11	README.md
+1	1	SPEC.md
+99dd9e5 2026-12-20 Merge pull request #1 from qdev-chris/claude/tender-ride-unyrr8
+572f12a 2026-12-21 Record the repeat round-trip read in the background doc
+
+1	1	docs/background.md
+8916467 2026-12-21 Fix the two remaining round-trip findings in S2 and M5
+
+3	2	CHANGELOG.md
+6	6	README.md
+1	1	SPEC.md
+8	8	docs/background.md
+2	2	fixtures/SHA256SUMS
+6	6	fixtures/counts.json
+2	2	fixtures/pairs.json
+b15d0a7 2026-12-21 Apply owner decisions: plain negative, G3, G5, G8, writer card, Node 22
+
+1	1	.github/workflows/ci.yml
+13	4	CHANGELOG.md
+6	6	README.md
+10	9	SPEC.md
+2	1	cards/writer-card.md
+18	15	docs/background.md
+2	2	fixtures/SHA256SUMS
+12	12	fixtures/counts.json
+5	5	fixtures/pairs.json
+1	1	package-lock.json
+1	1	package.json
+29	0	tools/tools.test.js
+bb5d516 2026-12-21 Fix linter, counter, and checksum defects found in review; add tests
+
+6	2	.github/workflows/ci.yml
+9	0	CHANGELOG.md
+6	5	README.md
+11	9	SPEC.md
+16	1	docs/background.md
+1	1	package.json
+86	26	tools/count.js
+45	29	tools/lint.js
+173	1	tools/lint.test.js
+33	15	tools/sums.js
+104	0	tools/tools.test.js
+06f16f9 2026-12-20 Add Laconic v0 starter: spec, fixtures, token counter, linter, CI
+
+3	0	.gitattributes
+22	0	.github/workflows/ci.yml
+1	0	.gitignore
+10	0	CHANGELOG.md
+35	0	CONTRIBUTING.md
+2	0	NOTICE
+85	1	README.md
+194	0	SPEC.md
+17	0	cards/writer-card.md
+70	0	docs/background.md
+22	0	evals/README.md
+24	0	evals/results/TEMPLATE.md
+3	0	fixtures/SHA256SUMS
+21	0	fixtures/abbreviations.json
+162	0	fixtures/counts.json
+72	0	fixtures/pairs.json
+62	0	package-lock.json
+25	0	package.json
+142	0	tools/count.js
+186	0	tools/lint.js
+69	0	tools/lint.test.js
+57	0	tools/sums.js
+a9c607d 2026-12-20 Initial commit
+
+201	0	LICENSE
+1	0	README.md

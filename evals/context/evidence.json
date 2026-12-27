@@ -1,0 +1,87 @@
+{
+  "about": "What tools/context/pack.js rests on. Every default and every refusal of pack() is read from this file, so a later result changes them here and needs no code change. To record a new run: add it under sources with its own caveat, then point each model at it and update use, size, list, why and forms from its report. The why of a model completes the sentence \"In the trial MODEL ...\". pack() prints it for a model that is refused, and for a form that has no row under forms. For every other form it builds the sentence from that form's row, so the reason describes what is sent. In a row, right and of count codes and numbers, invented counts answers to things the text never states, and output is the output tokens a call. A row of a run with more than 1 set of texts adds sets, with the figures of each set under the name that pack() prints. Its right, of and invented are then the sums over the sets, and its output is the mean over all calls of the form, which is the output of each set times its number of texts, summed, divided by all texts and rounded. verdict is what the rule of the run gave the form over all sets. The gap of a source names what the tool sends and the run never showed to a model. listWhole says whether every list of the run held every exact string of its text.",
+  "defaultModel": "claude-opus-5-6",
+  "marks": {
+    "minSavedPercent": 40,
+    "maxEscapePercent": 2,
+    "manyPages": 20
+  },
+  "sources": {
+    "smoke-2026-12-24": {
+      "file": "evals/results/2026-12-24-210334Z-read-smoke.md",
+      "date": "2026-12-24",
+      "stage": "smoke",
+      "trials": 1,
+      "texts": 3,
+      "itemsPerForm": 18,
+      "answersPerCall": 12,
+      "listWhole": true,
+      "caveat": "1 trial on 3 made-up texts, not proof",
+      "gap": "The trial drew its pages with tools/context/image.js, and its list held every code and number of the text, in random order. The marks, the escapes, the lines layout, the mixed layout and a list that holds only part of the exact strings have never been shown to a model."
+    },
+    "full-2026-12-26": {
+      "file": "evals/results/2026-12-26-125136Z-read-full.md",
+      "date": "2026-12-26",
+      "stage": "full",
+      "trials": 1,
+      "texts": 48,
+      "itemsPerForm": 288,
+      "sets": { "made-up texts": { "texts": 36, "itemsPerForm": 216, "answersPerCall": 15 }, "real files": { "texts": 12, "itemsPerForm": 72, "answersPerCall": 12 } },
+      "calls": 864,
+      "usd": 7.66,
+      "listWhole": false,
+      "caveat": "1 run on 36 made-up texts and 12 real files of 1 repo",
+      "gap": "The run drew its 36 made-up texts with tools/context/image.js and gave them lists of every code and number, in random order. Its 12 real files were drawn as the tool draws a document, with tools/context/page.js, 7 in the flow layout, 2 in the mixed layout and 3 in the lines layout, each with a list cut to a fifth of its small-image tokens. The run never showed a model an escape, the solid corner mark in a flow or mixed page, a list with another budget (the tool gives medium print a fifth of the medium-image tokens), more than 9 images in 1 request, the wording of the note that pack() writes, or a document from outside this repo."
+    }
+  },
+  "models": {
+    "claude-opus-5-6": {
+      "source": "full-2026-12-26",
+      "use": true,
+      "size": "small",
+      "list": true,
+      "why": "read 287 of 288 codes and numbers at small print with the list and 272 of 288 without it, and the 1 miss with the list was a value that the list did not hold",
+      "forms": {
+        "text": { "right": 288, "of": 288, "invented": 0, "output": 283, "sets": { "made-up texts": { "right": 216, "of": 216, "facts": 108, "worked": 108, "invented": 0, "output": 303 }, "real files": { "right": 72, "of": 72, "lookups": 36, "invented": 0, "output": 221 } } },
+        "small": { "right": 272, "of": 288, "invented": 0, "output": 418, "verdict": "NOT USABLE", "sets": { "made-up texts": { "right": 201, "of": 216, "facts": 108, "worked": 108, "invented": 0, "output": 483 }, "real files": { "right": 71, "of": 72, "lookups": 36, "invented": 0, "output": 221 } } },
+        "medium": { "right": 287, "of": 288, "invented": 0, "output": 311, "verdict": "USABLE", "sets": { "made-up texts": { "right": 215, "of": 216, "facts": 108, "worked": 108, "invented": 0, "output": 341 }, "real files": { "right": 72, "of": 72, "lookups": 36, "invented": 0, "output": 221 } } },
+        "small+list": { "right": 287, "of": 288, "invented": 0, "output": 382, "verdict": "USABLE", "sets": { "made-up texts": { "right": 216, "of": 216, "facts": 108, "worked": 108, "invented": 0, "output": 436 }, "real files": { "right": 71, "of": 72, "lookups": 36, "invented": 0, "output": 221 } } },
+        "medium+list": { "right": 288, "of": 288, "invented": 0, "output": 311, "verdict": "USABLE", "sets": { "made-up texts": { "right": 216, "of": 216, "facts": 108, "worked": 108, "invented": 0, "output": 341 }, "real files": { "right": 72, "of": 72, "lookups": 36, "invented": 0, "output": 221 } } }
+      }
+    },
+    "claude-sonnet-5-6": {
+      "source": "full-2026-12-26",
+      "use": true,
+      "size": "medium",
+      "list": true,
+      "why": "read 288 of 288 codes and numbers at medium print, with the list and without it, and 235 of 288 at small print without a list",
+      "forms": {
+        "text": { "right": 288, "of": 288, "invented": 0, "output": 404, "sets": { "made-up texts": { "right": 216, "of": 216, "facts": 108, "worked": 108, "invented": 0, "output": 432 }, "real files": { "right": 72, "of": 72, "lookups": 36, "invented": 0, "output": 321 } } },
+        "small": { "right": 235, "of": 288, "invented": 1, "output": 741, "verdict": "NOT USABLE", "sets": { "made-up texts": { "right": 174, "of": 216, "facts": 108, "worked": 102, "invented": 1, "output": 767 }, "real files": { "right": 61, "of": 72, "lookups": 36, "invented": 0, "output": 661 } } },
+        "medium": { "right": 288, "of": 288, "invented": 0, "output": 563, "verdict": "USABLE", "sets": { "made-up texts": { "right": 216, "of": 216, "facts": 108, "worked": 108, "invented": 0, "output": 595 }, "real files": { "right": 72, "of": 72, "lookups": 36, "invented": 0, "output": 466 } } },
+        "small+list": { "right": 287, "of": 288, "invented": 0, "output": 724, "verdict": "USABLE", "sets": { "made-up texts": { "right": 216, "of": 216, "facts": 107, "worked": 107, "invented": 0, "output": 774 }, "real files": { "right": 71, "of": 72, "lookups": 35, "invented": 0, "output": 574 } } },
+        "medium+list": { "right": 288, "of": 288, "invented": 0, "output": 553, "verdict": "USABLE", "sets": { "made-up texts": { "right": 216, "of": 216, "facts": 108, "worked": 108, "invented": 0, "output": 576 }, "real files": { "right": 72, "of": 72, "lookups": 36, "invented": 0, "output": 485 } } }
+      }
+    },
+    "claude-haiku-5-5": {
+      "source": "full-2026-12-26",
+      "use": false,
+      "size": "medium",
+      "list": true,
+      "why": "read at most 281 of 288 codes and numbers from images, against 288 from text, passed the rule in no image setting, and wrote about 2 times the output",
+      "forms": {
+        "text": { "right": 288, "of": 288, "invented": 0, "output": 694, "sets": { "made-up texts": { "right": 216, "of": 216, "facts": 108, "worked": 108, "invented": 0, "output": 718 }, "real files": { "right": 72, "of": 72, "lookups": 35, "invented": 0, "output": 621 } } },
+        "small": { "right": 84, "of": 288, "invented": 7, "output": 1510, "verdict": "NOT USABLE", "sets": { "made-up texts": { "right": 64, "of": 216, "facts": 73, "worked": 46, "invented": 5, "output": 1450 }, "real files": { "right": 20, "of": 72, "lookups": 20, "invented": 2, "output": 1688 } } },
+        "medium": { "right": 238, "of": 288, "invented": 3, "output": 1506, "verdict": "NOT USABLE", "sets": { "made-up texts": { "right": 180, "of": 216, "facts": 104, "worked": 100, "invented": 3, "output": 1592 }, "real files": { "right": 58, "of": 72, "lookups": 31, "invented": 0, "output": 1248 } } },
+        "small+list": { "right": 198, "of": 288, "invented": 29, "output": 1678, "verdict": "NOT USABLE", "sets": { "made-up texts": { "right": 150, "of": 216, "facts": 69, "worked": 59, "invented": 22, "output": 1576 }, "real files": { "right": 48, "of": 72, "lookups": 21, "invented": 7, "output": 1983 } } },
+        "medium+list": { "right": 281, "of": 288, "invented": 3, "output": 1499, "verdict": "UNCLEAR", "sets": { "made-up texts": { "right": 211, "of": 216, "facts": 101, "worked": 103, "invented": 3, "output": 1598 }, "real files": { "right": 70, "of": 72, "lookups": 34, "invented": 0, "output": 1203 } } }
+      }
+    }
+  },
+  "unknown": {
+    "use": false,
+    "size": "medium",
+    "list": true,
+    "why": "this project has not measured how it reads text in images"
+  }
+}

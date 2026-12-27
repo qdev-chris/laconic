@@ -310,6 +310,25 @@ This is not one of the 4 tests of the spec. It asks whether Laconic is shorter t
 - One of the 60 Laconic rewrites, of the 8-token example P1, contained the model's own reasoning. Without P1, Laconic by the models saves 18.3% and brief English 19.7%.
 - On the 3 standing texts (S1, S2, T1), Laconic by the models saved 19.5% and brief English 17.9%. It kept 96.3% of the atoms there, and brief English kept all of them.
 
+## The same result with less context
+
+Stage 1 of this plan ran in full on 2026-12-26, for $7.66 ([report](results/2026-12-26-125136Z-read-full.md)). Claude Opus 5.6 and Sonnet 5.6 each have 3 usable image settings, and the small image with a list goes to stage 2 for both. With it, each read 287 of 288 codes and numbers, in 78% fewer input tokens than the text on the made-up texts and 75% fewer on the real files. From the small image without a list Opus 5.6 read 272 of 288 and Sonnet 5.6 read 235, so that setting is not usable. Claude Haiku 5.5 has no usable setting. A check of each answer against the exact strings of its text flagged all 71 codes and numbers that the 2 larger models got wrong. Each model saw each text in each form once, and the 12 real files are from this repo alone. Stage 2 is built and has not run. The plan asks whether Claude models read dense text drawn as images reliably, and whether an agent does the same work from short notes when it can open the originals. [evals/context/PLAN.md](context/PLAN.md) has the design, the rules and the cost. Stage 1, the reading test, is `tools/eval-read.js`: 36 made-up texts and 12 texts cut from real files, 6 forms, 3 models, 864 calls, scored by code. `node tools/pack.js FILE` applies the same idea to a document of your own, and [context/USE.md](context/USE.md) says how far the evidence goes. `npm run eval:read -- --stage full --dry-run` prints its size, and `--reanalyze` with a result file rebuilds its report without a model call. A full run is refused until a person has checked a sample of the texts. `node evals/context/cost.js` prints the expected cost, and `node evals/context/rules.js` simulates the rules. Those 2 call no model.
+
+Stage 2 is `tools/eval-jobs.js`. A script builds 20 long jobs of 12 episodes and about 180,000 characters. Claude Opus 5.6 and Sonnet 5.6 answer 6 questions on each job from 5 records of it: the full history, the built-in compaction of the Claude API, notes, the same notes with a tool that opens an episode, and the history as small images with a list. Code scores the answers, and 40 of the 120 answers of an arm need an exact code or number.
+
+The report gives each model 1 of 5 outcomes: NO VERDICT when the full history has fewer than 96 of 120 right, TOO EASY when every arm that ran has at least 114, and then CONTINUE, USE WHAT EXISTS or STOP. A failed cell leaves the run without a verdict until a resume. A summary or a set of notes that fails again on the resume counts as not right. When an outcome hangs on 2 answers or fewer, the report says to run that model a second time before acting on it. That repeat costs about $49 for Opus 5.6 or $24 for Sonnet 5.6 and needs its own budget.
+
+| Command | What it does |
+| --- | --- |
+| `npm run eval:jobs -- --stage smoke --dry-run` | Prints the size and the expected cost, about $7 for smoke and $73 for full. It makes no call |
+| `node tools/context/review-jobs.js FILE.html` | Writes the page on which a person checks 3 of the 20 jobs. The full stage is refused until `evals/context/jobs-review.json` records an approval |
+| `npm run eval:jobs -- --stage smoke --max-usd 8` | A paid trial on 2 practice jobs. It gives no verdict and projects the cost of the full stage |
+| `npm run eval:jobs -- --stage full --max-usd 80` | The full stage. `--resume FILE` goes on from a partial result, or from the journal of a run that was killed |
+| `npm run eval:jobs -- --stage full --model claude-opus-5-6 --max-usd N` | 1 model alone, to repeat a close result. N is the budget approved for the repeat |
+| `npm run eval:jobs -- --reanalyze FILE` | Rebuilds the report of a stored result without a model call |
+
+On GitHub, run the `eval-relay` workflow with `test` set to `jobs`. The default of `models` runs both models, and `claude-opus-5-6` or `claude-sonnet-5-6` runs that one alone. Each paid run needs the owner's go-ahead. [Section 11 of the plan](context/PLAN.md#11-stage-2-as-built-2026-12-26) says what the owner approved, what was settled during the build and what is still proposed.
+
 ## The relay experiment
 
 This is not one of the 4 tests of the spec. It asks whether a guess stays marked as a guess when agents pass it on, in plain English, tagged English, Laconic and JSON. [evals/relay/PLAN.md](relay/PLAN.md) fixes how it is run and read. The tune stage has run, without Laconic. In 336 chains no tagged guess or gap turned into a fact, and no setting met the rule for the full run, so none has been made. The hedges stage then compared plain hedges with tags. 1 of 336 hedged guesses and gaps turned into a fact and 0 of 336 tagged ones, which is no clear difference. No person has read the 48 reports.

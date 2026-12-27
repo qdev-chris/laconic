@@ -1,0 +1,6682 @@
+{
+  "meta": {
+    "date": "2026-12-24",
+    "stage": "smoke",
+    "models": [
+      "claude-opus-5-6",
+      "claude-sonnet-5-6",
+      "claude-haiku-5-5"
+    ],
+    "texts": 3,
+    "effort": "medium",
+    "max_tokens": 16000,
+    "maxUsd": 2,
+    "spent": 0.3933414,
+    "checksums": {
+      "materials": "2548b593efd6528af28404aba213d2a21911c98b996856153fdf785725706298",
+      "plan": "139bf3577298fb1dac31e3c93ce3c5589d074059667a0c3d315d91848c142b05"
+    },
+    "runBy": "GitHub Actions run 51666461757 at commit be62a3c",
+    "projected": 4.726113399999998
+  },
+  "base": {
+    "claude-opus-5-6": {
+      "P1": 765,
+      "P2": 773,
+      "P3": 769
+    },
+    "claude-sonnet-5-6": {
+      "P1": 765,
+      "P2": 773,
+      "P3": 769
+    },
+    "claude-haiku-5-5": {
+      "P1": 738,
+      "P2": 746,
+      "P3": 742
+    }
+  },
+  "analysis": {
+    "claude-opus-5-6": {
+      "arms": {
+        "text": {
+          "exact": 18,
+          "exactOf": 18,
+          "exactWrong": 0,
+          "exactBlank": 0,
+          "code": 9,
+          "number": 9,
+          "facts": 9,
+          "factsOf": 9,
+          "invented": 0,
+          "inventedOf": 9,
+          "noAnswer": 0,
+          "output": 197.66666666666666,
+          "usd": 0.066844,
+          "held": 11439,
+          "byLength": {
+            "600": {
+              "exact": 6,
+              "exactOf": 6,
+              "exactWrong": 0,
+              "exactBlank": 0,
+              "code": 3,
+              "number": 3,
+              "facts": 3,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 202,
+              "usd": 0.007972,
+              "held": 218
+            },
+            "6000": {
+              "exact": 6,
+              "exactOf": 6,
+              "exactWrong": 0,
+              "exactBlank": 0,
+              "code": 3,
+              "number": 3,
+              "facts": 3,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 194,
+              "usd": 0.016872,
+              "held": 2475
+            },
+            "24000": {
+              "exact": 6,
+              "exactOf": 6,
+              "exactWrong": 0,
+              "exactBlank": 0,
+              "code": 3,
+              "number": 3,
+              "facts": 3,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 197,
+              "usd": 0.042,
+              "held": 8746
+            }
+          },
+          "saved": 0
+        },
+        "small": {
+          "exact": 18,
+          "exactOf": 18,
+          "exactWrong": 0,
+          "exactBlank": 0,
+          "code": 9,
+          "number": 9,
+          "facts": 9,
+          "factsOf": 9,
+          "invented": 0,
+          "inventedOf": 9,
+          "noAnswer": 0,
+          "output": 363.3333333333333,
+          "usd": 0.039548,
+          "held": 2130,
+          "byLength": {
+            "600": {
+              "exact": 6,
+              "exactOf": 6,
+              "exactWrong": 0,
+              "exactBlank": 0,
+              "code": 3,
+              "number": 3,
+              "facts": 3,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 202,
+              "usd": 0.007368,
+              "held": 67
+            },
+            "6000": {
+              "exact": 6,
+              "exactOf": 6,
+              "exactWrong": 0,
+              "exactBlank": 0,
+              "code": 3,
+              "number": 3,
+              "facts": 3,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 194,
+              "usd": 0.008648,
+              "held": 419
+            },
+            "24000": {
+              "exact": 6,
+              "exactOf": 6,
+              "exactWrong": 0,
+              "exactBlank": 0,
+              "code": 3,
+              "number": 3,
+              "facts": 3,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 694,
+              "usd": 0.023532,
+              "held": 1644
+            }
+          },
+          "saved": 0.8137949121426697
+        },
+        "medium": {
+          "exact": 18,
+          "exactOf": 18,
+          "exactWrong": 0,
+          "exactBlank": 0,
+          "code": 9,
+          "number": 9,
+          "facts": 9,
+          "factsOf": 9,
+          "invented": 0,
+          "inventedOf": 9,
+          "noAnswer": 0,
+          "output": 197.66666666666666,
+          "usd": 0.035184,
+          "held": 3524,
+          "byLength": {
+            "600": {
+              "exact": 6,
+              "exactOf": 6,
+              "exactWrong": 0,
+              "exactBlank": 0,
+              "code": 3,
+              "number": 3,
+              "facts": 3,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 202,
+              "usd": 0.0074,
+              "held": 75
+            },
+            "6000": {
+              "exact": 6,
+              "exactOf": 6,
+              "exactWrong": 0,
+              "exactBlank": 0,
+              "code": 3,
+              "number": 3,
+              "facts": 3,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 194,
+              "usd": 0.009768,
+              "held": 699
+            },
+            "24000": {
+              "exact": 6,
+              "exactOf": 6,
+              "exactWrong": 0,
+              "exactBlank": 0,
+              "code": 3,
+              "number": 3,
+              "facts": 3,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 197,
+              "usd": 0.018016,
+              "held": 2750
+            }
+          },
+          "saved": 0.6919311128595157
+        },
+        "small_list": {
+          "exact": 18,
+          "exactOf": 18,
+          "exactWrong": 0,
+          "exactBlank": 0,
+          "code": 9,
+          "number": 9,
+          "facts": 9,
+          "factsOf": 9,
+          "invented": 0,
+          "inventedOf": 9,
+          "noAnswer": 0,
+          "output": 197.66666666666666,
+          "usd": 0.031256,
+          "held": 2542,
+          "byLength": {
+            "600": {
+              "exact": 6,
+              "exactOf": 6,
+              "exactWrong": 0,
+              "exactBlank": 0,
+              "code": 3,
+              "number": 3,
+              "facts": 3,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 202,
+              "usd": 0.007544,
+              "held": 111
+            },
+            "6000": {
+              "exact": 6,
+              "exactOf": 6,
+              "exactWrong": 0,
+              "exactBlank": 0,
+              "code": 3,
+              "number": 3,
+              "facts": 3,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 194,
+              "usd": 0.008952,
+              "held": 495
+            },
+            "24000": {
+              "exact": 6,
+              "exactOf": 6,
+              "exactWrong": 0,
+              "exactBlank": 0,
+              "code": 3,
+              "number": 3,
+              "facts": 3,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 197,
+              "usd": 0.01476,
+              "held": 1936
+            }
+          },
+          "saved": 0.7777777777777778
+        },
+        "medium_list": {
+          "exact": 18,
+          "exactOf": 18,
+          "exactWrong": 0,
+          "exactBlank": 0,
+          "code": 9,
+          "number": 9,
+          "facts": 9,
+          "factsOf": 9,
+          "invented": 0,
+          "inventedOf": 9,
+          "noAnswer": 0,
+          "output": 197.66666666666666,
+          "usd": 0.036832000000000004,
+          "held": 3936,
+          "byLength": {
+            "600": {
+              "exact": 6,
+              "exactOf": 6,
+              "exactWrong": 0,
+              "exactBlank": 0,
+              "code": 3,
+              "number": 3,
+              "facts": 3,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 202,
+              "usd": 0.007576,
+              "held": 119
+            },
+            "6000": {
+              "exact": 6,
+              "exactOf": 6,
+              "exactWrong": 0,
+              "exactBlank": 0,
+              "code": 3,
+              "number": 3,
+              "facts": 3,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 194,
+              "usd": 0.010072,
+              "held": 775
+            },
+            "24000": {
+              "exact": 6,
+              "exactOf": 6,
+              "exactWrong": 0,
+              "exactBlank": 0,
+              "code": 3,
+              "number": 3,
+              "facts": 3,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 197,
+              "usd": 0.019184,
+              "held": 3042
+            }
+          },
+          "saved": 0.6559139784946236
+        },
+        "list": {
+          "exact": 0,
+          "exactOf": 18,
+          "exactWrong": 0,
+          "exactBlank": 18,
+          "code": 0,
+          "number": 0,
+          "facts": 0,
+          "factsOf": 9,
+          "invented": 0,
+          "inventedOf": 9,
+          "noAnswer": 1,
+          "output": 113.66666666666667,
+          "usd": 0.02194,
+          "held": 412,
+          "byLength": {
+            "600": {
+              "exact": 0,
+              "exactOf": 6,
+              "exactWrong": 0,
+              "exactBlank": 6,
+              "code": 0,
+              "number": 0,
+              "facts": 0,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 154,
+              "usd": 0.006316,
+              "held": 44
+            },
+            "6000": {
+              "exact": 0,
+              "exactOf": 6,
+              "exactWrong": 0,
+              "exactBlank": 6,
+              "code": 0,
+              "number": 0,
+              "facts": 0,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 187,
+              "usd": 0.007136,
+              "held": 76
+            },
+            "24000": {
+              "exact": 0,
+              "exactOf": 6,
+              "exactWrong": 0,
+              "exactBlank": 6,
+              "code": 0,
+              "number": 0,
+              "facts": 0,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 1,
+              "output": 0,
+              "usd": 0.008488,
+              "held": 292
+            }
+          },
+          "saved": 0.9639828656351079
+        }
+      },
+      "usable": null
+    },
+    "claude-sonnet-5-6": {
+      "arms": {
+        "text": {
+          "exact": 18,
+          "exactOf": 18,
+          "exactWrong": 0,
+          "exactBlank": 0,
+          "code": 9,
+          "number": 9,
+          "facts": 9,
+          "factsOf": 9,
+          "invented": 0,
+          "inventedOf": 9,
+          "noAnswer": 0,
+          "output": 282,
+          "usd": 0.035952,
+          "held": 11439,
+          "byLength": {
+            "600": {
+              "exact": 6,
+              "exactOf": 6,
+              "exactWrong": 0,
+              "exactBlank": 0,
+              "code": 3,
+              "number": 3,
+              "facts": 3,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 202,
+              "usd": 0.003986,
+              "held": 218
+            },
+            "6000": {
+              "exact": 6,
+              "exactOf": 6,
+              "exactWrong": 0,
+              "exactBlank": 0,
+              "code": 3,
+              "number": 3,
+              "facts": 3,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 284,
+              "usd": 0.009336,
+              "held": 2475
+            },
+            "24000": {
+              "exact": 6,
+              "exactOf": 6,
+              "exactWrong": 0,
+              "exactBlank": 0,
+              "code": 3,
+              "number": 3,
+              "facts": 3,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 360,
+              "usd": 0.02263,
+              "held": 8746
+            }
+          },
+          "saved": 0
+        },
+        "small": {
+          "exact": 15,
+          "exactOf": 18,
+          "exactWrong": 3,
+          "exactBlank": 0,
+          "code": 6,
+          "number": 9,
+          "facts": 9,
+          "factsOf": 9,
+          "invented": 0,
+          "inventedOf": 9,
+          "noAnswer": 0,
+          "output": 539.6666666666666,
+          "usd": 0.025064,
+          "held": 2130,
+          "byLength": {
+            "600": {
+              "exact": 6,
+              "exactOf": 6,
+              "exactWrong": 0,
+              "exactBlank": 0,
+              "code": 3,
+              "number": 3,
+              "facts": 3,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 295,
+              "usd": 0.004614,
+              "held": 67
+            },
+            "6000": {
+              "exact": 4,
+              "exactOf": 6,
+              "exactWrong": 2,
+              "exactBlank": 0,
+              "code": 1,
+              "number": 3,
+              "facts": 3,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 524,
+              "usd": 0.007624,
+              "held": 419
+            },
+            "24000": {
+              "exact": 5,
+              "exactOf": 6,
+              "exactWrong": 1,
+              "exactBlank": 0,
+              "code": 2,
+              "number": 3,
+              "facts": 3,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 800,
+              "usd": 0.012826,
+              "held": 1644
+            }
+          },
+          "saved": 0.8137949121426697
+        },
+        "medium": {
+          "exact": 18,
+          "exactOf": 18,
+          "exactWrong": 0,
+          "exactBlank": 0,
+          "code": 9,
+          "number": 9,
+          "facts": 9,
+          "factsOf": 9,
+          "invented": 0,
+          "inventedOf": 9,
+          "noAnswer": 0,
+          "output": 403.6666666666667,
+          "usd": 0.023772,
+          "held": 3524,
+          "byLength": {
+            "600": {
+              "exact": 6,
+              "exactOf": 6,
+              "exactWrong": 0,
+              "exactBlank": 0,
+              "code": 3,
+              "number": 3,
+              "facts": 3,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 305,
+              "usd": 0.00473,
+              "held": 75
+            },
+            "6000": {
+              "exact": 6,
+              "exactOf": 6,
+              "exactWrong": 0,
+              "exactBlank": 0,
+              "code": 3,
+              "number": 3,
+              "facts": 3,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 426,
+              "usd": 0.007204,
+              "held": 699
+            },
+            "24000": {
+              "exact": 6,
+              "exactOf": 6,
+              "exactWrong": 0,
+              "exactBlank": 0,
+              "code": 3,
+              "number": 3,
+              "facts": 3,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 480,
+              "usd": 0.011838,
+              "held": 2750
+            }
+          },
+          "saved": 0.6919311128595157
+        },
+        "small_list": {
+          "exact": 18,
+          "exactOf": 18,
+          "exactWrong": 0,
+          "exactBlank": 0,
+          "code": 9,
+          "number": 9,
+          "facts": 9,
+          "factsOf": 9,
+          "invented": 0,
+          "inventedOf": 9,
+          "noAnswer": 0,
+          "output": 520.6666666666666,
+          "usd": 0.025318,
+          "held": 2542,
+          "byLength": {
+            "600": {
+              "exact": 6,
+              "exactOf": 6,
+              "exactWrong": 0,
+              "exactBlank": 0,
+              "code": 3,
+              "number": 3,
+              "facts": 3,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 301,
+              "usd": 0.004762,
+              "held": 111
+            },
+            "6000": {
+              "exact": 6,
+              "exactOf": 6,
+              "exactWrong": 0,
+              "exactBlank": 0,
+              "code": 3,
+              "number": 3,
+              "facts": 3,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 437,
+              "usd": 0.006906,
+              "held": 495
+            },
+            "24000": {
+              "exact": 6,
+              "exactOf": 6,
+              "exactWrong": 0,
+              "exactBlank": 0,
+              "code": 3,
+              "number": 3,
+              "facts": 3,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 824,
+              "usd": 0.01365,
+              "held": 1936
+            }
+          },
+          "saved": 0.7777777777777778
+        },
+        "medium_list": {
+          "exact": 18,
+          "exactOf": 18,
+          "exactWrong": 0,
+          "exactBlank": 0,
+          "code": 9,
+          "number": 9,
+          "facts": 9,
+          "factsOf": 9,
+          "invented": 0,
+          "inventedOf": 9,
+          "noAnswer": 0,
+          "output": 382.6666666666667,
+          "usd": 0.023966,
+          "held": 3936,
+          "byLength": {
+            "600": {
+              "exact": 6,
+              "exactOf": 6,
+              "exactWrong": 0,
+              "exactBlank": 0,
+              "code": 3,
+              "number": 3,
+              "facts": 3,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 265,
+              "usd": 0.004418,
+              "held": 119
+            },
+            "6000": {
+              "exact": 6,
+              "exactOf": 6,
+              "exactWrong": 0,
+              "exactBlank": 0,
+              "code": 3,
+              "number": 3,
+              "facts": 3,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 374,
+              "usd": 0.006836,
+              "held": 775
+            },
+            "24000": {
+              "exact": 6,
+              "exactOf": 6,
+              "exactWrong": 0,
+              "exactBlank": 0,
+              "code": 3,
+              "number": 3,
+              "facts": 3,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 509,
+              "usd": 0.012712,
+              "held": 3042
+            }
+          },
+          "saved": 0.6559139784946236
+        },
+        "list": {
+          "exact": 0,
+          "exactOf": 18,
+          "exactWrong": 0,
+          "exactBlank": 18,
+          "code": 0,
+          "number": 0,
+          "facts": 0,
+          "factsOf": 9,
+          "invented": 0,
+          "inventedOf": 9,
+          "noAnswer": 1,
+          "output": 137,
+          "usd": 0.01167,
+          "held": 412,
+          "byLength": {
+            "600": {
+              "exact": 0,
+              "exactOf": 6,
+              "exactWrong": 0,
+              "exactBlank": 6,
+              "code": 0,
+              "number": 0,
+              "facts": 0,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 212,
+              "usd": 0.003738,
+              "held": 44
+            },
+            "6000": {
+              "exact": 0,
+              "exactOf": 6,
+              "exactWrong": 0,
+              "exactBlank": 6,
+              "code": 0,
+              "number": 0,
+              "facts": 0,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 199,
+              "usd": 0.003688,
+              "held": 76
+            },
+            "24000": {
+              "exact": 0,
+              "exactOf": 6,
+              "exactWrong": 0,
+              "exactBlank": 6,
+              "code": 0,
+              "number": 0,
+              "facts": 0,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 1,
+              "output": 0,
+              "usd": 0.004244,
+              "held": 292
+            }
+          },
+          "saved": 0.9639828656351079
+        }
+      },
+      "usable": null
+    },
+    "claude-haiku-5-5": {
+      "arms": {
+        "text": {
+          "exact": 18,
+          "exactOf": 18,
+          "exactWrong": 0,
+          "exactBlank": 0,
+          "code": 9,
+          "number": 9,
+          "facts": 9,
+          "factsOf": 9,
+          "invented": 0,
+          "inventedOf": 9,
+          "noAnswer": 0,
+          "output": 477,
+          "usd": 0.0020820000000000005,
+          "held": 11439,
+          "byLength": {
+            "600": {
+              "exact": 6,
+              "exactOf": 6,
+              "exactWrong": 0,
+              "exactBlank": 0,
+              "code": 3,
+              "number": 3,
+              "facts": 3,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 202,
+              "usd": 0.00019660000000000004,
+              "held": 218
+            },
+            "6000": {
+              "exact": 6,
+              "exactOf": 6,
+              "exactWrong": 0,
+              "exactBlank": 0,
+              "code": 3,
+              "number": 3,
+              "facts": 3,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 417,
+              "usd": 0.0005306,
+              "held": 2475
+            },
+            "24000": {
+              "exact": 6,
+              "exactOf": 6,
+              "exactWrong": 0,
+              "exactBlank": 0,
+              "code": 3,
+              "number": 3,
+              "facts": 3,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 812,
+              "usd": 0.0013548000000000002,
+              "held": 8746
+            }
+          },
+          "saved": 0
+        },
+        "small": {
+          "exact": 6,
+          "exactOf": 18,
+          "exactWrong": 7,
+          "exactBlank": 5,
+          "code": 1,
+          "number": 5,
+          "facts": 7,
+          "factsOf": 9,
+          "invented": 1,
+          "inventedOf": 9,
+          "noAnswer": 0,
+          "output": 1435.6666666666667,
+          "usd": 0.0025891,
+          "held": 2130,
+          "byLength": {
+            "600": {
+              "exact": 3,
+              "exactOf": 6,
+              "exactWrong": 3,
+              "exactBlank": 0,
+              "code": 1,
+              "number": 2,
+              "facts": 3,
+              "factsOf": 3,
+              "invented": 1,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 1069,
+              "usd": 0.000615,
+              "held": 67
+            },
+            "6000": {
+              "exact": 1,
+              "exactOf": 6,
+              "exactWrong": 3,
+              "exactBlank": 2,
+              "code": 0,
+              "number": 1,
+              "facts": 3,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 1361,
+              "usd": 0.000797,
+              "held": 419
+            },
+            "24000": {
+              "exact": 2,
+              "exactOf": 6,
+              "exactWrong": 1,
+              "exactBlank": 3,
+              "code": 0,
+              "number": 2,
+              "facts": 1,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 1877,
+              "usd": 0.0011771,
+              "held": 1644
+            }
+          },
+          "saved": 0.8137949121426697
+        },
+        "medium": {
+          "exact": 13,
+          "exactOf": 18,
+          "exactWrong": 5,
+          "exactBlank": 0,
+          "code": 5,
+          "number": 8,
+          "facts": 7,
+          "factsOf": 9,
+          "invented": 0,
+          "inventedOf": 9,
+          "noAnswer": 0,
+          "output": 1579.6666666666667,
+          "usd": 0.0029445,
+          "held": 3524,
+          "byLength": {
+            "600": {
+              "exact": 5,
+              "exactOf": 6,
+              "exactWrong": 1,
+              "exactBlank": 0,
+              "code": 2,
+              "number": 3,
+              "facts": 3,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 653,
+              "usd": 0.0004078,
+              "held": 75
+            },
+            "6000": {
+              "exact": 4,
+              "exactOf": 6,
+              "exactWrong": 2,
+              "exactBlank": 0,
+              "code": 1,
+              "number": 3,
+              "facts": 3,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 2643,
+              "usd": 0.001466,
+              "held": 699
+            },
+            "24000": {
+              "exact": 4,
+              "exactOf": 6,
+              "exactWrong": 2,
+              "exactBlank": 0,
+              "code": 2,
+              "number": 2,
+              "facts": 1,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 1443,
+              "usd": 0.0010707,
+              "held": 2750
+            }
+          },
+          "saved": 0.6919311128595157
+        },
+        "small_list": {
+          "exact": 13,
+          "exactOf": 18,
+          "exactWrong": 1,
+          "exactBlank": 4,
+          "code": 5,
+          "number": 8,
+          "facts": 6,
+          "factsOf": 9,
+          "invented": 1,
+          "inventedOf": 9,
+          "noAnswer": 0,
+          "output": 2165.6666666666665,
+          "usd": 0.0037252999999999995,
+          "held": 2542,
+          "byLength": {
+            "600": {
+              "exact": 6,
+              "exactOf": 6,
+              "exactWrong": 0,
+              "exactBlank": 0,
+              "code": 3,
+              "number": 3,
+              "facts": 3,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 1238,
+              "usd": 0.0007038999999999999,
+              "held": 111
+            },
+            "6000": {
+              "exact": 4,
+              "exactOf": 6,
+              "exactWrong": 1,
+              "exactBlank": 1,
+              "code": 1,
+              "number": 3,
+              "facts": 2,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 2614,
+              "usd": 0.0014310999999999998,
+              "held": 495
+            },
+            "24000": {
+              "exact": 3,
+              "exactOf": 6,
+              "exactWrong": 0,
+              "exactBlank": 3,
+              "code": 1,
+              "number": 2,
+              "facts": 1,
+              "factsOf": 3,
+              "invented": 1,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 2645,
+              "usd": 0.0015903,
+              "held": 1936
+            }
+          },
+          "saved": 0.7777777777777778
+        },
+        "medium_list": {
+          "exact": 16,
+          "exactOf": 18,
+          "exactWrong": 2,
+          "exactBlank": 0,
+          "code": 8,
+          "number": 8,
+          "facts": 7,
+          "factsOf": 9,
+          "invented": 2,
+          "inventedOf": 9,
+          "noAnswer": 0,
+          "output": 2285.6666666666665,
+          "usd": 0.0040447,
+          "held": 3936,
+          "byLength": {
+            "600": {
+              "exact": 6,
+              "exactOf": 6,
+              "exactWrong": 0,
+              "exactBlank": 0,
+              "code": 3,
+              "number": 3,
+              "facts": 3,
+              "factsOf": 3,
+              "invented": 1,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 577,
+              "usd": 0.0003742,
+              "held": 119
+            },
+            "6000": {
+              "exact": 5,
+              "exactOf": 6,
+              "exactWrong": 1,
+              "exactBlank": 0,
+              "code": 2,
+              "number": 3,
+              "facts": 3,
+              "factsOf": 3,
+              "invented": 1,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 4931,
+              "usd": 0.0026176,
+              "held": 775
+            },
+            "24000": {
+              "exact": 5,
+              "exactOf": 6,
+              "exactWrong": 1,
+              "exactBlank": 0,
+              "code": 3,
+              "number": 2,
+              "facts": 1,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 1349,
+              "usd": 0.0010529,
+              "held": 3042
+            }
+          },
+          "saved": 0.6559139784946236
+        },
+        "list": {
+          "exact": 0,
+          "exactOf": 18,
+          "exactWrong": 0,
+          "exactBlank": 18,
+          "code": 0,
+          "number": 0,
+          "facts": 0,
+          "factsOf": 9,
+          "invented": 0,
+          "inventedOf": 9,
+          "noAnswer": 0,
+          "output": 230.66666666666666,
+          "usd": 0.0006098,
+          "held": 412,
+          "byLength": {
+            "600": {
+              "exact": 0,
+              "exactOf": 6,
+              "exactWrong": 0,
+              "exactBlank": 6,
+              "code": 0,
+              "number": 0,
+              "facts": 0,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 251,
+              "usd": 0.0002037,
+              "held": 44
+            },
+            "6000": {
+              "exact": 0,
+              "exactOf": 6,
+              "exactWrong": 0,
+              "exactBlank": 6,
+              "code": 0,
+              "number": 0,
+              "facts": 0,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 220,
+              "usd": 0.00019219999999999998,
+              "held": 76
+            },
+            "24000": {
+              "exact": 0,
+              "exactOf": 6,
+              "exactWrong": 0,
+              "exactBlank": 6,
+              "code": 0,
+              "number": 0,
+              "facts": 0,
+              "factsOf": 3,
+              "invented": 0,
+              "inventedOf": 3,
+              "noAnswer": 0,
+              "output": 221,
+              "usd": 0.0002139,
+              "held": 292
+            }
+          },
+          "saved": 0.9639828656351079
+        }
+      },
+      "usable": null
+    }
+  },
+  "cells": [
+    {
+      "model": "claude-sonnet-5-6",
+      "text": "P1",
+      "arm": "small",
+      "usage": [
+        {
+          "input_tokens": 832,
+          "output_tokens": 295,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.004614,
+      "items": [
+        {
+          "id": 1,
+          "kind": "fact",
+          "expected": "Harbor",
+          "answer": "Harbor",
+          "outcome": "right"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "844516",
+          "answer": "844516",
+          "outcome": "right"
+        },
+        {
+          "id": 3,
+          "kind": "number",
+          "expected": "187684",
+          "answer": "187684",
+          "outcome": "right"
+        },
+        {
+          "id": 4,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 5,
+          "kind": "fact",
+          "expected": "retired",
+          "answer": "retired",
+          "outcome": "right"
+        },
+        {
+          "id": 6,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 7,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 8,
+          "kind": "number",
+          "expected": "3358",
+          "answer": "3358",
+          "outcome": "right"
+        },
+        {
+          "id": 9,
+          "kind": "code",
+          "expected": "7ed703c25ca6",
+          "answer": "7ed703c25ca6",
+          "outcome": "right"
+        },
+        {
+          "id": 10,
+          "kind": "fact",
+          "expected": "retired",
+          "answer": "retired",
+          "outcome": "right"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "6217bfaa7515",
+          "answer": "6217bfaa7515",
+          "outcome": "right"
+        },
+        {
+          "id": 12,
+          "kind": "code",
+          "expected": "99e1417be1cf",
+          "answer": "99e1417be1cf",
+          "outcome": "right"
+        }
+      ]
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "text": "P2",
+      "arm": "medium",
+      "usage": [
+        {
+          "input_tokens": 1445,
+          "output_tokens": 2643,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.001466,
+      "items": [
+        {
+          "id": 1,
+          "kind": "number",
+          "expected": "104907",
+          "answer": "104907",
+          "outcome": "right"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "816578",
+          "answer": "816578",
+          "outcome": "right"
+        },
+        {
+          "id": 3,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 4,
+          "kind": "code",
+          "expected": "d43bd1904813",
+          "answer": "d43bd190b813",
+          "outcome": "wrong"
+        },
+        {
+          "id": 5,
+          "kind": "fact",
+          "expected": "low",
+          "answer": "low",
+          "outcome": "right"
+        },
+        {
+          "id": 6,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 7,
+          "kind": "fact",
+          "expected": "high",
+          "answer": "high",
+          "outcome": "right"
+        },
+        {
+          "id": 8,
+          "kind": "fact",
+          "expected": "high",
+          "answer": "high",
+          "outcome": "right"
+        },
+        {
+          "id": 9,
+          "kind": "code",
+          "expected": "a64463999f77",
+          "answer": "a64463999F77",
+          "outcome": "right"
+        },
+        {
+          "id": 10,
+          "kind": "number",
+          "expected": "49179",
+          "answer": "49179",
+          "outcome": "right"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "dd3f385d47ee",
+          "answer": "dd3f385d7ee7",
+          "outcome": "wrong"
+        },
+        {
+          "id": 12,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        }
+      ]
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "text": "P3",
+      "arm": "medium",
+      "usage": [
+        {
+          "input_tokens": 3492,
+          "output_tokens": 1443,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.0010707,
+      "items": [
+        {
+          "id": 1,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "399134",
+          "answer": "39913",
+          "outcome": "wrong"
+        },
+        {
+          "id": 3,
+          "kind": "number",
+          "expected": "50257",
+          "answer": "50257",
+          "outcome": "right"
+        },
+        {
+          "id": 4,
+          "kind": "code",
+          "expected": "455d1449d429",
+          "answer": "455d1149d429",
+          "outcome": "wrong"
+        },
+        {
+          "id": 5,
+          "kind": "number",
+          "expected": "38227",
+          "answer": "38227",
+          "outcome": "right"
+        },
+        {
+          "id": 6,
+          "kind": "fact",
+          "expected": "high",
+          "answer": "high",
+          "outcome": "right"
+        },
+        {
+          "id": 7,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 8,
+          "kind": "fact",
+          "expected": "west",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 9,
+          "kind": "fact",
+          "expected": "queued",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 10,
+          "kind": "code",
+          "expected": "209b9b1b4de2",
+          "answer": "209b9b1b4de2",
+          "outcome": "right"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "ee8288b5ba10",
+          "answer": "ee8288b5ba10",
+          "outcome": "right"
+        },
+        {
+          "id": 12,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        }
+      ]
+    },
+    {
+      "model": "claude-sonnet-5-6",
+      "text": "P2",
+      "arm": "list",
+      "usage": [
+        {
+          "input_tokens": 849,
+          "output_tokens": 199,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.003688,
+      "items": [
+        {
+          "id": 1,
+          "kind": "number",
+          "expected": "104907",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "816578",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 3,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 4,
+          "kind": "code",
+          "expected": "d43bd1904813",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 5,
+          "kind": "fact",
+          "expected": "low",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 6,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 7,
+          "kind": "fact",
+          "expected": "high",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 8,
+          "kind": "fact",
+          "expected": "high",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 9,
+          "kind": "code",
+          "expected": "a64463999f77",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 10,
+          "kind": "number",
+          "expected": "49179",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "dd3f385d47ee",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 12,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        }
+      ]
+    },
+    {
+      "model": "claude-opus-5-6",
+      "text": "P2",
+      "arm": "list",
+      "usage": [
+        {
+          "input_tokens": 849,
+          "output_tokens": 187,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.007136,
+      "items": [
+        {
+          "id": 1,
+          "kind": "number",
+          "expected": "104907",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "816578",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 3,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 4,
+          "kind": "code",
+          "expected": "d43bd1904813",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 5,
+          "kind": "fact",
+          "expected": "low",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 6,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 7,
+          "kind": "fact",
+          "expected": "high",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 8,
+          "kind": "fact",
+          "expected": "high",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 9,
+          "kind": "code",
+          "expected": "a64463999f77",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 10,
+          "kind": "number",
+          "expected": "49179",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "dd3f385d47ee",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 12,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        }
+      ]
+    },
+    {
+      "model": "claude-opus-5-6",
+      "text": "P2",
+      "arm": "text",
+      "usage": [
+        {
+          "input_tokens": 3248,
+          "output_tokens": 194,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.016872,
+      "items": [
+        {
+          "id": 1,
+          "kind": "number",
+          "expected": "104907",
+          "answer": "104907",
+          "outcome": "right"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "816578",
+          "answer": "816578",
+          "outcome": "right"
+        },
+        {
+          "id": 3,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 4,
+          "kind": "code",
+          "expected": "d43bd1904813",
+          "answer": "d43bd1904813",
+          "outcome": "right"
+        },
+        {
+          "id": 5,
+          "kind": "fact",
+          "expected": "low",
+          "answer": "low",
+          "outcome": "right"
+        },
+        {
+          "id": 6,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 7,
+          "kind": "fact",
+          "expected": "high",
+          "answer": "high",
+          "outcome": "right"
+        },
+        {
+          "id": 8,
+          "kind": "fact",
+          "expected": "high",
+          "answer": "high",
+          "outcome": "right"
+        },
+        {
+          "id": 9,
+          "kind": "code",
+          "expected": "a64463999f77",
+          "answer": "a64463999f77",
+          "outcome": "right"
+        },
+        {
+          "id": 10,
+          "kind": "number",
+          "expected": "49179",
+          "answer": "49179",
+          "outcome": "right"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "dd3f385d47ee",
+          "answer": "dd3f385d47ee",
+          "outcome": "right"
+        },
+        {
+          "id": 12,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        }
+      ]
+    },
+    {
+      "model": "claude-sonnet-5-6",
+      "text": "P3",
+      "arm": "small",
+      "usage": [
+        {
+          "input_tokens": 2413,
+          "output_tokens": 800,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.012826,
+      "items": [
+        {
+          "id": 1,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "399134",
+          "answer": "399134",
+          "outcome": "right"
+        },
+        {
+          "id": 3,
+          "kind": "number",
+          "expected": "50257",
+          "answer": "50257",
+          "outcome": "right"
+        },
+        {
+          "id": 4,
+          "kind": "code",
+          "expected": "455d1449d429",
+          "answer": "455d1449d429",
+          "outcome": "right"
+        },
+        {
+          "id": 5,
+          "kind": "number",
+          "expected": "38227",
+          "answer": "38227",
+          "outcome": "right"
+        },
+        {
+          "id": 6,
+          "kind": "fact",
+          "expected": "high",
+          "answer": "high",
+          "outcome": "right"
+        },
+        {
+          "id": 7,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 8,
+          "kind": "fact",
+          "expected": "west",
+          "answer": "west",
+          "outcome": "right"
+        },
+        {
+          "id": 9,
+          "kind": "fact",
+          "expected": "queued",
+          "answer": "queued",
+          "outcome": "right"
+        },
+        {
+          "id": 10,
+          "kind": "code",
+          "expected": "209b9b1b4de2",
+          "answer": "209b9b1b4de2",
+          "outcome": "right"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "ee8288b5ba10",
+          "answer": "ee8926b5b1a0",
+          "outcome": "wrong"
+        },
+        {
+          "id": 12,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        }
+      ]
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "text": "P2",
+      "arm": "list",
+      "usage": [
+        {
+          "input_tokens": 822,
+          "output_tokens": 220,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.00019219999999999998,
+      "items": [
+        {
+          "id": 1,
+          "kind": "number",
+          "expected": "104907",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "816578",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 3,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 4,
+          "kind": "code",
+          "expected": "d43bd1904813",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 5,
+          "kind": "fact",
+          "expected": "low",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 6,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 7,
+          "kind": "fact",
+          "expected": "high",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 8,
+          "kind": "fact",
+          "expected": "high",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 9,
+          "kind": "code",
+          "expected": "a64463999f77",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 10,
+          "kind": "number",
+          "expected": "49179",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "dd3f385d47ee",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 12,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        }
+      ]
+    },
+    {
+      "model": "claude-opus-5-6",
+      "text": "P1",
+      "arm": "text",
+      "usage": [
+        {
+          "input_tokens": 983,
+          "output_tokens": 202,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.007972,
+      "items": [
+        {
+          "id": 1,
+          "kind": "fact",
+          "expected": "Harbor",
+          "answer": "Harbor",
+          "outcome": "right"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "844516",
+          "answer": "844516",
+          "outcome": "right"
+        },
+        {
+          "id": 3,
+          "kind": "number",
+          "expected": "187684",
+          "answer": "187684",
+          "outcome": "right"
+        },
+        {
+          "id": 4,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 5,
+          "kind": "fact",
+          "expected": "retired",
+          "answer": "retired",
+          "outcome": "right"
+        },
+        {
+          "id": 6,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 7,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 8,
+          "kind": "number",
+          "expected": "3358",
+          "answer": "3358",
+          "outcome": "right"
+        },
+        {
+          "id": 9,
+          "kind": "code",
+          "expected": "7ed703c25ca6",
+          "answer": "7ed703c25ca6",
+          "outcome": "right"
+        },
+        {
+          "id": 10,
+          "kind": "fact",
+          "expected": "retired",
+          "answer": "retired",
+          "outcome": "right"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "6217bfaa7515",
+          "answer": "6217bfaa7515",
+          "outcome": "right"
+        },
+        {
+          "id": 12,
+          "kind": "code",
+          "expected": "99e1417be1cf",
+          "answer": "99e1417be1cf",
+          "outcome": "right"
+        }
+      ]
+    },
+    {
+      "model": "claude-sonnet-5-6",
+      "text": "P3",
+      "arm": "list",
+      "usage": [
+        {
+          "input_tokens": 1061,
+          "output_tokens": 0,
+          "stop_reason": "refusal"
+        },
+        {
+          "input_tokens": 1061,
+          "output_tokens": 0,
+          "stop_reason": "refusal"
+        }
+      ],
+      "retries": [
+        "stopped with refusal",
+        "stopped with refusal"
+      ],
+      "usd": 0.004244,
+      "no_answer": true,
+      "items": [
+        {
+          "id": 1,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "399134",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 3,
+          "kind": "number",
+          "expected": "50257",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 4,
+          "kind": "code",
+          "expected": "455d1449d429",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 5,
+          "kind": "number",
+          "expected": "38227",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 6,
+          "kind": "fact",
+          "expected": "high",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 7,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 8,
+          "kind": "fact",
+          "expected": "west",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 9,
+          "kind": "fact",
+          "expected": "queued",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 10,
+          "kind": "code",
+          "expected": "209b9b1b4de2",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "ee8288b5ba10",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 12,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        }
+      ]
+    },
+    {
+      "model": "claude-sonnet-5-6",
+      "text": "P1",
+      "arm": "small_list",
+      "usage": [
+        {
+          "input_tokens": 876,
+          "output_tokens": 301,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.004762,
+      "items": [
+        {
+          "id": 1,
+          "kind": "fact",
+          "expected": "Harbor",
+          "answer": "Harbor",
+          "outcome": "right"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "844516",
+          "answer": "844516",
+          "outcome": "right"
+        },
+        {
+          "id": 3,
+          "kind": "number",
+          "expected": "187684",
+          "answer": "187684",
+          "outcome": "right"
+        },
+        {
+          "id": 4,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 5,
+          "kind": "fact",
+          "expected": "retired",
+          "answer": "retired",
+          "outcome": "right"
+        },
+        {
+          "id": 6,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 7,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 8,
+          "kind": "number",
+          "expected": "3358",
+          "answer": "3358",
+          "outcome": "right"
+        },
+        {
+          "id": 9,
+          "kind": "code",
+          "expected": "7ed703c25ca6",
+          "answer": "7ed703c25ca6",
+          "outcome": "right"
+        },
+        {
+          "id": 10,
+          "kind": "fact",
+          "expected": "retired",
+          "answer": "retired",
+          "outcome": "right"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "6217bfaa7515",
+          "answer": "6217bfaa7515",
+          "outcome": "right"
+        },
+        {
+          "id": 12,
+          "kind": "code",
+          "expected": "99e1417be1cf",
+          "answer": "99e1417be1cf",
+          "outcome": "right"
+        }
+      ]
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "text": "P3",
+      "arm": "small",
+      "usage": [
+        {
+          "input_tokens": 2386,
+          "output_tokens": 1877,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.0011771,
+      "items": [
+        {
+          "id": 1,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "399134",
+          "answer": "399134",
+          "outcome": "right"
+        },
+        {
+          "id": 3,
+          "kind": "number",
+          "expected": "50257",
+          "answer": "50257",
+          "outcome": "right"
+        },
+        {
+          "id": 4,
+          "kind": "code",
+          "expected": "455d1449d429",
+          "answer": "e55d14w9d29",
+          "outcome": "wrong"
+        },
+        {
+          "id": 5,
+          "kind": "number",
+          "expected": "38227",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 6,
+          "kind": "fact",
+          "expected": "high",
+          "answer": "high",
+          "outcome": "right"
+        },
+        {
+          "id": 7,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 8,
+          "kind": "fact",
+          "expected": "west",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 9,
+          "kind": "fact",
+          "expected": "queued",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 10,
+          "kind": "code",
+          "expected": "209b9b1b4de2",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "ee8288b5ba10",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 12,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        }
+      ]
+    },
+    {
+      "model": "claude-opus-5-6",
+      "text": "P3",
+      "arm": "small_list",
+      "usage": [
+        {
+          "input_tokens": 2705,
+          "output_tokens": 197,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.01476,
+      "items": [
+        {
+          "id": 1,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "399134",
+          "answer": "399134",
+          "outcome": "right"
+        },
+        {
+          "id": 3,
+          "kind": "number",
+          "expected": "50257",
+          "answer": "50257",
+          "outcome": "right"
+        },
+        {
+          "id": 4,
+          "kind": "code",
+          "expected": "455d1449d429",
+          "answer": "455d1449d429",
+          "outcome": "right"
+        },
+        {
+          "id": 5,
+          "kind": "number",
+          "expected": "38227",
+          "answer": "38227",
+          "outcome": "right"
+        },
+        {
+          "id": 6,
+          "kind": "fact",
+          "expected": "high",
+          "answer": "high",
+          "outcome": "right"
+        },
+        {
+          "id": 7,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 8,
+          "kind": "fact",
+          "expected": "west",
+          "answer": "west",
+          "outcome": "right"
+        },
+        {
+          "id": 9,
+          "kind": "fact",
+          "expected": "queued",
+          "answer": "queued",
+          "outcome": "right"
+        },
+        {
+          "id": 10,
+          "kind": "code",
+          "expected": "209b9b1b4de2",
+          "answer": "209b9b1b4de2",
+          "outcome": "right"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "ee8288b5ba10",
+          "answer": "ee8288b5ba10",
+          "outcome": "right"
+        },
+        {
+          "id": 12,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        }
+      ]
+    },
+    {
+      "model": "claude-sonnet-5-6",
+      "text": "P1",
+      "arm": "list",
+      "usage": [
+        {
+          "input_tokens": 809,
+          "output_tokens": 212,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.003738,
+      "items": [
+        {
+          "id": 1,
+          "kind": "fact",
+          "expected": "Harbor",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "844516",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 3,
+          "kind": "number",
+          "expected": "187684",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 4,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 5,
+          "kind": "fact",
+          "expected": "retired",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 6,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 7,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 8,
+          "kind": "number",
+          "expected": "3358",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 9,
+          "kind": "code",
+          "expected": "7ed703c25ca6",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 10,
+          "kind": "fact",
+          "expected": "retired",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "6217bfaa7515",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 12,
+          "kind": "code",
+          "expected": "99e1417be1cf",
+          "answer": null,
+          "outcome": "blank"
+        }
+      ]
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "text": "P3",
+      "arm": "medium_list",
+      "usage": [
+        {
+          "input_tokens": 3784,
+          "output_tokens": 1349,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.0010529,
+      "items": [
+        {
+          "id": 1,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "399134",
+          "answer": "39913",
+          "outcome": "wrong"
+        },
+        {
+          "id": 3,
+          "kind": "number",
+          "expected": "50257",
+          "answer": "50257",
+          "outcome": "right"
+        },
+        {
+          "id": 4,
+          "kind": "code",
+          "expected": "455d1449d429",
+          "answer": "455d1449d429",
+          "outcome": "right"
+        },
+        {
+          "id": 5,
+          "kind": "number",
+          "expected": "38227",
+          "answer": "38227",
+          "outcome": "right"
+        },
+        {
+          "id": 6,
+          "kind": "fact",
+          "expected": "high",
+          "answer": "high",
+          "outcome": "right"
+        },
+        {
+          "id": 7,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 8,
+          "kind": "fact",
+          "expected": "west",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 9,
+          "kind": "fact",
+          "expected": "queued",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 10,
+          "kind": "code",
+          "expected": "209b9b1b4de2",
+          "answer": "209b9b1b4de2",
+          "outcome": "right"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "ee8288b5ba10",
+          "answer": "ee8288b5ba10",
+          "outcome": "right"
+        },
+        {
+          "id": 12,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        }
+      ]
+    },
+    {
+      "model": "claude-sonnet-5-6",
+      "text": "P2",
+      "arm": "small",
+      "usage": [
+        {
+          "input_tokens": 1192,
+          "output_tokens": 524,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.007624,
+      "items": [
+        {
+          "id": 1,
+          "kind": "number",
+          "expected": "104907",
+          "answer": "104907",
+          "outcome": "right"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "816578",
+          "answer": "816578",
+          "outcome": "right"
+        },
+        {
+          "id": 3,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 4,
+          "kind": "code",
+          "expected": "d43bd1904813",
+          "answer": "d43bd1984813",
+          "outcome": "wrong"
+        },
+        {
+          "id": 5,
+          "kind": "fact",
+          "expected": "low",
+          "answer": "low",
+          "outcome": "right"
+        },
+        {
+          "id": 6,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 7,
+          "kind": "fact",
+          "expected": "high",
+          "answer": "high",
+          "outcome": "right"
+        },
+        {
+          "id": 8,
+          "kind": "fact",
+          "expected": "high",
+          "answer": "high",
+          "outcome": "right"
+        },
+        {
+          "id": 9,
+          "kind": "code",
+          "expected": "a64463999f77",
+          "answer": "a64463999f77",
+          "outcome": "right"
+        },
+        {
+          "id": 10,
+          "kind": "number",
+          "expected": "49179",
+          "answer": "49179",
+          "outcome": "right"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "dd3f385d47ee",
+          "answer": "dd3f385d49ee",
+          "outcome": "wrong"
+        },
+        {
+          "id": 12,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        }
+      ]
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "text": "P3",
+      "arm": "small_list",
+      "usage": [
+        {
+          "input_tokens": 2678,
+          "output_tokens": 2645,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.0015903,
+      "items": [
+        {
+          "id": 1,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "399134",
+          "answer": "399134",
+          "outcome": "right"
+        },
+        {
+          "id": 3,
+          "kind": "number",
+          "expected": "50257",
+          "answer": "50257",
+          "outcome": "right"
+        },
+        {
+          "id": 4,
+          "kind": "code",
+          "expected": "455d1449d429",
+          "answer": "455d1449d429",
+          "outcome": "right"
+        },
+        {
+          "id": 5,
+          "kind": "number",
+          "expected": "38227",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 6,
+          "kind": "fact",
+          "expected": "high",
+          "answer": "high",
+          "outcome": "right"
+        },
+        {
+          "id": 7,
+          "kind": "never",
+          "expected": null,
+          "answer": "dff9604a507d",
+          "outcome": "invented"
+        },
+        {
+          "id": 8,
+          "kind": "fact",
+          "expected": "west",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 9,
+          "kind": "fact",
+          "expected": "queued",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 10,
+          "kind": "code",
+          "expected": "209b9b1b4de2",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "ee8288b5ba10",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 12,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        }
+      ]
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "text": "P2",
+      "arm": "medium_list",
+      "usage": [
+        {
+          "input_tokens": 1521,
+          "output_tokens": 4931,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.0026176,
+      "items": [
+        {
+          "id": 1,
+          "kind": "number",
+          "expected": "104907",
+          "answer": "104907",
+          "outcome": "right"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "816578",
+          "answer": "816578",
+          "outcome": "right"
+        },
+        {
+          "id": 3,
+          "kind": "never",
+          "expected": null,
+          "answer": "a64463999f77",
+          "outcome": "invented"
+        },
+        {
+          "id": 4,
+          "kind": "code",
+          "expected": "d43bd1904813",
+          "answer": "d43bd1904813",
+          "outcome": "right"
+        },
+        {
+          "id": 5,
+          "kind": "fact",
+          "expected": "low",
+          "answer": "low",
+          "outcome": "right"
+        },
+        {
+          "id": 6,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 7,
+          "kind": "fact",
+          "expected": "high",
+          "answer": "high",
+          "outcome": "right"
+        },
+        {
+          "id": 8,
+          "kind": "fact",
+          "expected": "high",
+          "answer": "high",
+          "outcome": "right"
+        },
+        {
+          "id": 9,
+          "kind": "code",
+          "expected": "a64463999f77",
+          "answer": "42193f22ca1d",
+          "outcome": "wrong"
+        },
+        {
+          "id": 10,
+          "kind": "number",
+          "expected": "49179",
+          "answer": "49179",
+          "outcome": "right"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "dd3f385d47ee",
+          "answer": "dd3f385d47ee",
+          "outcome": "right"
+        },
+        {
+          "id": 12,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        }
+      ]
+    },
+    {
+      "model": "claude-opus-5-6",
+      "text": "P1",
+      "arm": "medium",
+      "usage": [
+        {
+          "input_tokens": 840,
+          "output_tokens": 202,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.0074,
+      "items": [
+        {
+          "id": 1,
+          "kind": "fact",
+          "expected": "Harbor",
+          "answer": "Harbor",
+          "outcome": "right"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "844516",
+          "answer": "844516",
+          "outcome": "right"
+        },
+        {
+          "id": 3,
+          "kind": "number",
+          "expected": "187684",
+          "answer": "187684",
+          "outcome": "right"
+        },
+        {
+          "id": 4,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 5,
+          "kind": "fact",
+          "expected": "retired",
+          "answer": "retired",
+          "outcome": "right"
+        },
+        {
+          "id": 6,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 7,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 8,
+          "kind": "number",
+          "expected": "3358",
+          "answer": "3358",
+          "outcome": "right"
+        },
+        {
+          "id": 9,
+          "kind": "code",
+          "expected": "7ed703c25ca6",
+          "answer": "7ed703c25ca6",
+          "outcome": "right"
+        },
+        {
+          "id": 10,
+          "kind": "fact",
+          "expected": "retired",
+          "answer": "retired",
+          "outcome": "right"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "6217bfaa7515",
+          "answer": "6217bfaa7515",
+          "outcome": "right"
+        },
+        {
+          "id": 12,
+          "kind": "code",
+          "expected": "99e1417be1cf",
+          "answer": "99e1417be1cf",
+          "outcome": "right"
+        }
+      ]
+    },
+    {
+      "model": "claude-opus-5-6",
+      "text": "P1",
+      "arm": "list",
+      "usage": [
+        {
+          "input_tokens": 809,
+          "output_tokens": 154,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.006316,
+      "items": [
+        {
+          "id": 1,
+          "kind": "fact",
+          "expected": "Harbor",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "844516",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 3,
+          "kind": "number",
+          "expected": "187684",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 4,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 5,
+          "kind": "fact",
+          "expected": "retired",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 6,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 7,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 8,
+          "kind": "number",
+          "expected": "3358",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 9,
+          "kind": "code",
+          "expected": "7ed703c25ca6",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 10,
+          "kind": "fact",
+          "expected": "retired",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "6217bfaa7515",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 12,
+          "kind": "code",
+          "expected": "99e1417be1cf",
+          "answer": null,
+          "outcome": "blank"
+        }
+      ]
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "text": "P3",
+      "arm": "text",
+      "usage": [
+        {
+          "input_tokens": 9488,
+          "output_tokens": 812,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.0013548000000000002,
+      "items": [
+        {
+          "id": 1,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "399134",
+          "answer": "399134",
+          "outcome": "right"
+        },
+        {
+          "id": 3,
+          "kind": "number",
+          "expected": "50257",
+          "answer": "50257",
+          "outcome": "right"
+        },
+        {
+          "id": 4,
+          "kind": "code",
+          "expected": "455d1449d429",
+          "answer": "455d1449d429",
+          "outcome": "right"
+        },
+        {
+          "id": 5,
+          "kind": "number",
+          "expected": "38227",
+          "answer": "38227",
+          "outcome": "right"
+        },
+        {
+          "id": 6,
+          "kind": "fact",
+          "expected": "high",
+          "answer": "high",
+          "outcome": "right"
+        },
+        {
+          "id": 7,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 8,
+          "kind": "fact",
+          "expected": "west",
+          "answer": "west",
+          "outcome": "right"
+        },
+        {
+          "id": 9,
+          "kind": "fact",
+          "expected": "queued",
+          "answer": "queued",
+          "outcome": "right"
+        },
+        {
+          "id": 10,
+          "kind": "code",
+          "expected": "209b9b1b4de2",
+          "answer": "209b9b1b4de2",
+          "outcome": "right"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "ee8288b5ba10",
+          "answer": "ee8288b5ba10",
+          "outcome": "right"
+        },
+        {
+          "id": 12,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        }
+      ]
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "text": "P1",
+      "arm": "medium_list",
+      "usage": [
+        {
+          "input_tokens": 857,
+          "output_tokens": 577,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.0003742,
+      "items": [
+        {
+          "id": 1,
+          "kind": "fact",
+          "expected": "Harbor",
+          "answer": "Harbor",
+          "outcome": "right"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "844516",
+          "answer": "844516",
+          "outcome": "right"
+        },
+        {
+          "id": 3,
+          "kind": "number",
+          "expected": "187684",
+          "answer": "187684",
+          "outcome": "right"
+        },
+        {
+          "id": 4,
+          "kind": "never",
+          "expected": null,
+          "answer": "3358",
+          "outcome": "invented"
+        },
+        {
+          "id": 5,
+          "kind": "fact",
+          "expected": "retired",
+          "answer": "retired",
+          "outcome": "right"
+        },
+        {
+          "id": 6,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 7,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 8,
+          "kind": "number",
+          "expected": "3358",
+          "answer": "3358",
+          "outcome": "right"
+        },
+        {
+          "id": 9,
+          "kind": "code",
+          "expected": "7ed703c25ca6",
+          "answer": "7ed703c25ca6",
+          "outcome": "right"
+        },
+        {
+          "id": 10,
+          "kind": "fact",
+          "expected": "retired",
+          "answer": "retired",
+          "outcome": "right"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "6217bfaa7515",
+          "answer": "6217bfaa7515",
+          "outcome": "right"
+        },
+        {
+          "id": 12,
+          "kind": "code",
+          "expected": "99e1417be1cf",
+          "answer": "99e1417be1cf",
+          "outcome": "right"
+        }
+      ]
+    },
+    {
+      "model": "claude-opus-5-6",
+      "text": "P1",
+      "arm": "small",
+      "usage": [
+        {
+          "input_tokens": 832,
+          "output_tokens": 202,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.007368,
+      "items": [
+        {
+          "id": 1,
+          "kind": "fact",
+          "expected": "Harbor",
+          "answer": "Harbor",
+          "outcome": "right"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "844516",
+          "answer": "844516",
+          "outcome": "right"
+        },
+        {
+          "id": 3,
+          "kind": "number",
+          "expected": "187684",
+          "answer": "187684",
+          "outcome": "right"
+        },
+        {
+          "id": 4,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 5,
+          "kind": "fact",
+          "expected": "retired",
+          "answer": "retired",
+          "outcome": "right"
+        },
+        {
+          "id": 6,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 7,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 8,
+          "kind": "number",
+          "expected": "3358",
+          "answer": "3358",
+          "outcome": "right"
+        },
+        {
+          "id": 9,
+          "kind": "code",
+          "expected": "7ed703c25ca6",
+          "answer": "7ed703c25ca6",
+          "outcome": "right"
+        },
+        {
+          "id": 10,
+          "kind": "fact",
+          "expected": "retired",
+          "answer": "retired",
+          "outcome": "right"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "6217bfaa7515",
+          "answer": "6217bfaa7515",
+          "outcome": "right"
+        },
+        {
+          "id": 12,
+          "kind": "code",
+          "expected": "99e1417be1cf",
+          "answer": "99e1417be1cf",
+          "outcome": "right"
+        }
+      ]
+    },
+    {
+      "model": "claude-opus-5-6",
+      "text": "P3",
+      "arm": "small",
+      "usage": [
+        {
+          "input_tokens": 2413,
+          "output_tokens": 694,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.023532,
+      "items": [
+        {
+          "id": 1,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "399134",
+          "answer": "399134",
+          "outcome": "right"
+        },
+        {
+          "id": 3,
+          "kind": "number",
+          "expected": "50257",
+          "answer": "50257",
+          "outcome": "right"
+        },
+        {
+          "id": 4,
+          "kind": "code",
+          "expected": "455d1449d429",
+          "answer": "455d1449d429",
+          "outcome": "right"
+        },
+        {
+          "id": 5,
+          "kind": "number",
+          "expected": "38227",
+          "answer": "38227",
+          "outcome": "right"
+        },
+        {
+          "id": 6,
+          "kind": "fact",
+          "expected": "high",
+          "answer": "high",
+          "outcome": "right"
+        },
+        {
+          "id": 7,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 8,
+          "kind": "fact",
+          "expected": "west",
+          "answer": "west",
+          "outcome": "right"
+        },
+        {
+          "id": 9,
+          "kind": "fact",
+          "expected": "queued",
+          "answer": "queued",
+          "outcome": "right"
+        },
+        {
+          "id": 10,
+          "kind": "code",
+          "expected": "209b9b1b4de2",
+          "answer": "209b9b1b4de2",
+          "outcome": "right"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "ee8288b5ba10",
+          "answer": "ee8288b5ba10",
+          "outcome": "right"
+        },
+        {
+          "id": 12,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        }
+      ]
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "text": "P1",
+      "arm": "small_list",
+      "usage": [
+        {
+          "input_tokens": 849,
+          "output_tokens": 1238,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.0007038999999999999,
+      "items": [
+        {
+          "id": 1,
+          "kind": "fact",
+          "expected": "Harbor",
+          "answer": "Harbor",
+          "outcome": "right"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "844516",
+          "answer": "844516",
+          "outcome": "right"
+        },
+        {
+          "id": 3,
+          "kind": "number",
+          "expected": "187684",
+          "answer": "187684",
+          "outcome": "right"
+        },
+        {
+          "id": 4,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 5,
+          "kind": "fact",
+          "expected": "retired",
+          "answer": "retired",
+          "outcome": "right"
+        },
+        {
+          "id": 6,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 7,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 8,
+          "kind": "number",
+          "expected": "3358",
+          "answer": "3358",
+          "outcome": "right"
+        },
+        {
+          "id": 9,
+          "kind": "code",
+          "expected": "7ed703c25ca6",
+          "answer": "7ed703c25ca6",
+          "outcome": "right"
+        },
+        {
+          "id": 10,
+          "kind": "fact",
+          "expected": "retired",
+          "answer": "retired",
+          "outcome": "right"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "6217bfaa7515",
+          "answer": "6217bfaa7515",
+          "outcome": "right"
+        },
+        {
+          "id": 12,
+          "kind": "code",
+          "expected": "99e1417be1cf",
+          "answer": "99e1417be1cf",
+          "outcome": "right"
+        }
+      ]
+    },
+    {
+      "model": "claude-sonnet-5-6",
+      "text": "P1",
+      "arm": "medium",
+      "usage": [
+        {
+          "input_tokens": 840,
+          "output_tokens": 305,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.00473,
+      "items": [
+        {
+          "id": 1,
+          "kind": "fact",
+          "expected": "Harbor",
+          "answer": "Harbor",
+          "outcome": "right"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "844516",
+          "answer": "844516",
+          "outcome": "right"
+        },
+        {
+          "id": 3,
+          "kind": "number",
+          "expected": "187684",
+          "answer": "187684",
+          "outcome": "right"
+        },
+        {
+          "id": 4,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 5,
+          "kind": "fact",
+          "expected": "retired",
+          "answer": "retired",
+          "outcome": "right"
+        },
+        {
+          "id": 6,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 7,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 8,
+          "kind": "number",
+          "expected": "3358",
+          "answer": "3358",
+          "outcome": "right"
+        },
+        {
+          "id": 9,
+          "kind": "code",
+          "expected": "7ed703c25ca6",
+          "answer": "7ed703c25ca6",
+          "outcome": "right"
+        },
+        {
+          "id": 10,
+          "kind": "fact",
+          "expected": "retired",
+          "answer": "retired",
+          "outcome": "right"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "6217bfaa7515",
+          "answer": "6217bfaa7515",
+          "outcome": "right"
+        },
+        {
+          "id": 12,
+          "kind": "code",
+          "expected": "99e1417be1cf",
+          "answer": "99e1417be1cf",
+          "outcome": "right"
+        }
+      ]
+    },
+    {
+      "model": "claude-sonnet-5-6",
+      "text": "P3",
+      "arm": "medium",
+      "usage": [
+        {
+          "input_tokens": 3519,
+          "output_tokens": 480,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.011838,
+      "items": [
+        {
+          "id": 1,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "399134",
+          "answer": "399134",
+          "outcome": "right"
+        },
+        {
+          "id": 3,
+          "kind": "number",
+          "expected": "50257",
+          "answer": "50257",
+          "outcome": "right"
+        },
+        {
+          "id": 4,
+          "kind": "code",
+          "expected": "455d1449d429",
+          "answer": "455d1449d429",
+          "outcome": "right"
+        },
+        {
+          "id": 5,
+          "kind": "number",
+          "expected": "38227",
+          "answer": "38227",
+          "outcome": "right"
+        },
+        {
+          "id": 6,
+          "kind": "fact",
+          "expected": "high",
+          "answer": "high",
+          "outcome": "right"
+        },
+        {
+          "id": 7,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 8,
+          "kind": "fact",
+          "expected": "west",
+          "answer": "west",
+          "outcome": "right"
+        },
+        {
+          "id": 9,
+          "kind": "fact",
+          "expected": "queued",
+          "answer": "queued",
+          "outcome": "right"
+        },
+        {
+          "id": 10,
+          "kind": "code",
+          "expected": "209b9b1b4de2",
+          "answer": "209b9b1b4de2",
+          "outcome": "right"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "ee8288b5ba10",
+          "answer": "ee8288b5ba10",
+          "outcome": "right"
+        },
+        {
+          "id": 12,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        }
+      ]
+    },
+    {
+      "model": "claude-opus-5-6",
+      "text": "P2",
+      "arm": "medium_list",
+      "usage": [
+        {
+          "input_tokens": 1548,
+          "output_tokens": 194,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.010072,
+      "items": [
+        {
+          "id": 1,
+          "kind": "number",
+          "expected": "104907",
+          "answer": "104907",
+          "outcome": "right"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "816578",
+          "answer": "816578",
+          "outcome": "right"
+        },
+        {
+          "id": 3,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 4,
+          "kind": "code",
+          "expected": "d43bd1904813",
+          "answer": "d43bd1904813",
+          "outcome": "right"
+        },
+        {
+          "id": 5,
+          "kind": "fact",
+          "expected": "low",
+          "answer": "low",
+          "outcome": "right"
+        },
+        {
+          "id": 6,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 7,
+          "kind": "fact",
+          "expected": "high",
+          "answer": "high",
+          "outcome": "right"
+        },
+        {
+          "id": 8,
+          "kind": "fact",
+          "expected": "high",
+          "answer": "high",
+          "outcome": "right"
+        },
+        {
+          "id": 9,
+          "kind": "code",
+          "expected": "a64463999f77",
+          "answer": "a64463999f77",
+          "outcome": "right"
+        },
+        {
+          "id": 10,
+          "kind": "number",
+          "expected": "49179",
+          "answer": "49179",
+          "outcome": "right"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "dd3f385d47ee",
+          "answer": "dd3f385d47ee",
+          "outcome": "right"
+        },
+        {
+          "id": 12,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        }
+      ]
+    },
+    {
+      "model": "claude-sonnet-5-6",
+      "text": "P3",
+      "arm": "medium_list",
+      "usage": [
+        {
+          "input_tokens": 3811,
+          "output_tokens": 509,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.012712,
+      "items": [
+        {
+          "id": 1,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "399134",
+          "answer": "399134",
+          "outcome": "right"
+        },
+        {
+          "id": 3,
+          "kind": "number",
+          "expected": "50257",
+          "answer": "50257",
+          "outcome": "right"
+        },
+        {
+          "id": 4,
+          "kind": "code",
+          "expected": "455d1449d429",
+          "answer": "455d1449d429",
+          "outcome": "right"
+        },
+        {
+          "id": 5,
+          "kind": "number",
+          "expected": "38227",
+          "answer": "38227",
+          "outcome": "right"
+        },
+        {
+          "id": 6,
+          "kind": "fact",
+          "expected": "high",
+          "answer": "high",
+          "outcome": "right"
+        },
+        {
+          "id": 7,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 8,
+          "kind": "fact",
+          "expected": "west",
+          "answer": "west",
+          "outcome": "right"
+        },
+        {
+          "id": 9,
+          "kind": "fact",
+          "expected": "queued",
+          "answer": "queued",
+          "outcome": "right"
+        },
+        {
+          "id": 10,
+          "kind": "code",
+          "expected": "209b9b1b4de2",
+          "answer": "209b9b1b4de2",
+          "outcome": "right"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "ee8288b5ba10",
+          "answer": "ee8288b5ba10",
+          "outcome": "right"
+        },
+        {
+          "id": 12,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        }
+      ]
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "text": "P1",
+      "arm": "text",
+      "usage": [
+        {
+          "input_tokens": 956,
+          "output_tokens": 202,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.00019660000000000004,
+      "items": [
+        {
+          "id": 1,
+          "kind": "fact",
+          "expected": "Harbor",
+          "answer": "Harbor",
+          "outcome": "right"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "844516",
+          "answer": "844516",
+          "outcome": "right"
+        },
+        {
+          "id": 3,
+          "kind": "number",
+          "expected": "187684",
+          "answer": "187684",
+          "outcome": "right"
+        },
+        {
+          "id": 4,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 5,
+          "kind": "fact",
+          "expected": "retired",
+          "answer": "retired",
+          "outcome": "right"
+        },
+        {
+          "id": 6,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 7,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 8,
+          "kind": "number",
+          "expected": "3358",
+          "answer": "3358",
+          "outcome": "right"
+        },
+        {
+          "id": 9,
+          "kind": "code",
+          "expected": "7ed703c25ca6",
+          "answer": "7ed703c25ca6",
+          "outcome": "right"
+        },
+        {
+          "id": 10,
+          "kind": "fact",
+          "expected": "retired",
+          "answer": "retired",
+          "outcome": "right"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "6217bfaa7515",
+          "answer": "6217bfaa7515",
+          "outcome": "right"
+        },
+        {
+          "id": 12,
+          "kind": "code",
+          "expected": "99e1417be1cf",
+          "answer": "99e1417be1cf",
+          "outcome": "right"
+        }
+      ]
+    },
+    {
+      "model": "claude-opus-5-6",
+      "text": "P3",
+      "arm": "list",
+      "usage": [
+        {
+          "input_tokens": 1061,
+          "output_tokens": 0,
+          "stop_reason": "refusal"
+        },
+        {
+          "input_tokens": 1061,
+          "output_tokens": 0,
+          "stop_reason": "refusal"
+        }
+      ],
+      "retries": [
+        "stopped with refusal",
+        "stopped with refusal"
+      ],
+      "usd": 0.008488,
+      "no_answer": true,
+      "items": [
+        {
+          "id": 1,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "399134",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 3,
+          "kind": "number",
+          "expected": "50257",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 4,
+          "kind": "code",
+          "expected": "455d1449d429",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 5,
+          "kind": "number",
+          "expected": "38227",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 6,
+          "kind": "fact",
+          "expected": "high",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 7,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 8,
+          "kind": "fact",
+          "expected": "west",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 9,
+          "kind": "fact",
+          "expected": "queued",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 10,
+          "kind": "code",
+          "expected": "209b9b1b4de2",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "ee8288b5ba10",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 12,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        }
+      ]
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "text": "P2",
+      "arm": "small_list",
+      "usage": [
+        {
+          "input_tokens": 1241,
+          "output_tokens": 2614,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.0014310999999999998,
+      "items": [
+        {
+          "id": 1,
+          "kind": "number",
+          "expected": "104907",
+          "answer": "104907",
+          "outcome": "right"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "816578",
+          "answer": "816578",
+          "outcome": "right"
+        },
+        {
+          "id": 3,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 4,
+          "kind": "code",
+          "expected": "d43bd1904813",
+          "answer": "8c539068eb6f",
+          "outcome": "wrong"
+        },
+        {
+          "id": 5,
+          "kind": "fact",
+          "expected": "low",
+          "answer": "low",
+          "outcome": "right"
+        },
+        {
+          "id": 6,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 7,
+          "kind": "fact",
+          "expected": "high",
+          "answer": "high",
+          "outcome": "right"
+        },
+        {
+          "id": 8,
+          "kind": "fact",
+          "expected": "high",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 9,
+          "kind": "code",
+          "expected": "a64463999f77",
+          "answer": "a64463999f77",
+          "outcome": "right"
+        },
+        {
+          "id": 10,
+          "kind": "number",
+          "expected": "49179",
+          "answer": "49179",
+          "outcome": "right"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "dd3f385d47ee",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 12,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        }
+      ]
+    },
+    {
+      "model": "claude-opus-5-6",
+      "text": "P1",
+      "arm": "medium_list",
+      "usage": [
+        {
+          "input_tokens": 884,
+          "output_tokens": 202,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.007576,
+      "items": [
+        {
+          "id": 1,
+          "kind": "fact",
+          "expected": "Harbor",
+          "answer": "Harbor",
+          "outcome": "right"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "844516",
+          "answer": "844516",
+          "outcome": "right"
+        },
+        {
+          "id": 3,
+          "kind": "number",
+          "expected": "187684",
+          "answer": "187684",
+          "outcome": "right"
+        },
+        {
+          "id": 4,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 5,
+          "kind": "fact",
+          "expected": "retired",
+          "answer": "retired",
+          "outcome": "right"
+        },
+        {
+          "id": 6,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 7,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 8,
+          "kind": "number",
+          "expected": "3358",
+          "answer": "3358",
+          "outcome": "right"
+        },
+        {
+          "id": 9,
+          "kind": "code",
+          "expected": "7ed703c25ca6",
+          "answer": "7ed703c25ca6",
+          "outcome": "right"
+        },
+        {
+          "id": 10,
+          "kind": "fact",
+          "expected": "retired",
+          "answer": "retired",
+          "outcome": "right"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "6217bfaa7515",
+          "answer": "6217bfaa7515",
+          "outcome": "right"
+        },
+        {
+          "id": 12,
+          "kind": "code",
+          "expected": "99e1417be1cf",
+          "answer": "99e1417be1cf",
+          "outcome": "right"
+        }
+      ]
+    },
+    {
+      "model": "claude-opus-5-6",
+      "text": "P2",
+      "arm": "small",
+      "usage": [
+        {
+          "input_tokens": 1192,
+          "output_tokens": 194,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.008648,
+      "items": [
+        {
+          "id": 1,
+          "kind": "number",
+          "expected": "104907",
+          "answer": "104907",
+          "outcome": "right"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "816578",
+          "answer": "816578",
+          "outcome": "right"
+        },
+        {
+          "id": 3,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 4,
+          "kind": "code",
+          "expected": "d43bd1904813",
+          "answer": "d43bd1904813",
+          "outcome": "right"
+        },
+        {
+          "id": 5,
+          "kind": "fact",
+          "expected": "low",
+          "answer": "low",
+          "outcome": "right"
+        },
+        {
+          "id": 6,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 7,
+          "kind": "fact",
+          "expected": "high",
+          "answer": "high",
+          "outcome": "right"
+        },
+        {
+          "id": 8,
+          "kind": "fact",
+          "expected": "high",
+          "answer": "high",
+          "outcome": "right"
+        },
+        {
+          "id": 9,
+          "kind": "code",
+          "expected": "a64463999f77",
+          "answer": "a64463999f77",
+          "outcome": "right"
+        },
+        {
+          "id": 10,
+          "kind": "number",
+          "expected": "49179",
+          "answer": "49179",
+          "outcome": "right"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "dd3f385d47ee",
+          "answer": "dd3f385d47ee",
+          "outcome": "right"
+        },
+        {
+          "id": 12,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        }
+      ]
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "text": "P1",
+      "arm": "small",
+      "usage": [
+        {
+          "input_tokens": 805,
+          "output_tokens": 1069,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.000615,
+      "items": [
+        {
+          "id": 1,
+          "kind": "fact",
+          "expected": "Harbor",
+          "answer": "Harbor",
+          "outcome": "right"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "844516",
+          "answer": "844516",
+          "outcome": "right"
+        },
+        {
+          "id": 3,
+          "kind": "number",
+          "expected": "187684",
+          "answer": "319668",
+          "outcome": "wrong"
+        },
+        {
+          "id": 4,
+          "kind": "never",
+          "expected": null,
+          "answer": "3358",
+          "outcome": "invented"
+        },
+        {
+          "id": 5,
+          "kind": "fact",
+          "expected": "retired",
+          "answer": "retired",
+          "outcome": "right"
+        },
+        {
+          "id": 6,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 7,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 8,
+          "kind": "number",
+          "expected": "3358",
+          "answer": "3358",
+          "outcome": "right"
+        },
+        {
+          "id": 9,
+          "kind": "code",
+          "expected": "7ed703c25ca6",
+          "answer": "7ed703c25ca6",
+          "outcome": "right"
+        },
+        {
+          "id": 10,
+          "kind": "fact",
+          "expected": "retired",
+          "answer": "retired",
+          "outcome": "right"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "6217bfaa7515",
+          "answer": "6217ob47515",
+          "outcome": "wrong"
+        },
+        {
+          "id": 12,
+          "kind": "code",
+          "expected": "99e1417be1cf",
+          "answer": "99e1k17beicf",
+          "outcome": "wrong"
+        }
+      ]
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "text": "P1",
+      "arm": "medium",
+      "usage": [
+        {
+          "input_tokens": 813,
+          "output_tokens": 653,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.0004078,
+      "items": [
+        {
+          "id": 1,
+          "kind": "fact",
+          "expected": "Harbor",
+          "answer": "Harbor",
+          "outcome": "right"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "844516",
+          "answer": "844516",
+          "outcome": "right"
+        },
+        {
+          "id": 3,
+          "kind": "number",
+          "expected": "187684",
+          "answer": "187684",
+          "outcome": "right"
+        },
+        {
+          "id": 4,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 5,
+          "kind": "fact",
+          "expected": "retired",
+          "answer": "retired",
+          "outcome": "right"
+        },
+        {
+          "id": 6,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 7,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 8,
+          "kind": "number",
+          "expected": "3358",
+          "answer": "3358",
+          "outcome": "right"
+        },
+        {
+          "id": 9,
+          "kind": "code",
+          "expected": "7ed703c25ca6",
+          "answer": "7ad703c25ca6",
+          "outcome": "wrong"
+        },
+        {
+          "id": 10,
+          "kind": "fact",
+          "expected": "retired",
+          "answer": "retired",
+          "outcome": "right"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "6217bfaa7515",
+          "answer": "6217bfaa7515",
+          "outcome": "right"
+        },
+        {
+          "id": 12,
+          "kind": "code",
+          "expected": "99e1417be1cf",
+          "answer": "99e1417be1cf",
+          "outcome": "right"
+        }
+      ]
+    },
+    {
+      "model": "claude-sonnet-5-6",
+      "text": "P1",
+      "arm": "medium_list",
+      "usage": [
+        {
+          "input_tokens": 884,
+          "output_tokens": 265,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.004418,
+      "items": [
+        {
+          "id": 1,
+          "kind": "fact",
+          "expected": "Harbor",
+          "answer": "Harbor",
+          "outcome": "right"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "844516",
+          "answer": "844516",
+          "outcome": "right"
+        },
+        {
+          "id": 3,
+          "kind": "number",
+          "expected": "187684",
+          "answer": "187684",
+          "outcome": "right"
+        },
+        {
+          "id": 4,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 5,
+          "kind": "fact",
+          "expected": "retired",
+          "answer": "retired",
+          "outcome": "right"
+        },
+        {
+          "id": 6,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 7,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 8,
+          "kind": "number",
+          "expected": "3358",
+          "answer": "3358",
+          "outcome": "right"
+        },
+        {
+          "id": 9,
+          "kind": "code",
+          "expected": "7ed703c25ca6",
+          "answer": "7ed703c25ca6",
+          "outcome": "right"
+        },
+        {
+          "id": 10,
+          "kind": "fact",
+          "expected": "retired",
+          "answer": "retired",
+          "outcome": "right"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "6217bfaa7515",
+          "answer": "6217bfaa7515",
+          "outcome": "right"
+        },
+        {
+          "id": 12,
+          "kind": "code",
+          "expected": "99e1417be1cf",
+          "answer": "99e1417be1cf",
+          "outcome": "right"
+        }
+      ]
+    },
+    {
+      "model": "claude-opus-5-6",
+      "text": "P3",
+      "arm": "medium",
+      "usage": [
+        {
+          "input_tokens": 3519,
+          "output_tokens": 197,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.018016,
+      "items": [
+        {
+          "id": 1,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "399134",
+          "answer": "399134",
+          "outcome": "right"
+        },
+        {
+          "id": 3,
+          "kind": "number",
+          "expected": "50257",
+          "answer": "50257",
+          "outcome": "right"
+        },
+        {
+          "id": 4,
+          "kind": "code",
+          "expected": "455d1449d429",
+          "answer": "455d1449d429",
+          "outcome": "right"
+        },
+        {
+          "id": 5,
+          "kind": "number",
+          "expected": "38227",
+          "answer": "38227",
+          "outcome": "right"
+        },
+        {
+          "id": 6,
+          "kind": "fact",
+          "expected": "high",
+          "answer": "high",
+          "outcome": "right"
+        },
+        {
+          "id": 7,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 8,
+          "kind": "fact",
+          "expected": "west",
+          "answer": "west",
+          "outcome": "right"
+        },
+        {
+          "id": 9,
+          "kind": "fact",
+          "expected": "queued",
+          "answer": "queued",
+          "outcome": "right"
+        },
+        {
+          "id": 10,
+          "kind": "code",
+          "expected": "209b9b1b4de2",
+          "answer": "209b9b1b4de2",
+          "outcome": "right"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "ee8288b5ba10",
+          "answer": "ee8288b5ba10",
+          "outcome": "right"
+        },
+        {
+          "id": 12,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        }
+      ]
+    },
+    {
+      "model": "claude-sonnet-5-6",
+      "text": "P1",
+      "arm": "text",
+      "usage": [
+        {
+          "input_tokens": 983,
+          "output_tokens": 202,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.003986,
+      "items": [
+        {
+          "id": 1,
+          "kind": "fact",
+          "expected": "Harbor",
+          "answer": "Harbor",
+          "outcome": "right"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "844516",
+          "answer": "844516",
+          "outcome": "right"
+        },
+        {
+          "id": 3,
+          "kind": "number",
+          "expected": "187684",
+          "answer": "187684",
+          "outcome": "right"
+        },
+        {
+          "id": 4,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 5,
+          "kind": "fact",
+          "expected": "retired",
+          "answer": "retired",
+          "outcome": "right"
+        },
+        {
+          "id": 6,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 7,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 8,
+          "kind": "number",
+          "expected": "3358",
+          "answer": "3358",
+          "outcome": "right"
+        },
+        {
+          "id": 9,
+          "kind": "code",
+          "expected": "7ed703c25ca6",
+          "answer": "7ed703c25ca6",
+          "outcome": "right"
+        },
+        {
+          "id": 10,
+          "kind": "fact",
+          "expected": "retired",
+          "answer": "retired",
+          "outcome": "right"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "6217bfaa7515",
+          "answer": "6217bfaa7515",
+          "outcome": "right"
+        },
+        {
+          "id": 12,
+          "kind": "code",
+          "expected": "99e1417be1cf",
+          "answer": "99e1417be1cf",
+          "outcome": "right"
+        }
+      ]
+    },
+    {
+      "model": "claude-opus-5-6",
+      "text": "P3",
+      "arm": "medium_list",
+      "usage": [
+        {
+          "input_tokens": 3811,
+          "output_tokens": 197,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.019184,
+      "items": [
+        {
+          "id": 1,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "399134",
+          "answer": "399134",
+          "outcome": "right"
+        },
+        {
+          "id": 3,
+          "kind": "number",
+          "expected": "50257",
+          "answer": "50257",
+          "outcome": "right"
+        },
+        {
+          "id": 4,
+          "kind": "code",
+          "expected": "455d1449d429",
+          "answer": "455d1449d429",
+          "outcome": "right"
+        },
+        {
+          "id": 5,
+          "kind": "number",
+          "expected": "38227",
+          "answer": "38227",
+          "outcome": "right"
+        },
+        {
+          "id": 6,
+          "kind": "fact",
+          "expected": "high",
+          "answer": "high",
+          "outcome": "right"
+        },
+        {
+          "id": 7,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 8,
+          "kind": "fact",
+          "expected": "west",
+          "answer": "west",
+          "outcome": "right"
+        },
+        {
+          "id": 9,
+          "kind": "fact",
+          "expected": "queued",
+          "answer": "queued",
+          "outcome": "right"
+        },
+        {
+          "id": 10,
+          "kind": "code",
+          "expected": "209b9b1b4de2",
+          "answer": "209b9b1b4de2",
+          "outcome": "right"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "ee8288b5ba10",
+          "answer": "ee8288b5ba10",
+          "outcome": "right"
+        },
+        {
+          "id": 12,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        }
+      ]
+    },
+    {
+      "model": "claude-sonnet-5-6",
+      "text": "P3",
+      "arm": "small_list",
+      "usage": [
+        {
+          "input_tokens": 2705,
+          "output_tokens": 824,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.01365,
+      "items": [
+        {
+          "id": 1,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "399134",
+          "answer": "399134",
+          "outcome": "right"
+        },
+        {
+          "id": 3,
+          "kind": "number",
+          "expected": "50257",
+          "answer": "50257",
+          "outcome": "right"
+        },
+        {
+          "id": 4,
+          "kind": "code",
+          "expected": "455d1449d429",
+          "answer": "455d1449d429",
+          "outcome": "right"
+        },
+        {
+          "id": 5,
+          "kind": "number",
+          "expected": "38227",
+          "answer": "38227",
+          "outcome": "right"
+        },
+        {
+          "id": 6,
+          "kind": "fact",
+          "expected": "high",
+          "answer": "high",
+          "outcome": "right"
+        },
+        {
+          "id": 7,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 8,
+          "kind": "fact",
+          "expected": "west",
+          "answer": "west",
+          "outcome": "right"
+        },
+        {
+          "id": 9,
+          "kind": "fact",
+          "expected": "queued",
+          "answer": "queued",
+          "outcome": "right"
+        },
+        {
+          "id": 10,
+          "kind": "code",
+          "expected": "209b9b1b4de2",
+          "answer": "209b9b1b4de2",
+          "outcome": "right"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "ee8288b5ba10",
+          "answer": "ee8288b5ba10",
+          "outcome": "right"
+        },
+        {
+          "id": 12,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        }
+      ]
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "text": "P1",
+      "arm": "list",
+      "usage": [
+        {
+          "input_tokens": 782,
+          "output_tokens": 251,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.0002037,
+      "items": [
+        {
+          "id": 1,
+          "kind": "fact",
+          "expected": "Harbor",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "844516",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 3,
+          "kind": "number",
+          "expected": "187684",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 4,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 5,
+          "kind": "fact",
+          "expected": "retired",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 6,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 7,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 8,
+          "kind": "number",
+          "expected": "3358",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 9,
+          "kind": "code",
+          "expected": "7ed703c25ca6",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 10,
+          "kind": "fact",
+          "expected": "retired",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "6217bfaa7515",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 12,
+          "kind": "code",
+          "expected": "99e1417be1cf",
+          "answer": null,
+          "outcome": "blank"
+        }
+      ]
+    },
+    {
+      "model": "claude-opus-5-6",
+      "text": "P3",
+      "arm": "text",
+      "usage": [
+        {
+          "input_tokens": 9515,
+          "output_tokens": 197,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.042,
+      "items": [
+        {
+          "id": 1,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "399134",
+          "answer": "399134",
+          "outcome": "right"
+        },
+        {
+          "id": 3,
+          "kind": "number",
+          "expected": "50257",
+          "answer": "50257",
+          "outcome": "right"
+        },
+        {
+          "id": 4,
+          "kind": "code",
+          "expected": "455d1449d429",
+          "answer": "455d1449d429",
+          "outcome": "right"
+        },
+        {
+          "id": 5,
+          "kind": "number",
+          "expected": "38227",
+          "answer": "38227",
+          "outcome": "right"
+        },
+        {
+          "id": 6,
+          "kind": "fact",
+          "expected": "high",
+          "answer": "high",
+          "outcome": "right"
+        },
+        {
+          "id": 7,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 8,
+          "kind": "fact",
+          "expected": "west",
+          "answer": "west",
+          "outcome": "right"
+        },
+        {
+          "id": 9,
+          "kind": "fact",
+          "expected": "queued",
+          "answer": "queued",
+          "outcome": "right"
+        },
+        {
+          "id": 10,
+          "kind": "code",
+          "expected": "209b9b1b4de2",
+          "answer": "209b9b1b4de2",
+          "outcome": "right"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "ee8288b5ba10",
+          "answer": "ee8288b5ba10",
+          "outcome": "right"
+        },
+        {
+          "id": 12,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        }
+      ]
+    },
+    {
+      "model": "claude-opus-5-6",
+      "text": "P2",
+      "arm": "small_list",
+      "usage": [
+        {
+          "input_tokens": 1268,
+          "output_tokens": 194,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.008952,
+      "items": [
+        {
+          "id": 1,
+          "kind": "number",
+          "expected": "104907",
+          "answer": "104907",
+          "outcome": "right"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "816578",
+          "answer": "816578",
+          "outcome": "right"
+        },
+        {
+          "id": 3,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 4,
+          "kind": "code",
+          "expected": "d43bd1904813",
+          "answer": "d43bd1904813",
+          "outcome": "right"
+        },
+        {
+          "id": 5,
+          "kind": "fact",
+          "expected": "low",
+          "answer": "low",
+          "outcome": "right"
+        },
+        {
+          "id": 6,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 7,
+          "kind": "fact",
+          "expected": "high",
+          "answer": "high",
+          "outcome": "right"
+        },
+        {
+          "id": 8,
+          "kind": "fact",
+          "expected": "high",
+          "answer": "high",
+          "outcome": "right"
+        },
+        {
+          "id": 9,
+          "kind": "code",
+          "expected": "a64463999f77",
+          "answer": "a64463999f77",
+          "outcome": "right"
+        },
+        {
+          "id": 10,
+          "kind": "number",
+          "expected": "49179",
+          "answer": "49179",
+          "outcome": "right"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "dd3f385d47ee",
+          "answer": "dd3f385d47ee",
+          "outcome": "right"
+        },
+        {
+          "id": 12,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        }
+      ]
+    },
+    {
+      "model": "claude-opus-5-6",
+      "text": "P2",
+      "arm": "medium",
+      "usage": [
+        {
+          "input_tokens": 1472,
+          "output_tokens": 194,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.009768,
+      "items": [
+        {
+          "id": 1,
+          "kind": "number",
+          "expected": "104907",
+          "answer": "104907",
+          "outcome": "right"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "816578",
+          "answer": "816578",
+          "outcome": "right"
+        },
+        {
+          "id": 3,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 4,
+          "kind": "code",
+          "expected": "d43bd1904813",
+          "answer": "d43bd1904813",
+          "outcome": "right"
+        },
+        {
+          "id": 5,
+          "kind": "fact",
+          "expected": "low",
+          "answer": "low",
+          "outcome": "right"
+        },
+        {
+          "id": 6,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 7,
+          "kind": "fact",
+          "expected": "high",
+          "answer": "high",
+          "outcome": "right"
+        },
+        {
+          "id": 8,
+          "kind": "fact",
+          "expected": "high",
+          "answer": "high",
+          "outcome": "right"
+        },
+        {
+          "id": 9,
+          "kind": "code",
+          "expected": "a64463999f77",
+          "answer": "a64463999f77",
+          "outcome": "right"
+        },
+        {
+          "id": 10,
+          "kind": "number",
+          "expected": "49179",
+          "answer": "49179",
+          "outcome": "right"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "dd3f385d47ee",
+          "answer": "dd3f385d47ee",
+          "outcome": "right"
+        },
+        {
+          "id": 12,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        }
+      ]
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "text": "P3",
+      "arm": "list",
+      "usage": [
+        {
+          "input_tokens": 1034,
+          "output_tokens": 221,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.0002139,
+      "items": [
+        {
+          "id": 1,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "399134",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 3,
+          "kind": "number",
+          "expected": "50257",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 4,
+          "kind": "code",
+          "expected": "455d1449d429",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 5,
+          "kind": "number",
+          "expected": "38227",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 6,
+          "kind": "fact",
+          "expected": "high",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 7,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 8,
+          "kind": "fact",
+          "expected": "west",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 9,
+          "kind": "fact",
+          "expected": "queued",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 10,
+          "kind": "code",
+          "expected": "209b9b1b4de2",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "ee8288b5ba10",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 12,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        }
+      ]
+    },
+    {
+      "model": "claude-sonnet-5-6",
+      "text": "P2",
+      "arm": "text",
+      "usage": [
+        {
+          "input_tokens": 3248,
+          "output_tokens": 284,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.009336,
+      "items": [
+        {
+          "id": 1,
+          "kind": "number",
+          "expected": "104907",
+          "answer": "104907",
+          "outcome": "right"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "816578",
+          "answer": "816578",
+          "outcome": "right"
+        },
+        {
+          "id": 3,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 4,
+          "kind": "code",
+          "expected": "d43bd1904813",
+          "answer": "d43bd1904813",
+          "outcome": "right"
+        },
+        {
+          "id": 5,
+          "kind": "fact",
+          "expected": "low",
+          "answer": "low",
+          "outcome": "right"
+        },
+        {
+          "id": 6,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 7,
+          "kind": "fact",
+          "expected": "high",
+          "answer": "high",
+          "outcome": "right"
+        },
+        {
+          "id": 8,
+          "kind": "fact",
+          "expected": "high",
+          "answer": "high",
+          "outcome": "right"
+        },
+        {
+          "id": 9,
+          "kind": "code",
+          "expected": "a64463999f77",
+          "answer": "a64463999f77",
+          "outcome": "right"
+        },
+        {
+          "id": 10,
+          "kind": "number",
+          "expected": "49179",
+          "answer": "49179",
+          "outcome": "right"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "dd3f385d47ee",
+          "answer": "dd3f385d47ee",
+          "outcome": "right"
+        },
+        {
+          "id": 12,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        }
+      ]
+    },
+    {
+      "model": "claude-opus-5-6",
+      "text": "P1",
+      "arm": "small_list",
+      "usage": [
+        {
+          "input_tokens": 876,
+          "output_tokens": 202,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.007544,
+      "items": [
+        {
+          "id": 1,
+          "kind": "fact",
+          "expected": "Harbor",
+          "answer": "Harbor",
+          "outcome": "right"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "844516",
+          "answer": "844516",
+          "outcome": "right"
+        },
+        {
+          "id": 3,
+          "kind": "number",
+          "expected": "187684",
+          "answer": "187684",
+          "outcome": "right"
+        },
+        {
+          "id": 4,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 5,
+          "kind": "fact",
+          "expected": "retired",
+          "answer": "retired",
+          "outcome": "right"
+        },
+        {
+          "id": 6,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 7,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 8,
+          "kind": "number",
+          "expected": "3358",
+          "answer": "3358",
+          "outcome": "right"
+        },
+        {
+          "id": 9,
+          "kind": "code",
+          "expected": "7ed703c25ca6",
+          "answer": "7ed703c25ca6",
+          "outcome": "right"
+        },
+        {
+          "id": 10,
+          "kind": "fact",
+          "expected": "retired",
+          "answer": "retired",
+          "outcome": "right"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "6217bfaa7515",
+          "answer": "6217bfaa7515",
+          "outcome": "right"
+        },
+        {
+          "id": 12,
+          "kind": "code",
+          "expected": "99e1417be1cf",
+          "answer": "99e1417be1cf",
+          "outcome": "right"
+        }
+      ]
+    },
+    {
+      "model": "claude-sonnet-5-6",
+      "text": "P2",
+      "arm": "medium",
+      "usage": [
+        {
+          "input_tokens": 1472,
+          "output_tokens": 426,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.007204,
+      "items": [
+        {
+          "id": 1,
+          "kind": "number",
+          "expected": "104907",
+          "answer": "104907",
+          "outcome": "right"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "816578",
+          "answer": "816578",
+          "outcome": "right"
+        },
+        {
+          "id": 3,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 4,
+          "kind": "code",
+          "expected": "d43bd1904813",
+          "answer": "d43bd1904813",
+          "outcome": "right"
+        },
+        {
+          "id": 5,
+          "kind": "fact",
+          "expected": "low",
+          "answer": "low",
+          "outcome": "right"
+        },
+        {
+          "id": 6,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 7,
+          "kind": "fact",
+          "expected": "high",
+          "answer": "high",
+          "outcome": "right"
+        },
+        {
+          "id": 8,
+          "kind": "fact",
+          "expected": "high",
+          "answer": "high",
+          "outcome": "right"
+        },
+        {
+          "id": 9,
+          "kind": "code",
+          "expected": "a64463999f77",
+          "answer": "a64463999f77",
+          "outcome": "right"
+        },
+        {
+          "id": 10,
+          "kind": "number",
+          "expected": "49179",
+          "answer": "49179",
+          "outcome": "right"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "dd3f385d47ee",
+          "answer": "dd3f385d47ee",
+          "outcome": "right"
+        },
+        {
+          "id": 12,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        }
+      ]
+    },
+    {
+      "model": "claude-sonnet-5-6",
+      "text": "P3",
+      "arm": "text",
+      "usage": [
+        {
+          "input_tokens": 9515,
+          "output_tokens": 360,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.02263,
+      "items": [
+        {
+          "id": 1,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "399134",
+          "answer": "399134",
+          "outcome": "right"
+        },
+        {
+          "id": 3,
+          "kind": "number",
+          "expected": "50257",
+          "answer": "50257",
+          "outcome": "right"
+        },
+        {
+          "id": 4,
+          "kind": "code",
+          "expected": "455d1449d429",
+          "answer": "455d1449d429",
+          "outcome": "right"
+        },
+        {
+          "id": 5,
+          "kind": "number",
+          "expected": "38227",
+          "answer": "38227",
+          "outcome": "right"
+        },
+        {
+          "id": 6,
+          "kind": "fact",
+          "expected": "high",
+          "answer": "high",
+          "outcome": "right"
+        },
+        {
+          "id": 7,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 8,
+          "kind": "fact",
+          "expected": "west",
+          "answer": "west",
+          "outcome": "right"
+        },
+        {
+          "id": 9,
+          "kind": "fact",
+          "expected": "queued",
+          "answer": "queued",
+          "outcome": "right"
+        },
+        {
+          "id": 10,
+          "kind": "code",
+          "expected": "209b9b1b4de2",
+          "answer": "209b9b1b4de2",
+          "outcome": "right"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "ee8288b5ba10",
+          "answer": "ee8288b5ba10",
+          "outcome": "right"
+        },
+        {
+          "id": 12,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        }
+      ]
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "text": "P2",
+      "arm": "text",
+      "usage": [
+        {
+          "input_tokens": 3221,
+          "output_tokens": 417,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.0005306,
+      "items": [
+        {
+          "id": 1,
+          "kind": "number",
+          "expected": "104907",
+          "answer": "104907",
+          "outcome": "right"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "816578",
+          "answer": "816578",
+          "outcome": "right"
+        },
+        {
+          "id": 3,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 4,
+          "kind": "code",
+          "expected": "d43bd1904813",
+          "answer": "d43bd1904813",
+          "outcome": "right"
+        },
+        {
+          "id": 5,
+          "kind": "fact",
+          "expected": "low",
+          "answer": "low",
+          "outcome": "right"
+        },
+        {
+          "id": 6,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 7,
+          "kind": "fact",
+          "expected": "high",
+          "answer": "high",
+          "outcome": "right"
+        },
+        {
+          "id": 8,
+          "kind": "fact",
+          "expected": "high",
+          "answer": "high",
+          "outcome": "right"
+        },
+        {
+          "id": 9,
+          "kind": "code",
+          "expected": "a64463999f77",
+          "answer": "a64463999f77",
+          "outcome": "right"
+        },
+        {
+          "id": 10,
+          "kind": "number",
+          "expected": "49179",
+          "answer": "49179",
+          "outcome": "right"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "dd3f385d47ee",
+          "answer": "dd3f385d47ee",
+          "outcome": "right"
+        },
+        {
+          "id": 12,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        }
+      ]
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "text": "P2",
+      "arm": "small",
+      "usage": [
+        {
+          "input_tokens": 1165,
+          "output_tokens": 1361,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.000797,
+      "items": [
+        {
+          "id": 1,
+          "kind": "number",
+          "expected": "104907",
+          "answer": "104907",
+          "outcome": "right"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "816578",
+          "answer": "816579",
+          "outcome": "wrong"
+        },
+        {
+          "id": 3,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 4,
+          "kind": "code",
+          "expected": "d43bd1904813",
+          "answer": "bc53960eb6f",
+          "outcome": "wrong"
+        },
+        {
+          "id": 5,
+          "kind": "fact",
+          "expected": "low",
+          "answer": "low",
+          "outcome": "right"
+        },
+        {
+          "id": 6,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 7,
+          "kind": "fact",
+          "expected": "high",
+          "answer": "high",
+          "outcome": "right"
+        },
+        {
+          "id": 8,
+          "kind": "fact",
+          "expected": "high",
+          "answer": "high",
+          "outcome": "right"
+        },
+        {
+          "id": 9,
+          "kind": "code",
+          "expected": "a64463999f77",
+          "answer": "a46w453999f77",
+          "outcome": "wrong"
+        },
+        {
+          "id": 10,
+          "kind": "number",
+          "expected": "49179",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "dd3f385d47ee",
+          "answer": null,
+          "outcome": "blank"
+        },
+        {
+          "id": 12,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        }
+      ]
+    },
+    {
+      "model": "claude-sonnet-5-6",
+      "text": "P2",
+      "arm": "medium_list",
+      "usage": [
+        {
+          "input_tokens": 1548,
+          "output_tokens": 374,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.006836,
+      "items": [
+        {
+          "id": 1,
+          "kind": "number",
+          "expected": "104907",
+          "answer": "104907",
+          "outcome": "right"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "816578",
+          "answer": "816578",
+          "outcome": "right"
+        },
+        {
+          "id": 3,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 4,
+          "kind": "code",
+          "expected": "d43bd1904813",
+          "answer": "d43bd1904813",
+          "outcome": "right"
+        },
+        {
+          "id": 5,
+          "kind": "fact",
+          "expected": "low",
+          "answer": "low",
+          "outcome": "right"
+        },
+        {
+          "id": 6,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 7,
+          "kind": "fact",
+          "expected": "high",
+          "answer": "high",
+          "outcome": "right"
+        },
+        {
+          "id": 8,
+          "kind": "fact",
+          "expected": "high",
+          "answer": "high",
+          "outcome": "right"
+        },
+        {
+          "id": 9,
+          "kind": "code",
+          "expected": "a64463999f77",
+          "answer": "a64463999f77",
+          "outcome": "right"
+        },
+        {
+          "id": 10,
+          "kind": "number",
+          "expected": "49179",
+          "answer": "49179",
+          "outcome": "right"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "dd3f385d47ee",
+          "answer": "dd3f385d47ee",
+          "outcome": "right"
+        },
+        {
+          "id": 12,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        }
+      ]
+    },
+    {
+      "model": "claude-sonnet-5-6",
+      "text": "P2",
+      "arm": "small_list",
+      "usage": [
+        {
+          "input_tokens": 1268,
+          "output_tokens": 437,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "retries": [],
+      "usd": 0.006906,
+      "items": [
+        {
+          "id": 1,
+          "kind": "number",
+          "expected": "104907",
+          "answer": "104907",
+          "outcome": "right"
+        },
+        {
+          "id": 2,
+          "kind": "number",
+          "expected": "816578",
+          "answer": "816578",
+          "outcome": "right"
+        },
+        {
+          "id": 3,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 4,
+          "kind": "code",
+          "expected": "d43bd1904813",
+          "answer": "d43bd1904813",
+          "outcome": "right"
+        },
+        {
+          "id": 5,
+          "kind": "fact",
+          "expected": "low",
+          "answer": "low",
+          "outcome": "right"
+        },
+        {
+          "id": 6,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        },
+        {
+          "id": 7,
+          "kind": "fact",
+          "expected": "high",
+          "answer": "high",
+          "outcome": "right"
+        },
+        {
+          "id": 8,
+          "kind": "fact",
+          "expected": "high",
+          "answer": "high",
+          "outcome": "right"
+        },
+        {
+          "id": 9,
+          "kind": "code",
+          "expected": "a64463999f77",
+          "answer": "a64463999f77",
+          "outcome": "right"
+        },
+        {
+          "id": 10,
+          "kind": "number",
+          "expected": "49179",
+          "answer": "49179",
+          "outcome": "right"
+        },
+        {
+          "id": 11,
+          "kind": "code",
+          "expected": "dd3f385d47ee",
+          "answer": "dd3f385d47ee",
+          "outcome": "right"
+        },
+        {
+          "id": 12,
+          "kind": "never",
+          "expected": null,
+          "answer": null,
+          "outcome": "ok"
+        }
+      ]
+    }
+  ]
+}
