@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Read the tasks at https://qdev-chris.github.io/laconic/review.html first. This issue is public.
+        Read the tasks at https://qdev-chris.github.io/laconic-prompt-study/review.html first. This issue is public.
   - type: input
     id: set
     attributes:

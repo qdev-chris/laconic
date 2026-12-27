@@ -12,9 +12,9 @@ const path = require('path');
 const { review } = require('./site-review.js');
 
 const ROOT = path.join(__dirname, '..');
-const REPO = 'https://github.com/qdev-chris/laconic';
+const REPO = 'https://github.com/qdev-chris/laconic-prompt-study';
 const BLOB = `${REPO}/blob/main`;
-const SITE = 'https://qdev-chris.github.io/laconic/';
+const SITE = 'https://qdev-chris.github.io/laconic-prompt-study/';
 const E1 = 'evals/results/2026-12-21-135636Z-e1-claude-opus-5-5+claude-sonnet-5-5+claude-haiku-5-5.json';
 
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');

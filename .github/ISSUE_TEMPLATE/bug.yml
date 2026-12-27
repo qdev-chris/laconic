@@ -12,7 +12,7 @@ body:
         - tools/count.js (token counter)
         - tools/sums.js (checksums)
         - tools/eval-e1.js (E1 harness)
-        - tools/cli.js (npx github:qdev-chris/laconic)
+        - tools/cli.js (npx github:qdev-chris/laconic-prompt-study)
         - Other
     validations:
       required: true
@@ -51,4 +51,4 @@ body:
     id: version
     attributes:
       label: Laconic version or commit
-      description: The output of `npx github:qdev-chris/laconic version`, or `git rev-parse HEAD` in a clone.
+      description: The output of `npx github:qdev-chris/laconic-prompt-study version`, or `git rev-parse HEAD` in a clone.

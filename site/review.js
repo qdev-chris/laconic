@@ -1,7 +1,7 @@
 'use strict';
 // Keeps a reviewer's answers in this browser and turns them into text for the GitHub form.
 {
-const FORM = 'https://github.com/qdev-chris/laconic/issues/new?template=task-review.yml';
+const FORM = 'https://github.com/qdev-chris/laconic-prompt-study/issues/new?template=task-review.yml';
 const KEY = 'laconic-review';
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* storage is off, so answers last until the page closes */ }

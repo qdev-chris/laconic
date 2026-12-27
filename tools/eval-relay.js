@@ -431,7 +431,7 @@ const describe = (s) => `${s.relays} relays, ${s.claims} claims, ${s.limit ? `at
 function renderTune({ meta, analysis }) {
   const L = [`# Relay experiment, tuning run of ${meta.date}`, ''];
   L.push(`${meta.runBy}. Models: ${meta.models.join(', ')}. Practice reports: ${meta.reportCount}. Runs per report: ${meta.runs}. Seed: ${meta.seed}. Spent: $${meta.spent.toFixed(2)} of a $${meta.maxUsd.toFixed(2)} cap.`, '');
-  L.push('**This run chooses how hard the test is. It has no Laconic in it, and it is not evidence.** The rule is in section 5 of [evals/relay/PLAN.md](https://github.com/qdev-chris/laconic/blob/main/evals/relay/PLAN.md).', '');
+  L.push('**This run chooses how hard the test is. It has no Laconic in it, and it is not evidence.** The rule is in section 5 of [evals/relay/PLAN.md](https://github.com/qdev-chris/laconic-prompt-study/blob/main/evals/relay/PLAN.md).', '');
   if (meta.partialReason) L.push(`**This result is partial.** ${meta.partialReason}`, '');
   for (const s of meta.settings) {
     L.push(`## ${s.name}`, '', `${describe(s)}.`, '', '| Model | Format | Tag kept | Verified kept | Assumed kept | Unknown kept | Claim lost | Guess or gap turned into fact | Messages cut off | Tokens in last message | Failed chains | Usable |', '| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |');
@@ -450,7 +450,7 @@ function renderHedges({ meta, analysis }) {
   const L = [`# Relay experiment, hedges against tags, ${meta.date}`, ''];
   const runs = meta.models.map((m) => `${m} (${meta.runs[m]} per report)`).join(', ');
   L.push(`${meta.runBy}. Models and runs: ${runs}. Practice reports: ${meta.reportCount}. Seed: ${meta.seed}. Spent: $${meta.spent.toFixed(2)} of a $${meta.maxUsd.toFixed(2)} cap.`, '');
-  L.push('This run asks whether tags hold up better than plain hedges. It has no Laconic in it, and it uses practice reports that no person has read. How it is read is in section 5 of [evals/relay/PLAN.md](https://github.com/qdev-chris/laconic/blob/main/evals/relay/PLAN.md).', '');
+  L.push('This run asks whether tags hold up better than plain hedges. It has no Laconic in it, and it uses practice reports that no person has read. How it is read is in section 5 of [evals/relay/PLAN.md](https://github.com/qdev-chris/laconic-prompt-study/blob/main/evals/relay/PLAN.md).', '');
   if (meta.partialReason) L.push(`**This result is partial.** ${meta.partialReason}`, '');
   for (const [m, s] of meta.models.flatMap((x) => meta.settings.map((y) => [x, y]))) {
     const a = analysis[cellName(m, s)];
@@ -469,7 +469,7 @@ function renderHedges({ meta, analysis }) {
 function renderReport({ meta, analysis }) {
   const L = [`# Relay experiment, ${meta.stage} run of ${meta.date}`, ''];
   L.push(`${meta.runBy}. Models: ${meta.models.join(', ')}. Reports: ${meta.reportCount}. Runs per report: ${meta.runs}. Seed: ${meta.seed}. Spent: $${meta.spent.toFixed(2)} of a $${meta.maxUsd.toFixed(2)} cap.`, '');
-  L.push('The plan is [evals/relay/PLAN.md](https://github.com/qdev-chris/laconic/blob/main/evals/relay/PLAN.md).', '');
+  L.push('The plan is [evals/relay/PLAN.md](https://github.com/qdev-chris/laconic-prompt-study/blob/main/evals/relay/PLAN.md).', '');
   if (meta.stage === 'smoke') L.push('**This is a check that the calls work, on practice reports. It is not evidence, and no verdict is given.**', '');
   if (meta.partialReason) L.push(`**This result is partial, so no verdict is given.** ${meta.partialReason}`, '');
   const verdicts = meta.stage === 'full' && !meta.partialReason;

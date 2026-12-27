@@ -105,7 +105,7 @@ test('programName: shows the installed command, or the script path under node', 
   assert.equal(programName(''), 'node tools/cli.js');
 });
 
-// What `npx github:qdev-chris/laconic` and `npm install laconic-spec` rely on.
+// What `npx github:qdev-chris/laconic-prompt-study` and `npm install laconic-spec` rely on.
 const requires = (file) => [...fs.readFileSync(path.join(__dirname, file), 'utf8').matchAll(/require\('([^']+)'\)/g)].map((m) => m[1]);
 const packageOf = (id) => (id.startsWith('@') ? id.split('/').slice(0, 2).join('/') : id.split('/')[0]);
 const builtin = (id) => id.startsWith('node:') || builtinModules.includes(id);

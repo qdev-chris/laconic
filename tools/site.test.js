@@ -73,8 +73,8 @@ test('the task list holds every task of GOOD_FIRST_ISSUES.md', () => {
   assert.equal(new Set(issues).size, issues.length);
   for (const n of issues) {
     assert.match(n, /^\d+$/);
-    assert.ok(md.includes(`[#${n}](https://github.com/qdev-chris/laconic/issues/${n})`));
-    assert.ok(html['contribute.html'].includes(`href="https://github.com/qdev-chris/laconic/issues/${n}"`));
+    assert.ok(md.includes(`[#${n}](https://github.com/qdev-chris/laconic-prompt-study/issues/${n})`));
+    assert.ok(html['contribute.html'].includes(`href="https://github.com/qdev-chris/laconic-prompt-study/issues/${n}"`));
   }
 });
 

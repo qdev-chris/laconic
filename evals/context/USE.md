@@ -7,7 +7,7 @@ The evidence behind this is 1 run of a reading test, on 36 made-up texts and 12 
 ## Quick start
 
 ```sh
-git clone https://github.com/qdev-chris/laconic
+git clone https://github.com/qdev-chris/laconic-prompt-study
 cd laconic
 node tools/pack.js evals/context/PLAN.md --model claude-opus-5-6 --out /tmp/packed
 ```

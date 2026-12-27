@@ -228,7 +228,7 @@ const pts = (x) => `${x >= 0 ? '+' : ''}${(100 * x).toFixed(1)}`;
 function render({ meta, analysis, instruction }) {
   const L = [`# Laconic against brief English, ${meta.date}`, ''];
   L.push(`${meta.runBy}. Models: ${meta.models.join(', ')}. Judge: ${JUDGE}. Texts: ${meta.texts}. ${WRITES} rewrites per text, all judged. Spent: $${meta.spent.toFixed(2)} of a $${meta.maxUsd.toFixed(2)} cap.`, '');
-  L.push('The rule is in section 4 of [evals/brief/PLAN.md](https://github.com/qdev-chris/laconic/blob/main/evals/brief/PLAN.md). It was written before the run.', '');
+  L.push('The rule is in section 4 of [evals/brief/PLAN.md](https://github.com/qdev-chris/laconic-prompt-study/blob/main/evals/brief/PLAN.md). It was written before the run.', '');
   if (meta.partialReason) L.push(`**This result is partial, so it gives no verdict.** ${meta.partialReason}`, '');
   if (!analysis) return `${L.join('\n')}\n`;
   if (analysis.verdict) L.push(`**Verdict: ${analysis.verdict}.** ${MEANING[analysis.verdict]}`, '');

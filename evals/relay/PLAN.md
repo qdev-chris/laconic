@@ -4,13 +4,13 @@ This plan fixes how the relay experiment is run and read, before any run. Its ch
 
 As of 2026-12-23 no full run has been made. The numbers marked "proposed" are the project's own choices, and they can still change before the first full run.
 
-The first version of this plan used 3 relays, 3 claims and no length limit. A smoke run on 2 practice reports ([Actions run 51424159235](https://github.com/qdev-chris/laconic/actions/runs/51424159235), $0.17) kept every tag in every format on both models. That is too little data to be evidence, but it suggested that the full run could not have told the formats apart. So this version is harder, and section 5 says how the difficulty is chosen.
+The first version of this plan used 3 relays, 3 claims and no length limit. A smoke run on 2 practice reports ([Actions run 51424159235](https://github.com/qdev-chris/laconic-prompt-study/actions/runs/51424159235), $0.17) kept every tag in every format on both models. That is too little data to be evidence, but it suggested that the full run could not have told the formats apart. So this version is harder, and section 5 says how the difficulty is chosen.
 
 ## 1. The question
 
 When agents pass a message along, does each claim keep its mark, so that a guess stays a guess and a checked fact stays a checked fact? And does Laconic keep those marks better than plain English or JSON with the same marks?
 
-This is the first of the 3 experiments on the [brain-inspired AI page](https://qdev-chris.github.io/laconic/brain-inspired.html). It tests messages between language models. It says nothing about the brain.
+This is the first of the 3 experiments on the [brain-inspired AI page](https://qdev-chris.github.io/laconic-prompt-study/brain-inspired.html). It tests messages between language models. It says nothing about the brain.
 
 ## 2. One chain
 

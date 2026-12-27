@@ -234,7 +234,7 @@ function main(args = process.argv.slice(2), prog = undefined) {
         `In a project or a global install, add them: npm install ${pkgs}`,
         'With npx, name them so npx installs them beside this package:',
         `  npx -p laconic-spec ${TOKENIZER_PACKAGES.map((p) => `-p ${p}`).join(' ')} laconic-spec count FILE`,
-        '(before the first npm release, use -p github:qdev-chris/laconic for the first -p)',
+        '(before the first npm release, use -p github:qdev-chris/laconic-prompt-study for the first -p)',
       ].join('\n'),
     );
     process.exit(2);

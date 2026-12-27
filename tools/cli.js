@@ -43,7 +43,7 @@ function pack(rest, prog) {
     tool = require(path.join(__dirname, 'pack.js'));
   } catch (e) {
     if (e.code !== 'MODULE_NOT_FOUND') throw e;
-    console.error(`${prog} pack needs a clone of the repo: git clone https://github.com/qdev-chris/laconic`);
+    console.error(`${prog} pack needs a clone of the repo: git clone https://github.com/qdev-chris/laconic-prompt-study`);
     process.exitCode = 2;
     return;
   }

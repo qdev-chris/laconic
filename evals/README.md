@@ -112,7 +112,7 @@ node tools/eval-e1.js --models claude-sonnet-5-5,bedrock:<model-id> \
 **On GitHub.** The workflow trades a GitHub OIDC token for short-term AWS credentials. The owner of the repository sets this up once:
 
 1. In IAM, add an OpenID Connect identity provider with the URL `https://token.actions.githubusercontent.com` and the audience `sts.amazonaws.com`, if the account has none.
-2. Create an IAM role whose trust policy lets only workflows of `qdev-chris/laconic` assume it:
+2. Create an IAM role whose trust policy lets only workflows of `qdev-chris/laconic-prompt-study` assume it:
 
    ```json
    {
@@ -129,7 +129,7 @@ node tools/eval-e1.js --models claude-sonnet-5-5,bedrock:<model-id> \
              "token.actions.githubusercontent.com:aud": "sts.amazonaws.com"
            },
            "StringLike": {
-             "token.actions.githubusercontent.com:sub": "repo:qdev-chris/laconic:*"
+             "token.actions.githubusercontent.com:sub": "repo:qdev-chris/laconic-prompt-study:*"
            }
          }
        }
@@ -137,7 +137,7 @@ node tools/eval-e1.js --models claude-sonnet-5-5,bedrock:<model-id> \
    }
    ```
 
-   To allow runs from `main` only, use `StringEquals` with `repo:qdev-chris/laconic:ref:refs/heads/main`.
+   To allow runs from `main` only, use `StringEquals` with `repo:qdev-chris/laconic-prompt-study:ref:refs/heads/main`.
 3. Give the role permission to call the model, and nothing else:
 
    ```json
@@ -283,7 +283,7 @@ For each model, the E2 verdict (PASS, FAIL or INCONCLUSIVE) from the paired t-in
 
 ### Reviewing the task set
 
-A person reviews every task and its checks before any paired run (owner decision 4 in [e2/PLAN.md](e2/PLAN.md)). The procedure is in [e2/author-prompt.md](e2/author-prompt.md). The [review page](https://qdev-chris.github.io/laconic/review.html) shows every task with only the English text, and a reviewer can send answers through the "Task review" issue form without Git or npm. The page shows the tool results of the 2 example runs and not the stubs, so a maintainer reads the stubs and then makes the edits below. For each task:
+A person reviews every task and its checks before any paired run (owner decision 4 in [e2/PLAN.md](e2/PLAN.md)). The procedure is in [e2/author-prompt.md](e2/author-prompt.md). The [review page](https://qdev-chris.github.io/laconic-prompt-study/review.html) shows every task with only the English text, and a reviewer can send answers through the "Task review" issue form without Git or npm. The page shows the tool results of the 2 example runs and not the stubs, so a maintainer reads the stubs and then makes the edits below. For each task:
 
 1. Read the English text of its fixture in `fixtures/pairs.json` and the atoms the task names in `fixtures/atoms.json`. Do not read the Laconic text while you review.
 2. Read the scenario, the stubs and the checks. Confirm that the expected behaviour follows from the English text alone, and that the checks grade that behaviour and nothing more.

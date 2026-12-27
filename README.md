@@ -1,6 +1,6 @@
 # Laconic: a token-efficient prompt compression style for LLM prompts and AI agent messages
 
-[![ci](https://github.com/qdev-chris/laconic/actions/workflows/ci.yml/badge.svg)](https://github.com/qdev-chris/laconic/actions/workflows/ci.yml)
+[![ci](https://github.com/qdev-chris/laconic-prompt-study/actions/workflows/ci.yml/badge.svg)](https://github.com/qdev-chris/laconic-prompt-study/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 Laconic is English with the glue words removed, written for AI agents to read. It is a rule-based prompt compression style, applied by the writer with no compression model, for LLM system prompts, tool descriptions, and agent-to-agent messages in multi-agent systems. On this repo's 10 test pairs it cuts about 32% of the tokens on 2 OpenAI tokenizers and about 27% on Claude Haiku 5.5 and Sonnet 5.5. The rules require every fact, number, condition, and reason to survive. Tests of that on these pairs were judged by a model and are provisional, and a few small losses in the pairs are known.
@@ -11,7 +11,7 @@ This repo holds the specification, a writer card to paste into system prompts, a
 >
 > The token savings are measured against the original English. Whether agents perform as well on Laconic has not been tested. Only test E1 of the [evaluation](evals/README.md) can be run in full from this repo today, so test a Laconic prompt on your own tasks before you put it in production.
 
-**What you can still use:** the spec, the linter (also [in the browser](https://qdev-chris.github.io/laconic/)), the test data and [`tools/pack.js`](evals/context/USE.md), which turns a long document into images for Claude. The license is Apache-2.0, so you can take any of it further. Nobody is assigned to review new issues or pull requests.
+**What you can still use:** the spec, the linter (also [in the browser](https://qdev-chris.github.io/laconic-prompt-study/)), the test data and [`tools/pack.js`](evals/context/USE.md), which turns a long document into images for Claude. The license is Apache-2.0, so you can take any of it further. Nobody is assigned to review new issues or pull requests.
 
 ## Before and after: a system prompt and an agent message
 
@@ -66,18 +66,18 @@ Both versions use only ordinary English words, normal punctuation, numerals, and
 Lint a text or count its tokens without cloning the repo. These commands fetch the tools from GitHub and need Node.js 22 or later:
 
 ```sh
-npx github:qdev-chris/laconic lint prompt.txt
+npx github:qdev-chris/laconic-prompt-study lint prompt.txt
 ```
 
 `lint` checks the rules a script can test, and `count` prints the token count on 3 tokenizers, none of them a current Claude tokenizer. `lint` installs no other package. `count` needs 2 tokenizer packages (about 57 MB), so name them in the `npx` command:
 
 ```sh
-npx -p github:qdev-chris/laconic -p gpt-tokenizer@4.1.2 -p @anthropic-ai/tokenizer@0.0.4 laconic-spec count prompt.txt
+npx -p github:qdev-chris/laconic-prompt-study -p gpt-tokenizer@4.1.2 -p @anthropic-ai/tokenizer@0.0.4 laconic-spec count prompt.txt
 ```
 
 After the first npm release, `npx laconic-spec lint prompt.txt` will work, and `count` will take `-p laconic-spec` in place of the GitHub path. The package has not been published yet.
 
-To help build Laconic, read [CONTRIBUTING.md](CONTRIBUTING.md), pick a task from [GOOD_FIRST_ISSUES.md](GOOD_FIRST_ISSUES.md), or open an issue with one of the [issue forms](https://github.com/qdev-chris/laconic/issues/new/choose).
+To help build Laconic, read [CONTRIBUTING.md](CONTRIBUTING.md), pick a task from [GOOD_FIRST_ISSUES.md](GOOD_FIRST_ISSUES.md), or open an issue with one of the [issue forms](https://github.com/qdev-chris/laconic-prompt-study/issues/new/choose).
 
 ## Measured token savings
 
@@ -156,8 +156,8 @@ Write to humans in full English.
 Requires Node.js 22 or later. The fixture checks and the E1 harness run from a clone of the repo:
 
 ```
-git clone https://github.com/qdev-chris/laconic.git
-cd laconic
+git clone https://github.com/qdev-chris/laconic-prompt-study.git
+cd laconic-prompt-study
 npm ci
 npm run verify              # checksums, tool tests, token recount, fixture lint
 node tools/count.js         # per-pair token table, with subtotals by kind
@@ -355,7 +355,7 @@ No. Human-facing text, code, tool-call arguments, and quoted material are out of
 
 ### Is there an npm package?
 
-Not yet. `npx github:qdev-chris/laconic lint <file>` runs the linter from GitHub now. `count` also needs 2 tokenizer packages named in the command (see [Try it](#try-it)). The npm package `laconic-spec` is planned and has not been published. The fixture checks and the E1 harness run from a clone of this repo.
+Not yet. `npx github:qdev-chris/laconic-prompt-study lint <file>` runs the linter from GitHub now. `count` also needs 2 tokenizer packages named in the command (see [Try it](#try-it)). The npm package `laconic-spec` is planned and has not been published. The fixture checks and the E1 harness run from a clone of this repo.
 
 ## Limitations
 
@@ -398,7 +398,7 @@ Not yet. `npx github:qdev-chris/laconic lint <file>` runs the linter from GitHub
 | `tools/pack.js`, [`evals/context/USE.md`](evals/context/USE.md) | Draws a document as dense image pages with a list of its exact strings, ready to send to Claude, or gives back the text when images would not save enough. It calls no model. Its defaults rest on 1 run on 36 made-up texts and 12 real files of this repo. Opus 5.6 read 287 of 288 codes and numbers at small print with the list, Sonnet 5.6 read 288 of 288 at medium print, and Haiku 5.5 is refused |
 | `tools/eval-relay.js`, `tools/relay/` | Runs the relay experiment, which has had practice runs only |
 | `evals/relay/` | Plan, source reports, and size simulation of the relay experiment |
-| `site/`, `tools/site.js`, `tools/site-review.js` | The [project site](https://qdev-chris.github.io/laconic/) and its build script |
+| `site/`, `tools/site.js`, `tools/site-review.js` | The [project site](https://qdev-chris.github.io/laconic-prompt-study/) and its build script |
 | `.github/workflows/` | CI, the site deployment, and the workflows that run E1, E2 with E3, the relay experiment and the 2 stages of the context test |
 | `CHANGELOG.md` | Changes by version |
 | `CONTRIBUTING.md` | How to propose a rule or fixture change |
@@ -413,7 +413,7 @@ Not yet. `npx github:qdev-chris/laconic lint <file>` runs the linter from GitHub
 A rule change ships with a fixture that shows it, updated token counts, and an evaluation result where it could affect what agents understand. Fixtures from real agent traffic, with private data removed, are the most useful contribution. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 - [GOOD_FIRST_ISSUES.md](GOOD_FIRST_ISSUES.md) lists starter tasks, each with the files to touch and how to test it.
-- The [issue forms](https://github.com/qdev-chris/laconic/issues/new/choose) cover rule proposals, fixtures from real traffic, evaluation results, and bugs.
+- The [issue forms](https://github.com/qdev-chris/laconic-prompt-study/issues/new/choose) cover rule proposals, fixtures from real traffic, evaluation results, and bugs.
 - Everyone who takes part follows the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## Name

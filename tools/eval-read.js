@@ -544,7 +544,7 @@ function render({ meta, analysis }) {
   const made = meta.texts - (meta.real || 0);
   const texts = meta.real ? `${made} made-up texts with 15 questions each and ${meta.real} real files with 12 each` : `${meta.texts} made-up texts, 12 questions each`;
   L.push(`${meta.runBy}. ${texts}, effort ${EFFORT}. Spent: $${meta.spent.toFixed(2)} of a $${meta.maxUsd.toFixed(2)} cap.`, '');
-  L.push('The rule is in section 4 of [evals/context/PLAN.md](https://github.com/qdev-chris/laconic/blob/main/evals/context/PLAN.md).', '');
+  L.push('The rule is in section 4 of [evals/context/PLAN.md](https://github.com/qdev-chris/laconic-prompt-study/blob/main/evals/context/PLAN.md).', '');
   if (meta.reanalyzedFrom) L.push(`This report was rebuilt from the stored answers in \`${meta.reanalyzedFrom}\`. No model was called for it.`, '');
   if (meta.partialReason) L.push(`**This result is partial, so it gives no verdict.** ${meta.partialReason}`, '');
   else if (meta.stage === 'smoke') L.push('This is a trial on practice texts. It checks the harness and measures cost, and it gives no verdict.', '');

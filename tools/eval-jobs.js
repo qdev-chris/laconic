@@ -978,7 +978,7 @@ function render({ meta, gate, notes, cells, analysis }) {
   const { models } = meta;
   const L = [`# Long jobs from a short record, ${meta.stage} stage, ${meta.date}`, ''];
   L.push(`${meta.runBy}. ${meta.jobs} made-up jobs with ${meta.questions} questions each, ${ARMS.length} arms, effort ${meta.effort}, ${meta.models.join(' and ')}. Spent: ${usd(meta.spent)} of the ${usd(meta.maxUsd)} cap, in ${num(meta.minutes)} minutes.${meta.lost ? ` ${usd(meta.lost)} of it is for calls that broke off. They are charged at the most they could cost.` : ''}`, '');
-  L.push('The rule is in section 5 of [evals/context/PLAN.md](https://github.com/qdev-chris/laconic/blob/main/evals/context/PLAN.md).', '');
+  L.push('The rule is in section 5 of [evals/context/PLAN.md](https://github.com/qdev-chris/laconic-prompt-study/blob/main/evals/context/PLAN.md).', '');
   const absent = MODELS.filter((m) => !models.includes(m));
   if (absent.length) L.push(`**Only ${models.join(' and ')} ran.** The run was started with \`--model\`, so this result says nothing about ${absent.join(' and ')}.`, '');
   if (meta.reanalyzedFrom) L.push(`This report was rebuilt from the stored answers in \`${meta.reanalyzedFrom}\`. No model was called for it.`, '');
