@@ -4,7 +4,7 @@ const $ = (id) => document.getElementById(id);
 const DATA = window.LACONIC_PAIRS;
 const lint = window.laconicLint;
 const en = $('en'), la = $('la');
-const FORM = 'https://github.com/qdev-chris/laconic/issues/new?template=fixture.yml';
+const FORM = 'https://github.com/qdev-chris/laconic-prompt-study/issues/new?template=fixture.yml';
 let encode = null;
 // Special tokens such as <|endoftext|> count as plain text. Without this option encode throws on them.
 const count = (s) => encode(s, { disallowedSpecial: new Set() }).length;

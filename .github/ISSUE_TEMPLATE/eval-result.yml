@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        [evals/README.md](https://github.com/qdev-chris/laconic/blob/main/evals/README.md) has the protocol and the steps for E1. A result is provisional until a person has done the human check. To add the result files to the repo, open a pull request as well.
+        [evals/README.md](https://github.com/qdev-chris/laconic-prompt-study/blob/main/evals/README.md) has the protocol and the steps for E1. A result is provisional until a person has done the human check. To add the result files to the repo, open a pull request as well.
   - type: dropdown
     id: evaluation
     attributes:

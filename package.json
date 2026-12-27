@@ -5,11 +5,11 @@
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/qdev-chris/laconic.git"
+    "url": "git+https://github.com/qdev-chris/laconic-prompt-study.git"
   },
-  "homepage": "https://github.com/qdev-chris/laconic#readme",
+  "homepage": "https://github.com/qdev-chris/laconic-prompt-study#readme",
   "bugs": {
-    "url": "https://github.com/qdev-chris/laconic/issues"
+    "url": "https://github.com/qdev-chris/laconic-prompt-study/issues"
   },
   "keywords": [
     "agent-communication",

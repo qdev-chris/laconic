@@ -12,7 +12,7 @@
 
 ## Checklist
 
-See [CONTRIBUTING.md](https://github.com/qdev-chris/laconic/blob/main/CONTRIBUTING.md).
+See [CONTRIBUTING.md](https://github.com/qdev-chris/laconic-prompt-study/blob/main/CONTRIBUTING.md).
 
 - [ ] `npm run verify` passes.
 - [ ] If a fixture changed: I ran `npm run counts:write` and `npm run sums:write`.

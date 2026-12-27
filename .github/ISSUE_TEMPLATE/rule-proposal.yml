@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         Laconic changes by evidence. A proposal that cuts tokens without showing that it keeps content will not merge.
-        Open this issue first. The pull request that follows needs the 6 items in [CONTRIBUTING.md](https://github.com/qdev-chris/laconic/blob/main/CONTRIBUTING.md#proposing-a-rule-change), and this form asks for each of them.
+        Open this issue first. The pull request that follows needs the 6 items in [CONTRIBUTING.md](https://github.com/qdev-chris/laconic-prompt-study/blob/main/CONTRIBUTING.md#proposing-a-rule-change), and this form asks for each of them.
   - type: input
     id: rule-id
     attributes:

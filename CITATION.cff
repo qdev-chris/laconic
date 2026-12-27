@@ -8,7 +8,7 @@ authors:
   - name: "Q Dev, Inc."
 version: 0.1.0
 license: Apache-2.0
-repository-code: "https://github.com/qdev-chris/laconic"
+repository-code: "https://github.com/qdev-chris/laconic-prompt-study"
 abstract: >-
   Laconic is a rule-based prompt compression style for AI agents: English with the
   glue words removed, for system prompts, tool descriptions, and agent-to-agent

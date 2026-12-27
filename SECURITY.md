@@ -8,7 +8,7 @@ Include:
 
 - what the problem is and which file or workflow it is in;
 - the steps or input that show it;
-- the commit you tested (`git rev-parse HEAD`, or the output of `npx github:qdev-chris/laconic version`);
+- the commit you tested (`git rev-parse HEAD`, or the output of `npx github:qdev-chris/laconic-prompt-study version`);
 - what an attacker could do with it, as far as you know.
 
 We will reply by email, agree on a fix and a disclosure date with you, and credit you in `CHANGELOG.md` unless you ask us not to.

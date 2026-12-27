@@ -70,7 +70,7 @@ function review(set, pairs, atoms, profiles) {
 <h3>The English text</h3><p>${WHERE[mine[0].slot]}</p><pre>${esc(pair.english)}</pre>
 <details><summary>The agent’s other instructions and tools</summary><pre>${esc(profile.system)}</pre><ul>${(profile.tools || []).map((x) => `<li><code>${esc(x.name)}</code> ${esc(x.description || '')}</li>`).join('')}</ul></details>
 ${mine.map((t) => task(t, atoms[id])).join('\n')}
-<div class="send"><p role="status"></p><div class="acts"><button class="btn a" type="button" data-copy>Copy my answers</button><a class="btn b" href="https://github.com/qdev-chris/laconic/issues/new?template=task-review.yml">Open the GitHub form</a></div></div></details>`
+<div class="send"><p role="status"></p><div class="acts"><button class="btn a" type="button" data-copy>Copy my answers</button><a class="btn b" href="https://github.com/qdev-chris/laconic-prompt-study/issues/new?template=task-review.yml">Open the GitHub form</a></div></div></details>`
       // The harness puts a fixture's text at these marks.
       .replace(/\{\{(\w+)\}\}/g, (_, mark) => (mark === id || mark === 'MSG' ? '[the English text above]' : `[the English text of set ${mark}]`));
   }).join('\n');
