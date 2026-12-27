@@ -6,16 +6,26 @@
 <div class="in">
 <div><h1>English for AI agents, with the glue words removed</h1>
 <p>Laconic is an open spec for prompts and agent messages. Its rules drop articles, greetings and filler, and require every fact, number, condition and reason to stay. What is left is still plain English.</p>
-<div class="acts"><a class="btn a" href="#try">Try it on your text</a><a class="btn b" href="contribute.html">Help test it</a></div></div>
+<div class="acts"><a class="btn a" href="#try">Try it on your text</a><a class="btn b" href="#ended">Why we stopped</a></div></div>
 <div class="msg">
 <div class="en"><h2><span>A status update in English</span><b>{{M3.en}} tokens</b></h2>
 <del>Just a quick update on where things stand. I have completed</del> <strong>3 of</strong> <del>the</del> <strong>5 steps</strong>. <del>The</del> <strong>data</strong> <del>has been</del> <strong>downloaded</strong> <del>and</del> <strong>cleaned</strong>, <del>and the</del> <strong>first model</strong> <del>has been</del> <strong>trained</strong>. <strong>I</strong> <del>am currently</del> <strong>running</strong> <del>the</del> <strong>evaluation</strong>, <del>which I expect will take</del> <strong>about 20</strong> <del>more</del> <strong>minutes</strong>. <del>The</del> <strong>final step, writing</strong> <del>the</del> <strong>report</strong>, <del>has</del> <strong>not</strong> <del>been</del> <strong>started</strong> <del>yet</del>. <del>There are</del> <strong>no blockers</strong> <del>at the moment</del>.</div>
 <div class="la"><h2><span>The same update in Laconic</span><b>{{M3.la}} tokens</b></h2><pre>{{M3.text}}</pre></div>
 </div></div></header>
 
+<section class="band panel" id="ended"><div class="in">
+<h2>What we found, and why we stopped</h2>
+<ul class="state">
+<li><b>Asking for brevity did about as well</b><span>Measured</span><div>On our examples, asking a model for brief English saved 19.7% of the tokens. Laconic that the models wrote themselves saved 16.9%, and the hand-made Laconic 26.5%. A plain request needs no spec, so we see no strong reason to adopt this one. <a href="{{blob}}/evals/README.md#laconic-against-brief-english">Read the comparison</a></div></li>
+<li><b>Small images of text did better</b><span>Measured</span><div>Claude Opus 5.6 and Sonnet 5.6 each read 287 of 288 codes and numbers from small images of text with a list of the exact values, in 75% to 78% fewer input tokens. The gain is mostly room in the context window, because reading cached text again on those models already costs 5% of the normal input price. <a href="{{blob}}/evals/results/2026-12-26-125136Z-read-full.md">Read the report</a></div></li>
+<li><b>Can an agent finish a long job this way?</b><span class="no">Never run</span><div>The test is built. We stopped before paying for it, because Claude already has a built-in way to shorten a long conversation and nobody had asked for another.</div></li>
+</ul>
+<p>The spec, the linter, the test data and the <a href="{{blob}}/evals/context/USE.md">tool that turns long documents into images</a> stay free to use under the Apache-2.0 license. Nobody is assigned to review new issues or pull requests.</p>
+</div></section>
+
 <section class="band" id="evidence"><div class="in">
 <h2>What has been tested, and what has not</h2>
-<p>Laconic is a draft. The token savings are measured. Whether agents work as well on it is still an open question, and answering it is the main job right now.</p>
+<p>Laconic is a draft. The token savings are measured. Whether agents work as well on it is still an open question. We ended the work before testing it.</p>
 <ul class="state">
 <li><b>Does it save tokens?</b><span>Measured</span><div>{{o200k}}% fewer on OpenAI's o200k_base and {{claude}}% fewer on Claude Haiku 5.5 and Sonnet 5.5, across 10 pairs. The spec's author wrote the pairs, so your text may save less.</div></li>
 <li><b>Does the meaning survive?</b><span>Provisional</span><div>In the latest of 5 full runs, 3 Claude models that had never seen the spec each gave back {{e1}} facts ({{e1atoms}} facts, 5 tries each), and lost or changed no “not”, number, name or condition. The proposed pass mark is none of those lost and at least 98% of facts kept. Some models missed it in earlier runs, and none passed a stricter reading in which a changed “must” or “should” also counts as a failure. One line of the test set has changed since. One of the 3 models judged the results, its own included, and no person has checked them yet. <a href="{{blob}}/evals/results/2026-12-21-e1-fixed-fixtures.md">Read the run</a></div></li>

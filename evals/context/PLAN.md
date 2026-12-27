@@ -268,6 +268,8 @@ The default of `tools/pack.js` for Sonnet 5.6 stays the medium image and list. T
 
 ## 11. Stage 2 as built (2026-12-26)
 
+**Never run.** The owner ended the project in December 2026, before the check by a person and before any paid run of stage 2. The rest of this section is as it stood then.
+
 The owner approved building stage 2 on 2026-12-26, with no paid run. This section was written after the build and before any call to a model. Later on the same day the owner approved 6 of the 8 changes that the first version of this section had proposed, again with no paid run. They are applied and listed below. The arms, the 3 marks of section 5 (4 fewer, 6 more, 40%), the caps, models, effort, job count and question kinds did not change.
 
 ### Approved by the owner on 2026-12-26 and applied

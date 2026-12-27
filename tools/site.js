@@ -106,7 +106,10 @@ function head(title, description, page) {
 ${page ? '' : `<script type="application/ld+json">${JSON.stringify(data)}</script>`}</head><body><a class="skip" href="#main">Skip to content</a>`;
 }
 
-const nav = (here) => `<nav aria-label="Main"><a class="logo" href="index.html">${SHIELD('')}Laconic</a>${PAGES.map(([id, file, label]) => `<a href="${file}"${id === here ? ' aria-current="page"' : ''}>${label}</a>`).join('')}<a href="${BLOB}/SPEC.md">Spec</a><a href="${REPO}">GitHub</a></nav>`;
+// Active work ended in December 2026. Every page says so, because some of them still ask for help.
+const NOTICE = '<p class="notice">Active work on Laconic ended in December 2026. The site stays up as a record. <a href="index.html#ended">What we found and why we stopped</a></p>';
+
+const nav = (here) => `<nav aria-label="Main"><a class="logo" href="index.html">${SHIELD('')}Laconic</a>${PAGES.map(([id, file, label]) => `<a href="${file}"${id === here ? ' aria-current="page"' : ''}>${label}</a>`).join('')}<a href="${BLOB}/SPEC.md">Spec</a><a href="${REPO}">GitHub</a></nav>${NOTICE}`;
 
 const FOOTER = `<footer class="band red"><div class="in"><p>Laconic is an open draft (version ${json('package.json').version}) under the Apache-2.0 license, maintained by Q Dev, Inc.</p><a href="${REPO}">GitHub</a><a href="${BLOB}/SPEC.md">Spec</a><a href="${BLOB}/evals/README.md">Tests</a><a href="${BLOB}/docs/background.md">Background and sources</a><a href="${BLOB}/CODE_OF_CONDUCT.md">Code of conduct</a><a href="${BLOB}/SECURITY.md">Security</a></div></footer>`;
 

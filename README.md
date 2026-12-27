@@ -7,9 +7,11 @@ Laconic is English with the glue words removed, written for AI agents to read. I
 
 This repo holds the specification, a writer card to paste into system prompts, a linter, a token counter, the test pairs, and an evaluation protocol.
 
-> **Status: draft 0.1.0.** The token savings are measured against the original English. [Asking a model for brief English](evals/README.md#laconic-against-brief-english) saved 19.7% on the same examples, against 26.5% for the hand-made Laconic and 16.9% for Laconic the models wrote themselves. Whether agents perform as well on Laconic has not been tested. Only test E1 of the [evaluation](evals/README.md) can be run in full from this repo today, so test a Laconic prompt on your own tasks before you put it in production.
+> **Status: active work ended in December 2026, at draft 0.1.0.** [Asking a model for brief English](evals/README.md#laconic-against-brief-english) saved 19.7% of the tokens on our examples. Laconic that the models wrote themselves saved 16.9%, and the hand-made Laconic 26.5%. A plain request for brevity needs no spec, so we see no strong reason to adopt this one. A second idea did better: Claude Opus 5.6 and Sonnet 5.6 each read 287 of 288 codes and numbers from small images of text with a list of the exact values, in 75% to 78% fewer input tokens ([report](evals/results/2026-12-26-125136Z-read-full.md)). The gain is mostly room in the context window, because reading cached text again on those models already costs 5% of the normal input price. The next test, on long jobs, is built and has never run. We stopped before paying for it, because Claude already has a built-in way to shorten a long conversation and nobody had asked for another.
+>
+> The token savings are measured against the original English. Whether agents perform as well on Laconic has not been tested. Only test E1 of the [evaluation](evals/README.md) can be run in full from this repo today, so test a Laconic prompt on your own tasks before you put it in production.
 
-**Help test it:** the [project site](https://qdev-chris.github.io/laconic/) has a linter you can try in the browser, the open questions, and [tasks to pick up](https://qdev-chris.github.io/laconic/contribute.html), including some that need no code.
+**What you can still use:** the spec, the linter (also [in the browser](https://qdev-chris.github.io/laconic/)), the test data and [`tools/pack.js`](evals/context/USE.md), which turns a long document into images for Claude. The license is Apache-2.0, so you can take any of it further. Nobody is assigned to review new issues or pull requests.
 
 ## Before and after: a system prompt and an agent message
 
